@@ -17,7 +17,7 @@
 }
 
 :8080 {
-	root * /app/apps/site/builds/current/client
+	root * /app/site/builds/current/client
 	encode zstd gzip
 
 	header {
@@ -39,7 +39,7 @@
 
 	# Redirects as real 301/302 answers, from the current build (src/pages/redirects.caddy.ts); reloaded by the runner
 	# after each switch. A glob, so Caddy starts before the first build exists.
-	import /app/apps/site/builds/current/client/redirects*.caddy
+	import /app/site/builds/current/client/redirects*.caddy
 	respond /redirects.caddy 404
 
 	# Drafts: the site's Node server of the current build (editors only; signed preview links).

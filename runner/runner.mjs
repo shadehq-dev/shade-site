@@ -142,7 +142,7 @@ function run(command, args, options) {
 
 async function main() {
   const env = process.env
-  const siteDir = env.SITE_DIR ?? '/app/apps/site'
+  const siteDir = env.SITE_DIR ?? '/app/site'
   // Inside the site folder: the built Node server finds its packages in the site's node_modules from there.
   const buildsDir = env.SITE_BUILDS_DIR ?? join(siteDir, 'builds')
   const current = join(buildsDir, 'current')

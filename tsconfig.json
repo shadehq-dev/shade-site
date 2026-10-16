@@ -6,7 +6,8 @@
   ],
   "exclude": [
     "dist",
-    ".shade"
+    ".shade",
+    "builds"
   ],
   "compilerOptions": {
     "exactOptionalPropertyTypes": false
