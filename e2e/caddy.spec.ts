@@ -1,8 +1,11 @@
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { RUNNER_PORT, STATIC_PORT } from '@shadecms/e2e/site-images'
+import { SITE_TOKEN_FILE } from '@shadecms/e2e/site-paths'
 
-// What the site's Docker images answer through their Caddy configurations (apps/site/Caddyfile and
-// Caddyfile.runner). Only with SITE_IMAGES=1, when site-server.ts has built and started them (CI does).
+// What the site's Docker images answer through their Caddy configurations (Caddyfile and Caddyfile.runner), and what
+// they carry. Only with SITE_IMAGES=1, when site-server.ts has built and started them (CI does).
 test.skip(process.env.SITE_IMAGES !== '1', 'SITE_IMAGES=1 builds the site images')
 
 const images = [
@@ -14,6 +17,24 @@ const get = (request: APIRequestContext, url: string) => request.get(url, { maxR
 
 for (const image of images) {
   test.describe(`the ${image.name} image`, () => {
+    test('carries no .env file and serves none: secrets come from the platform at run time', () => {
+      // Built from the SHADE workspace with a decoy .env in it (SHADE's site-images.ts): its .dockerignore keeps it out.
+      // As root, so every folder is searched.
+      const found = spawnSync('docker', ['run', '--rm', '--user', '0', '--entrypoint', 'sh', `shade-e2e-site-${image.name}`, '-c',
+        'find / -xdev \\( -name .env -o -name ".env.*" \\) ! -name .env.example 2>/dev/null'], { encoding: 'utf8' })
+      expect(found.status).toBe(0)
+      expect(found.stdout.trim()).toBe('')
+    })
+
+    test('answers no .env, however it is asked for', async ({ request }) => {
+      const token = readFileSync(SITE_TOKEN_FILE, 'utf8').trim()
+      for (const path of ['/.env', '/..%2f.env', '/%2e%2e/.env', '/..%5c.env', '/site/.env', '/shade/.env']) {
+        const answer = await get(request, `${image.url}${path}`)
+        expect(answer.status(), path).not.toBe(200)
+        expect(await answer.text(), path).not.toContain(token)
+      }
+    })
+
     test('serves pages with the security headers, revalidating, and assets for a year', async ({ request }) => {
       const home = await get(request, `${image.url}/`)
       expect(home.status()).toBe(200)
