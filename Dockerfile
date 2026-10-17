@@ -66,11 +66,15 @@ WORKDIR /app
 COPY --from=caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f /usr/bin/caddy /usr/bin/caddy
 RUN corepack enable
 ENV NODE_ENV=production     NODE_OPTIONS=--max-old-space-size=384     SITE_DIR=/app/site
-# The whole workspace with its dependencies: the runner builds the site itself, again and again.
+# The workspace's sources (the plugin SDK still reaches into SHADE's own files, so the site cannot be copied out on
+# its own until the packages are published, decision 0046), but only the dependencies the site builds with: its own
+# and those of the SHADE packages it uses (with theirs: @shadecms/astro builds with Astro), not the admin's, the API's
+# or the plugins'.
 COPY . .
 # builds/ exists in the image, owned by node: a new volume mounted there takes that over (otherwise Docker creates
 # the mount point owned by root, and the runner can't write its builds).
-RUN pnpm install --frozen-lockfile --prod=false && mkdir -p /app/site/builds && chown -R node:node /app/site
+RUN pnpm install --frozen-lockfile --filter "@shadecms/site..." \
+ && mkdir -p /app/site/builds && chown -R node:node /app/site
 VOLUME ["/app/site/builds"]
 USER node
 EXPOSE 8080 8081
