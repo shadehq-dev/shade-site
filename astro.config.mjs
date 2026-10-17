@@ -1,22 +1,14 @@
 // @ts-check
-import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseEnv } from 'node:util'
 import { defineConfig } from 'astro/config'
 import node from '@astrojs/node'
 import { shade } from '@shadecms/astro/integration'
+import { loadBuildEnv } from './src/lib/build-env.ts'
 
-// Local builds read this repository's .env, then SHADE's next to it in the SHADE workspace (Coolify injects real
-// env vars in production). Variables that are already set win, so a build can be pointed elsewhere from the command
-// line.
-for (const file of ['.env', '../shade/.env']) {
-  try {
-    for (const [name, value] of Object.entries(parseEnv(readFileSync(file, 'utf8')))) process.env[name] ??= value
-  } catch {
-    // No such file: the next one, or the environment as it is.
-  }
-}
+// Local builds read this repository's .env, and the site's settings (never SHADE's secrets) from SHADE's .env next to
+// it in the SHADE workspace. Coolify sets real env vars in production.
+loadBuildEnv(process.env)
 
 // Plugin folders in development mode (SHADE_DEV_PLUGINS: comma-separated, relative to SHADE's repository as SHADE
 // reads them, decision 0044); in the SHADE workspace SHADE is `shade/` next to this site.
