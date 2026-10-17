@@ -13,21 +13,21 @@
     "test:e2e": "playwright test --config e2e/playwright.config.ts"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.6",
+    "@astrojs/node": "^11.1.8",
     "@shadecms/astro": "workspace:*",
     "@shadecms/client": "workspace:*",
     "@shadecms/plugin-sdk": "workspace:*",
     "@shadecms/shade": "workspace:*",
-    "astro": "^7.3.5",
-    "zod": "^4.6.5"
+    "astro": "^7.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@playwright/test": "^1.64.0",
+    "@playwright/test": "^1.64.1",
     "@shadecms/e2e": "workspace:*",
     "@types/node": "^22.20.4",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.2"
+    "vitest": "^5.0.5"
   },
   "description": "SHADE's own website: an Astro frontend of the CMS, with its build runner and Docker images (decision 0047)."
 }
