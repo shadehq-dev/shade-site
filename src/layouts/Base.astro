@@ -28,6 +28,9 @@ const visitorApiUrl = (SHADE_VISITOR_URL || SHADE_API_URL).replace(/\/+$/, '')
 // The head parts of the plugins that are on (decision 0047).
 const heads = pluginHeads.filter(part => site.plugins.includes(part.name))
 const ogImage = seo.image
+/** Open Graph's locale (`nl_NL`): a region the code names, else the usual one for the language; none for others. */
+const OG_REGIONS: Record<string, string> = { nl: 'nl_NL', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT' }
+const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[locale.toLowerCase()]
 ---
 
 <!doctype html>
@@ -48,6 +51,7 @@ const ogImage = seo.image
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content="website" />
+    {ogLocale && <meta property="og:locale" content={ogLocale} />}
     <meta property="og:site_name" content={site.settings.siteName} />
     <meta property="og:title" content={seo.title} />
     {seo.description && <meta property="og:description" content={seo.description} />}
@@ -56,6 +60,7 @@ const ogImage = seo.image
     {ogImage && <meta property="og:image:alt" content={ogImage.alt} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
+    <meta name="theme-color" content={site.theme.colors.primary} />
     <link rel="icon" href="/favicon.ico" />
     <link rel="sitemap" href="/sitemap.xml" />
     <!-- Theme tokens; values are schema-validated in the CMS (hex colours, font stacks). -->

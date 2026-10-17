@@ -5,6 +5,7 @@
  * Inside the admin's iframe the bridge script (src/scripts/preview-bridge.ts) connects to the visual editor.
  */
 import { SHADE_API_URL } from 'astro:env/server'
+import { mainHeadingBlock } from '@shadecms/astro'
 import { BlockRenderer } from '@shadecms/astro/components'
 import { ShadeApiError } from '@shadecms/shade/sdk'
 import Base from '../layouts/Base.astro'
@@ -36,6 +37,8 @@ const [site, data, forms] = await Promise.all([getSiteData(page.locale), resolve
 
 <Base site={site} seo={page.seo} locale={page.locale} alternates={{}} preview>
   <meta slot="head" name="shade-preview" data-cms-origin={cmsOrigin} data-page-id={page.id} />
+  {/* One h1 per page: its first Hero's; a page without one gets it here, for screen readers. */}
+  {!mainHeadingBlock(page.content) && <h1 class="shade-visually-hidden">{page.title}</h1>}
   <BlockRenderer blocks={page.content} context={renderContext(page, site, true, data, forms)} />
 </Base>
 

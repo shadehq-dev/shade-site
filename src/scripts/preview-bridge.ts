@@ -3,7 +3,7 @@
  * sync, the theme editor's tokens and custom CSS) is `connectPreview` from `@shadecms/client/preview` (decision 0042);
  * what is Astro's own stays here:
  * - `update`: the unsaved content is rendered by `POST /preview/fragment` and swapped into `<main>`, keeping the
- *   scroll position;
+ *   scroll position, and `shade:content` tells the blocks' scripts (forms, search) to set up the new content;
  * - `layout`: the layout editor's unsaved header or footer, rendered by `POST /preview/layout` and swapped in.
  */
 import { connectPreview } from '@shadecms/client/preview'
@@ -30,6 +30,8 @@ export function initPreviewBridge(options: PreviewBridgeOptions): void {
       const scroll = window.scrollY
       main.innerHTML = await response.text()
       window.scrollTo({ top: scroll, behavior: 'instant' })
+      // Blocks with a script of their own (forms, search) set up what was swapped in.
+      document.dispatchEvent(new CustomEvent('shade:content'))
     },
     async onLayout(layout, token) {
       const response = await fetch('/preview/layout', {

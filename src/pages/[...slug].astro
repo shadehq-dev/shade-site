@@ -4,6 +4,7 @@
  * `/en/about` in others (decision 0015). Redirects (decision 0012) become redirect pages at their old paths,
  * unless a page lives there.
  */
+import { mainHeadingBlock } from '@shadecms/astro'
 import { BlockRenderer } from '@shadecms/astro/components'
 import type { GetStaticPaths } from 'astro'
 import Base from '../layouts/Base.astro'
@@ -32,5 +33,7 @@ const [data, forms] = await Promise.all([resolveData(page.content, page.locale),
 ---
 
 <Base site={site} seo={page.seo} locale={page.locale} alternates={page.alternates}>
+  {/* One h1 per page: its first Hero's; a page without one gets it here, for screen readers. */}
+  {!mainHeadingBlock(page.content) && <h1 class="shade-visually-hidden">{page.title}</h1>}
   <BlockRenderer blocks={page.content} context={renderContext(page, site, false, data, forms)} />
 </Base>
