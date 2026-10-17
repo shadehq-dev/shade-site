@@ -18,8 +18,12 @@
 #
 # The static and preview builds fetch every published page from the CMS, so it must be reachable from the builder.
 # The site's address comes from there too: the Site URL setting (decision 0049).
+#
+# Base images are pinned to digests, so every build of a version is the same image (decision 0017). To take their
+# patches, look up each tag's digest (`docker buildx imagetools inspect node:22-alpine`, `caddy:2-alpine`) and update
+# the FROM lines.
 
-FROM node:22-alpine AS build
+FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS build
 WORKDIR /repo
 RUN corepack enable
 ARG SHADE_API_URL
@@ -40,12 +44,12 @@ RUN --mount=type=secret,id=shade_api_token,env=SHADE_API_TOKEN \
 RUN pnpm --filter @shadecms/site deploy --prod --legacy /prod/site \
  && cp -r site/dist /prod/site/dist
 
-FROM caddy:2-alpine AS static
+FROM caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f AS static
 COPY site/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/site/dist/client /srv
 EXPOSE 8080
 
-FROM node:22-alpine AS preview
+FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS preview
 WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
@@ -56,10 +60,10 @@ USER node
 EXPOSE 4321
 CMD ["node", "dist/server/entry.mjs"]
 
-FROM node:22-alpine AS runner
+FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS runner
 WORKDIR /app
 # Caddy from its official image, the same as the static target's.
-COPY --from=caddy:2-alpine /usr/bin/caddy /usr/bin/caddy
+COPY --from=caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f /usr/bin/caddy /usr/bin/caddy
 RUN corepack enable
 ENV NODE_ENV=production     NODE_OPTIONS=--max-old-space-size=384     SITE_DIR=/app/site
 # The whole workspace with its dependencies: the runner builds the site itself, again and again.
