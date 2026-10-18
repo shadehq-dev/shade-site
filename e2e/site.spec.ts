@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { PREVIEW_FILE } from '@shadecms/e2e/site-paths'
 
+// The site's address in this run: SHADE's site.config.ts sets the port per test slot (4322 in slot 0).
+const SITE = `http://localhost:${process.env.SITE_PORT ?? '4322'}`
+
 // Every page carries a Content-Security-Policy; nothing a test does on the site may break it. Chromium logs each
 // blocked script, style, image or call as "Refused to …".
 const refused = new WeakMap<object, string[]>()
@@ -90,9 +93,9 @@ test('serves every language at its own path', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About us' })).toHaveAttribute('href', '/en/about-us')
   // Untranslated text falls back to Dutch.
   await expect(page.getByRole('heading', { name: 'Wat we doen' })).toBeVisible()
-  await expect(page.locator('link[rel="alternate"][hreflang="nl"]')).toHaveAttribute('href', 'http://localhost:4322')
+  await expect(page.locator('link[rel="alternate"][hreflang="nl"]')).toHaveAttribute('href', SITE)
   // Shared links need an absolute image URL; the image is copied into the build.
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^http:\/\/localhost:4322\/media\/.+/)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', new RegExp(`^${SITE}/media/.+`))
 
   await page.goto('/en/about-us')
   // The English title template (settings per language).
@@ -100,15 +103,15 @@ test('serves every language at its own path', async ({ page }) => {
 
   // One sitemap per language, with the translations as alternates (decision 0015).
   const index = await (await page.request.get('/sitemap.xml')).text()
-  expect(index).toContain('<loc>http://localhost:4322/sitemap-nl.xml</loc>')
-  expect(index).toContain('<loc>http://localhost:4322/sitemap-en.xml</loc>')
+  expect(index).toContain(`<loc>${SITE}/sitemap-nl.xml</loc>`)
+  expect(index).toContain(`<loc>${SITE}/sitemap-en.xml</loc>`)
   const dutch = await (await page.request.get('/sitemap-nl.xml')).text()
   const english = await (await page.request.get('/sitemap-en.xml')).text()
-  for (const path of ['', '/over-ons']) expect(dutch).toContain(`<loc>http://localhost:4322${path}</loc>`)
-  for (const path of ['/en', '/en/about-us']) expect(english).toContain(`<loc>http://localhost:4322${path}</loc>`)
-  expect(english).not.toContain('<loc>http://localhost:4322/over-ons</loc>')
-  expect(dutch).toContain('hreflang="en" href="http://localhost:4322/en/about-us"')
-  expect(english).toContain('hreflang="x-default" href="http://localhost:4322/over-ons"')
+  for (const path of ['', '/over-ons']) expect(dutch).toContain(`<loc>${SITE}${path}</loc>`)
+  for (const path of ['/en', '/en/about-us']) expect(english).toContain(`<loc>${SITE}${path}</loc>`)
+  expect(english).not.toContain(`<loc>${SITE}/over-ons</loc>`)
+  expect(dutch).toContain(`hreflang="en" href="${SITE}/en/about-us"`)
+  expect(english).toContain(`hreflang="x-default" href="${SITE}/over-ons"`)
 })
 
 test('the first Tab offers a skip link in the page language, which jumps to the content', async ({ page }) => {
