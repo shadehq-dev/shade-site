@@ -1,8 +1,12 @@
 ---
 /**
  * Visitor accounts (decision 0016), in the page's language (`/account` and `/<language>/account`): sign up, confirm by email, sign in, reset a forgotten password, sign out,
- * download one's data (`/api/v1/visitor/account/data`, a JSON file) and delete one's account. A static page; its script talks to the visitor auth endpoints of the API with the
- * visitor's cookie (`credentials: 'include'`), so nothing personal is ever built into the page. Never indexed.
+ * download one's data (`/api/v1/visitor/account/data`, a JSON file) and delete one's account. Confirming the address takes the link from the email (`#confirm=`, in the
+ * fragment, so the token never reaches a server's log or analytics) and the password chosen at sign-up, posted to `/api/v1/visitor/account/confirm` (SHADE's decision
+ * 0069): opening the link alone confirms nothing, so a mail scanner, or someone who signed up with another person's address, never gets a confirmed account; who doesn't
+ * know the password chooses a new one, which confirms the address too. A reset link carries its token in the fragment too (`#reset=`), posted in the body with the
+ * new password: a reset token takes over the account, so it never travels in a query string. Both are taken off the address bar on load. A static page; its script
+ * talks to the visitor auth endpoints of the API with the visitor's cookie (`credentials: 'include'`), so nothing personal is ever built into the page. Never indexed.
  * When an admin has not switched accounts on, the API answers 404 and the page says accounts are not available.
  */
 import type { PublicSiteData } from '@shadecms/shade/schema'
@@ -31,7 +35,10 @@ const WORDS = {
     linkSent: 'Als er een account met dit adres is, staat er een link in je mailbox.', resetDone: 'Je wachtwoord is gewijzigd. Je kunt nu inloggen.',
     linkExpired: 'Deze link werkt niet meer. Vraag een nieuwe aan.', deleted: 'Je account is verwijderd.', tooMany: 'Te veel pogingen. Probeer het over een minuut opnieuw.',
     failed: 'Dat is niet gelukt. Probeer het opnieuw.', download: 'Mijn gegevens downloaden',
-    downloadHelp: 'Alles wat deze site over je e-mailadres bewaart, als bestand.'
+    downloadHelp: 'Alles wat deze site over je e-mailadres bewaart, als bestand.',
+    confirmTitle: 'E-mailadres bevestigen', confirmHelp: 'Vul het wachtwoord in dat je koos toen je het account maakte.', confirm: 'Bevestigen',
+    confirmed: 'Je e-mailadres is bevestigd. Je bent ingelogd.', confirmWrong: 'Dat wachtwoord klopt niet bij dit account.',
+    notYours: 'Weet je het wachtwoord niet, of heb je dit account niet zelf gemaakt? Kies een nieuw wachtwoord'
   },
   en: {
     title: 'My account', loading: 'Loading…', unavailable: 'Accounts are not available on this site.',
@@ -45,7 +52,10 @@ const WORDS = {
     linkSent: 'If there is an account with this address, a link is in your inbox.', resetDone: 'Your password is changed. You can sign in now.',
     linkExpired: 'This link no longer works. Ask for a new one.', deleted: 'Your account is deleted.', tooMany: 'Too many attempts. Try again in a minute.',
     failed: 'That did not work. Please try again.', download: 'Download my data',
-    downloadHelp: 'Everything this site keeps about your email address, as a file.'
+    downloadHelp: 'Everything this site keeps about your email address, as a file.',
+    confirmTitle: 'Confirm your email address', confirmHelp: 'Enter the password you chose when you created the account.', confirm: 'Confirm',
+    confirmed: 'Your email address is confirmed. You are signed in.', confirmWrong: 'That password does not belong to this account.',
+    notYours: 'Don\'t know the password, or did not create this account yourself? Choose a new password'
   }
 }
 const words = dutch ? WORDS.nl : WORDS.en
@@ -110,6 +120,17 @@ const words = dutch ? WORDS.nl : WORDS.en
       </form>
     </div>
 
+    <div data-view="confirm" hidden>
+      <form data-form="confirm" class="account__form" aria-labelledby="account-confirm">
+        <h2 id="account-confirm">{words.confirmTitle}</h2>
+        <p id="account-confirm-help">{words.confirmHelp}</p>
+        <label for="account-confirm-password">{words.password}</label>
+        <input id="account-confirm-password" name="password" type="password" required autocomplete="current-password" aria-describedby="account-confirm-help" />
+        <button type="submit">{words.confirm}</button>
+        <button type="button" class="account__link" data-show="forgot">{words.notYours}</button>
+      </form>
+    </div>
+
     <div data-view="reset" hidden>
       <form data-form="reset" class="account__form" aria-labelledby="account-reset">
         <h2 id="account-reset">{words.newPassword}</h2>
@@ -160,7 +181,41 @@ const words = dutch ? WORDS.nl : WORDS.en
     }
   }
 
+  // A confirmation or reset link's token, in the fragment (`#confirm=`, `#reset=`: a browser never sends it, so it stays out of the site's logs and analytics),
+  // kept here in memory and taken off the address bar at once, so it is not in the history or a copied address either. A `?token=` (a reset link of before
+  // SHADE's decision 0069, through Better Auth's redirect) or `?error=` is taken off too; such a link no longer works.
+  const fragment = new URLSearchParams(location.hash.slice(1))
+  const confirmToken = fragment.get('confirm') ?? ''
+  const resetToken = fragment.get('reset') ?? ''
+  const params = new URLSearchParams(location.search)
+  const oldLink = params.has('token') || params.has('error')
+  if (confirmToken || resetToken || oldLink) {
+    params.delete('token')
+    params.delete('error')
+    const query = params.toString()
+    history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}`)
+  }
+
   const handlers: Record<string, (form: HTMLFormElement) => Promise<void>> = {
+    // Confirming the address: the token from the email with the password chosen at sign-up; this signs in.
+    'confirm': async (form) => {
+      const response = await fetch(`${visitorApi}/account/confirm`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: confirmToken, password: fields(form).password })
+      })
+      if (response.ok) {
+        form.reset()
+        say(words.confirmed!, 'success')
+        return void await refresh()
+      }
+      if (response.status === 401) return say(words.confirmWrong!, 'error')
+      if (response.status === 404) return show('unavailable')
+      if (response.status === 429) return say(words.tooMany!, 'error')
+      show('signed-out')
+      say(words.linkExpired!, 'error')
+    },
     'sign-in': async (form) => {
       const response = await call('/sign-in/email', fields(form))
       if (response.ok) return void (say(''), await refresh())
@@ -181,11 +236,11 @@ const words = dutch ? WORDS.nl : WORDS.en
       show('signed-out')
       say(words.linkSent!, 'success')
     },
+    // Choosing a new password: the token from the email, in the body (never the address), with the new password.
     'reset': async (form) => {
-      const token = new URLSearchParams(location.search).get('token') ?? ''
-      const response = await call('/reset-password', { token, newPassword: fields(form).password })
-      history.replaceState(null, '', location.pathname)
+      const response = await call('/reset-password', { token: resetToken, newPassword: fields(form).password })
       if (response.ok) {
+        form.reset()
         show('signed-out')
         return say(words.resetDone!, 'success')
       }
@@ -236,15 +291,13 @@ const words = dutch ? WORDS.nl : WORDS.en
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   })
 
-  // Arriving from a reset link (`?token=`) or a link that no longer works (`?error=`).
-  const params = new URLSearchParams(location.search)
-  if (params.get('token')) {
+  // Arriving from a confirmation link (`#confirm=`), a reset link (`#reset=`) or a link that no longer works (`?token=`, `?error=`).
+  if (confirmToken) {
+    show('confirm')
+  } else if (resetToken) {
     show('reset')
   } else {
-    if (params.get('error')) {
-      say(words.linkExpired!, 'error')
-      history.replaceState(null, '', location.pathname)
-    }
+    if (oldLink) say(words.linkExpired!, 'error')
     void refresh()
   }
 </script>

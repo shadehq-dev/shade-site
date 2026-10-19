@@ -334,6 +334,26 @@ test('a visitor signs up, signs in and out on the account page', async ({ page }
   await expect(page.locator('.shade-account')).toContainText('Heb je een account?')
 })
 
+test('the account page keeps the token of a link off the address bar (SHADE decision 0069)', async ({ page }) => {
+  // A reset link carries its token in the fragment: the page shows the form, takes the token off the address bar and
+  // posts it in the body. This one is not a real token, so the API refuses it.
+  await page.goto('/account#reset=not-a-real-reset-token')
+  await expect(page.getByRole('heading', { name: 'Nieuw wachtwoord' })).toBeVisible()
+  expect(new URL(page.url()).hash).toBe('')
+  const posted = page.waitForRequest(request => request.url().endsWith('/api/v1/visitor/auth/reset-password'))
+  await page.locator('form[data-form="reset"]').getByLabel('Nieuw wachtwoord').fill('een-nieuw-wachtwoord')
+  await page.getByRole('button', { name: 'Wachtwoord opslaan' }).click()
+  const request = await posted
+  expect(new URL(request.url()).search).toBe('')
+  expect(request.postDataJSON()).toEqual({ token: 'not-a-real-reset-token', newPassword: 'een-nieuw-wachtwoord' })
+  await expect(page.getByRole('status')).toContainText('werkt niet meer')
+
+  // A reset link of before, with the token in the query string: taken off at once, and it no longer works.
+  await page.goto('/account?token=an-old-reset-token')
+  await expect(page.getByRole('status')).toContainText('werkt niet meer')
+  expect(new URL(page.url()).search).toBe('')
+})
+
 test('a visitor sends a form from the form builder', async ({ page }) => {
   const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
   await page.goto('/aanmelden')
