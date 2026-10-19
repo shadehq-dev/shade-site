@@ -9,7 +9,7 @@
 import { connectPreview } from '@shadecms/client/preview'
 
 export interface PreviewBridgeOptions {
-  /** Origin of the CMS (the only origin allowed to talk to this page). */
+  /** Origin of the SHADE admin (the only origin allowed to talk to this page). */
   cmsOrigin: string
   pageId: string
 }

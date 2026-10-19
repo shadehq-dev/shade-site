@@ -215,7 +215,7 @@ test('shows the current year in the footer, also when the site was built last ye
 
 test('follows the theme editor in the preview', async ({ page }) => {
   const { api, preview } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, preview: string }
-  // Host the preview like the admin does: an iframe on the CMS origin, talking through the bridge.
+  // Host the preview like the admin does: an iframe on the admin's origin, talking through the bridge.
   await openEditorStandIn(page, api)
   await page.evaluate(async (src) => {
     const ready = new Promise<void>(resolve => window.addEventListener('message', (event) => {
@@ -579,7 +579,7 @@ test('the page editor previews unsaved changes live', async ({ page }) => {
 
   const preview = page.frameLocator('iframe')
   await expect(preview.getByRole('heading', { level: 1, name: 'Welkom bij Voorbeeld' })).toBeVisible()
-  // Drafts load media from the CMS, on another origin.
+  // Drafts load media from SHADE, on another origin.
   await expect.poll(() => preview.getByRole('img', { name: 'Een blauwe lucht' }).evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
 
   // Edit the hero in the inspector: the preview shows it before anything is saved.

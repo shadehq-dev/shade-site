@@ -1,7 +1,7 @@
 ---
 /**
- * Server-rendered draft preview. The CMS links here with a signed, 10-minute token:
- * `/preview?token=…`. The site forwards the token to the CMS, which verifies it and returns the draft.
+ * Server-rendered draft preview. The admin links here with a signed, 10-minute token:
+ * `/preview?token=…`. The site forwards the token to SHADE, which verifies it and returns the draft.
  * Inside the admin's iframe the bridge script (src/scripts/preview-bridge.ts) connects to the visual editor.
  */
 import { SHADE_API_URL } from 'astro:env/server'
@@ -15,7 +15,7 @@ export const prerender = false
 
 Astro.response.headers.set('cache-control', 'no-store')
 Astro.response.headers.set('x-robots-tag', 'noindex, nofollow')
-// Only the CMS may frame drafts (the visual editor's iframe). In a build, the middleware replaces this with the
+// Only the admin may frame drafts (the visual editor's iframe). In a build, the middleware replaces this with the
 // site's full policy plus the same frame-ancestors.
 const cmsOrigin = new URL(SHADE_API_URL).origin
 Astro.response.headers.set('content-security-policy', `frame-ancestors 'self' ${cmsOrigin}`)

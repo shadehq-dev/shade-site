@@ -21,7 +21,7 @@ export function caddyRedirects(redirects: readonly SiteRedirect[], pagePaths: Re
   let index = 0
   for (const redirect of redirects) {
     if (pagePaths.has(redirect.from) || redirect.from === '/') continue
-    // No `%` codes in old paths: the CMS refuses them, and Caddy would match them differently.
+    // No `%` codes in old paths: SHADE refuses them, and Caddy would match them differently.
     if (!SAFE.test(redirect.from) || redirect.from.includes('%') || !SAFE.test(redirect.to)) continue
     const name = `@redirect${index++}`
     lines.push(`${name} path ${redirect.from} ${redirect.from}/`, `redir ${name} ${redirect.to} ${redirect.status}`)

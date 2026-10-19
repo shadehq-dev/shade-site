@@ -10,13 +10,13 @@
 #             SHADE_API_TOKEN at runtime.  … --target preview -t shade-preview .
 #
 #   runner  — one image for every client (decision 0017): the code without content. On start and on every publish
-#             (the CMS's deploy webhook → POST :8081/rebuild?token=…) it builds the site from the client's CMS
+#             (SHADE's deploy webhook → POST :8081/rebuild?token=…) it builds the site from the client's SHADE instance
 #             and serves it with Caddy on :8080, the site's Node server (islands, /preview) next to it.
 #             Runtime variables: SHADE_API_URL, SHADE_API_TOKEN, SHADE_VISITOR_URL, ASTRO_KEY,
 #             SITE_REBUILD_TOKEN, VISITOR_API_URL. A volume on /app/site/builds keeps the last build across
 #             restarts.   … --target runner -t shade-site-runner .
 #
-# The static and preview builds fetch every published page from the CMS, so it must be reachable from the builder.
+# The static and preview builds fetch every published page from SHADE, so it must be reachable from the builder.
 # The site's address comes from there too: the Site URL setting (decision 0049).
 #
 # Base images are pinned to digests, so every build of a version is the same image (decision 0017). To take their

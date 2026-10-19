@@ -4,7 +4,7 @@ import { parseEnv } from 'node:util'
 /**
  * What a local build may take from SHADE's `.env` next to it in the SHADE workspace: the site's own settings only.
  * Never SHADE's secrets (APP_SECRET, DATABASE_URL, the storage keys, a plugin signing key): the build runs plugin site
- * code fetched from the CMS, and that code sees `process.env`.
+ * code fetched from SHADE, and that code sees `process.env`.
  */
 export const FROM_SHADE_ENV = ['SHADE_API_URL', 'SHADE_API_TOKEN', 'SHADE_MEDIA_BASE_URL', 'SHADE_VISITOR_URL', 'SHADE_DEV_PLUGINS', 'ASTRO_KEY'] as const
 

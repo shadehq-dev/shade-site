@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * The site runner (decision 0017, one image for every client): the site image holds the code, and this process
- * builds each client's site from their own CMS, in their own container.
- * - On start, and on every `POST /rebuild` (the CMS's deploy webhook), it runs the Astro build into a fresh folder,
+ * builds each client's site from their own SHADE instance, in their own container.
+ * - On start, and on every `POST /rebuild` (SHADE's deploy webhook), it runs the Astro build into a fresh folder,
  *   then switches `current` to it in one step: visitors never see a half-built site. Builds run one at a time; a
  *   rebuild asked for during a build runs once after it, however often it was asked.
  * - Caddy serves `current/client` (pages, assets, media) and passes islands and visitor routes on (Caddyfile.runner).
@@ -10,7 +10,7 @@
  *   volume has one, and is restarted after each switch.
  * - `GET /health` reports the last build, with status 503 after a failed one (so the container shows unhealthy).
  *   The control port is internal; `/rebuild` needs SITE_REBUILD_TOKEN.
- * - After each build it reports the outcome to the CMS (`POST /api/v1/content/deploys/report`, with the site's build
+ * - After each build it reports the outcome to SHADE (`POST /api/v1/content/deploys/report`, with the site's build
  *   token), so the admin only says "Site up to date" once the new build is live.
  * Plain Node, no dependencies, so the image needs nothing extra.
  */
@@ -76,7 +76,7 @@ export function healthOf(state, busy) {
 }
 
 /**
- * Tells the CMS how a build went. Never throws: a CMS that can't be reached only means the admin keeps waiting.
+ * Tells SHADE how a build went. Never throws: if SHADE can't be reached, that only means the admin keeps waiting.
  * @param {{ apiUrl?: string, token?: string, fetch?: typeof fetch }} options
  * @param {{ ok: boolean, error?: string, startedAt: string }} report
  */
@@ -170,7 +170,7 @@ async function main() {
       await reportBuild(report, { ok: false, error: error instanceof Error ? error.message : String(error), startedAt })
       throw error
     }
-    if (!(await reportBuild(report, { ok: true, startedAt }))) console.warn('[runner] could not report the build to the CMS')
+    if (!(await reportBuild(report, { ok: true, startedAt }))) console.warn('[runner] could not report the build to SHADE')
   }
 
   async function buildAndSwitch() {

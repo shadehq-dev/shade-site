@@ -63,7 +63,7 @@ const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[lo
     <meta name="theme-color" content={site.theme.colors.primary} />
     <link rel="icon" href="/favicon.ico" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <!-- Theme tokens; values are schema-validated in the CMS (hex colours, font stacks). -->
+    <!-- Theme tokens; values are schema-validated in SHADE (hex colours, font stacks). -->
     <style is:inline set:html={fontFacesCss(site.fontFaces) + themeToCss(site.theme)} />
     <slot name="head" />
   </head>
@@ -76,7 +76,7 @@ const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[lo
     <Footer site={site} />
     {/*
       The client's own CSS (decision 0018): last, so it wins over the theme and the blocks' styles. `</` is escaped
-      so the text can never close this element (the CMS also refuses `</style`).
+      so the text can never close this element (SHADE also refuses `</style`).
     */}
     {site.clientCss && <style is:inline data-client-css set:html={site.clientCss.replace(/<\//g, '<\\/')} />}
     {/* Only while a switched-on plugin needs consent (decision 0027); never in the editor's preview. */}

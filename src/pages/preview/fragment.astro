@@ -3,7 +3,7 @@
  * Live preview fragment for the visual editor: the page's blocks rendered from unsaved content, without the
  * layout. The preview bridge POSTs `{ token, content, media }` here on every change and swaps `<main>`'s
  * contents with the result.
- * - The same signed preview token as /preview (verified by the CMS); an expired one answers 401.
+ * - The same signed preview token as /preview (verified by SHADE); an expired one answers 401.
  * - `content` is validated as a block tree; media the editor added since the page loaded come in `media`.
  * - Same-origin only (the bridge runs on the preview page), never cached, never indexed.
  */

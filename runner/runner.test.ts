@@ -37,10 +37,10 @@ describe('the site runner', () => {
     let fail = true
     const errors: unknown[] = []
     const queue = createBuildQueue({ build: async () => {
-      if (fail) throw new Error('The CMS did not answer')
+      if (fail) throw new Error('SHADE did not answer')
     }, onError: error => void errors.push(error) })
     await queue.request()
-    expect(queue.state).toMatchObject({ builds: 0, failures: 1, lastError: 'The CMS did not answer' })
+    expect(queue.state).toMatchObject({ builds: 0, failures: 1, lastError: 'SHADE did not answer' })
     fail = false
     await queue.request()
     expect(queue.state).toMatchObject({ builds: 1, failures: 1, lastError: null })
@@ -66,7 +66,7 @@ describe('the site runner', () => {
     expect(healthOf({ builds: 3, lastError: 'astro build exited with 1' }, false)).toMatchObject({ status: 503, body: { ok: false } })
   })
 
-  it('reports each build to the CMS with the read token, and never throws', async () => {
+  it('reports each build to SHADE with the read token, and never throws', async () => {
     const calls: { url: string, init: RequestInit }[] = []
     const fetch = (async (url: string, init: RequestInit) => {
       calls.push({ url, init })
@@ -76,7 +76,7 @@ describe('the site runner', () => {
     expect(calls[0]!.url).toBe('https://cms.example.org/api/v1/content/deploys/report')
     expect((calls[0]!.init.headers as Record<string, string>).authorization).toBe('Bearer shd_x')
     expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ ok: false, error: 'boom', startedAt: '2026-10-11T10:00:00.000Z' })
-    // Without an API address or token there is nothing to report; a CMS that is down is not an error.
+    // Without an API address or token there is nothing to report; SHADE being down is not an error.
     expect(await reportBuild({ token: 'shd_x', fetch }, { ok: true, startedAt: '2026-10-11T10:00:00.000Z' })).toBe(false)
     const down = (async () => {
       throw new Error('ECONNREFUSED')
