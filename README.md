@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset="public/shade-logo-white.svg"><img src="public/shade-logo-ink.svg" alt="SHADE" height="40"></picture>
+
 # SHADE site
 
 SHADE's own website (`@shadestack/site`): a static Astro site built from a SHADE instance, one frontend of it among others

@@ -61,7 +61,8 @@ const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[lo
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
     <meta name="theme-color" content={site.theme.colors.primary} />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="sitemap" href="/sitemap.xml" />
     <!-- Theme tokens; values are schema-validated in SHADE (hex colours, font stacks). -->
     <style is:inline set:html={fontFacesCss(site.fontFaces) + themeToCss(site.theme)} />
