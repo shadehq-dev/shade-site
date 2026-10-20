@@ -5,9 +5,9 @@
  * Inside the admin's iframe the bridge script (src/scripts/preview-bridge.ts) connects to the visual editor.
  */
 import { SHADE_API_URL } from 'astro:env/server'
-import { mainHeadingBlock } from '@shadecms/astro'
-import { BlockRenderer } from '@shadecms/astro/components'
-import { ShadeApiError } from '@shadecms/shade/sdk'
+import { mainHeadingBlock } from '@shadestack/astro'
+import { BlockRenderer } from '@shadestack/astro/components'
+import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../layouts/Base.astro'
 import { getSiteData, renderContext, resolveData, resolveForms, shade } from '../lib/shade'
 
@@ -17,8 +17,8 @@ Astro.response.headers.set('cache-control', 'no-store')
 Astro.response.headers.set('x-robots-tag', 'noindex, nofollow')
 // Only the admin may frame drafts (the visual editor's iframe). In a build, the middleware replaces this with the
 // site's full policy plus the same frame-ancestors.
-const cmsOrigin = new URL(SHADE_API_URL).origin
-Astro.response.headers.set('content-security-policy', `frame-ancestors 'self' ${cmsOrigin}`)
+const adminOrigin = new URL(SHADE_API_URL).origin
+Astro.response.headers.set('content-security-policy', `frame-ancestors 'self' ${adminOrigin}`)
 
 const token = Astro.url.searchParams.get('token')
 if (!token) return new Response('Missing preview token', { status: 400 })
@@ -36,7 +36,7 @@ const [site, data, forms] = await Promise.all([getSiteData(page.locale), resolve
 ---
 
 <Base site={site} seo={page.seo} locale={page.locale} alternates={{}} preview>
-  <meta slot="head" name="shade-preview" data-cms-origin={cmsOrigin} data-page-id={page.id} />
+  <meta slot="head" name="shade-preview" data-admin-origin={adminOrigin} data-page-id={page.id} />
   {/* One h1 per page: its first Hero's; a page without one gets it here, for screen readers. */}
   {!mainHeadingBlock(page.content) && <h1 class="shade-visually-hidden">{page.title}</h1>}
   <BlockRenderer blocks={page.content} context={renderContext(page, site, true, data, forms)} />
@@ -46,7 +46,7 @@ const [site, data, forms] = await Promise.all([getSiteData(page.locale), resolve
   import { initPreviewBridge } from '../scripts/preview-bridge'
 
   const meta = document.querySelector<HTMLMetaElement>('meta[name="shade-preview"]')
-  if (meta?.dataset.cmsOrigin && meta.dataset.pageId) {
-    initPreviewBridge({ cmsOrigin: meta.dataset.cmsOrigin, pageId: meta.dataset.pageId })
+  if (meta?.dataset.adminOrigin && meta.dataset.pageId) {
+    initPreviewBridge({ adminOrigin: meta.dataset.adminOrigin, pageId: meta.dataset.pageId })
   }
 </script>

@@ -1,6 +1,6 @@
-import '@shadecms/shade/blocks'
+import '@shadestack/core/blocks'
 import { describe, expect, it } from 'vitest'
-import type { BlockNode } from '@shadecms/shade/schema'
+import type { BlockNode } from '@shadestack/core/schema'
 import { dataBlocksIn } from './data-blocks'
 
 const node = (id: string, type: string, props: Record<string, unknown> = {}, children?: BlockNode[]): BlockNode =>

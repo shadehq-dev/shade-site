@@ -1,5 +1,5 @@
-import { getBlock, isDataBlock } from '@shadecms/shade/blocks'
-import type { BlockNode } from '@shadecms/shade/schema'
+import { getBlock, isDataBlock } from '@shadestack/core/blocks'
+import type { BlockNode } from '@shadestack/core/schema'
 
 /**
  * Every data block (List, Cards, Product grid) with a source in a block tree, nested ones included: a List's child

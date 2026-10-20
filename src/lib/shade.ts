@@ -1,9 +1,9 @@
 import '../plugins'
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
-import type { RenderContext } from '@shadecms/shade/blocks'
-import { renderContext as shadeRenderContext } from '@shadecms/astro'
-import { toPublicForm, type BlockNode, type DataResult, type FormData, type PublicForm, type PublicPage, type PublicSiteData } from '@shadecms/shade/schema'
-import { createShadeClient, ShadeApiError } from '@shadecms/shade/sdk'
+import type { RenderContext } from '@shadestack/core/blocks'
+import { renderContext as shadeRenderContext } from '@shadestack/astro'
+import { toPublicForm, type BlockNode, type DataResult, type FormData, type PublicForm, type PublicPage, type PublicSiteData } from '@shadestack/core/schema'
+import { createShadeClient, ShadeApiError } from '@shadestack/core/sdk'
 import { dataBlocksIn } from './data-blocks'
 
 export const shade = createShadeClient({ baseUrl: SHADE_API_URL, token: SHADE_API_TOKEN })
@@ -64,7 +64,7 @@ export async function resolveForms(blocks: readonly BlockNode[], locale?: string
   return Object.fromEntries(entries.flat())
 }
 
-/** Render context for BlockRenderer (`renderContext` of `@shadecms/astro`): page media, links, the items of its data blocks. */
+/** Render context for BlockRenderer (`renderContext` of `@shadestack/astro`): page media, links, the items of its data blocks. */
 export function renderContext(page: PublicPage, site: PublicSiteData, preview = false, data: Record<string, DataResult> = {}, forms: Record<string, PublicForm> = {}): RenderContext {
   return shadeRenderContext(page, site, { preview, data, forms })
 }

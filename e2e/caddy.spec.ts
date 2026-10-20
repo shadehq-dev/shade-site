@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { expect, test, type APIRequestContext } from '@playwright/test'
-import { RUNNER_PORT, STATIC_PORT } from '@shadecms/e2e/site-images'
-import { SITE_TOKEN_FILE } from '@shadecms/e2e/site-paths'
+import { RUNNER_PORT, STATIC_PORT } from '@shadestack/e2e/site-images'
+import { SITE_TOKEN_FILE } from '@shadestack/e2e/site-paths'
 
 // What the site's Docker images answer through their Caddy configurations (Caddyfile and Caddyfile.runner), and what
 // they carry. Only with SITE_IMAGES=1, when site-server.ts has built and started them (CI does).

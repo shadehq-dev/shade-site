@@ -27,9 +27,9 @@ describe('loadBuildEnv', () => {
   })
 
   it('lets what is set already win, and works without either file', () => {
-    const env: NodeJS.ProcessEnv = { SHADE_API_URL: 'https://cms.example.com' }
+    const env: NodeJS.ProcessEnv = { SHADE_API_URL: 'https://admin.example.com' }
     loadBuildEnv(env, read)
-    expect(env.SHADE_API_URL).toBe('https://cms.example.com')
+    expect(env.SHADE_API_URL).toBe('https://admin.example.com')
     const empty: NodeJS.ProcessEnv = {}
     loadBuildEnv(empty, () => {
       throw new Error('ENOENT')

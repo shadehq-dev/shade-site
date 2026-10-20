@@ -3,7 +3,7 @@
 #
 #   static  — the public website: Caddy serving the generated files (pages, assets, copied media).
 #             docker build -f site/Dockerfile --target static \
-#               --build-arg SHADE_API_URL=https://cms.example.com \
+#               --build-arg SHADE_API_URL=https://admin.example.com \
 #               --secret id=shade_api_token,env=SHADE_API_TOKEN -t shade-site .
 #
 #   preview — editors only: the Node server for /preview (drafts). Needs SHADE_API_URL and
@@ -40,8 +40,8 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 # The token is mounted as a BuildKit secret so it never ends up in an image layer.
 RUN --mount=type=secret,id=shade_api_token,env=SHADE_API_TOKEN \
-    pnpm --filter @shadecms/site build
-RUN pnpm --filter @shadecms/site deploy --prod --legacy /prod/site \
+    pnpm --filter @shadestack/site build
+RUN pnpm --filter @shadestack/site deploy --prod --legacy /prod/site \
  && cp -r site/dist /prod/site/dist
 
 FROM caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f AS static
@@ -68,12 +68,12 @@ RUN corepack enable
 ENV NODE_ENV=production     NODE_OPTIONS=--max-old-space-size=384     SITE_DIR=/app/site
 # The workspace's sources (the plugin SDK still reaches into SHADE's own files, so the site cannot be copied out on
 # its own until the packages are published, decision 0046), but only the dependencies the site builds with: its own
-# and those of the SHADE packages it uses (with theirs: @shadecms/astro builds with Astro), not the admin's, the API's
+# and those of the SHADE packages it uses (with theirs: @shadestack/astro builds with Astro), not the admin's, the API's
 # or the plugins'.
 COPY . .
 # builds/ exists in the image, owned by node: a new volume mounted there takes that over (otherwise Docker creates
 # the mount point owned by root, and the runner can't write its builds).
-RUN pnpm install --frozen-lockfile --filter "@shadecms/site..." \
+RUN pnpm install --frozen-lockfile --filter "@shadestack/site..." \
  && mkdir -p /app/site/builds && chown -R node:node /app/site
 VOLUME ["/app/site/builds"]
 USER node

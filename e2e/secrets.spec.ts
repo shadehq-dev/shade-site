@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-import { SITE_TOKEN_FILE } from '@shadecms/e2e/site-paths'
+import { SITE_TOKEN_FILE } from '@shadestack/e2e/site-paths'
 
 /*
  * The site is built with a build token (SHADE_API_TOKEN, an Astro server secret). It reads it while building and on

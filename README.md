@@ -1,13 +1,13 @@
 # SHADE site
 
-SHADE's own website (`@shadecms/site`): a static Astro site built from a SHADE instance, one frontend of it among others
+SHADE's own website (`@shadestack/site`): a static Astro site built from a SHADE instance, one frontend of it among others
 (decision 0047). Pages are prerendered from SHADE's content API (`/api/v1/content`); only `/preview` (drafts, for
 editors) and personal blocks (server islands) run on its Node server. Forms, visitor accounts and plugins' visitor
 routes go to SHADE's visitor API (`/api/v1/visitor`), through the site's own domain.
 
 Until October 2026 it was `apps/site` in SHADE's repository; this repository keeps that folder's history. It uses
-SHADE only through its packages: `@shadecms/astro` (the `shade()` integration, the block components and site parts),
-`@shadecms/shade`'s client entries (`sdk`, `schema`, `blocks`) and `@shadecms/client`. It never imports SHADE's core or
+SHADE only through its packages: `@shadestack/astro` (the `shade()` integration, the block components and site parts),
+`@shadestack/core`'s client entries (`sdk`, `schema`, `blocks`) and `@shadestack/client`. It never imports SHADE's core or
 database (`pnpm lint` checks it).
 
 ## Working on it
@@ -25,7 +25,7 @@ The site reads its settings from `.env` here, else from SHADE's `.env` next to i
 address is SHADE's Site URL setting (decision 0049); the editors' preview is SHADE's Preview address (decision
 0047).
 
-The browser tests use SHADE's test instance (`@shadecms/e2e`, `siteE2eConfig`): a fresh database with content in two
+The browser tests use SHADE's test instance (`@shadestack/e2e`, `siteE2eConfig`): a fresh database with content in two
 languages, the built API, then this site built against it and served with `astro preview`. With `SITE_IMAGES=1` they
 also build this repository's Docker images and check what their Caddy answers (`e2e/caddy.spec.ts`).
 
@@ -34,7 +34,7 @@ also build this repository's Docker images and check what their Caddy answers (`
 decision 0046), from the workspace root:
 
 ```
-docker build -f site/Dockerfile --target static --build-arg SHADE_API_URL=https://cms.example.com \
+docker build -f site/Dockerfile --target static --build-arg SHADE_API_URL=https://admin.example.com \
   --secret id=shade_api_token,env=SHADE_API_TOKEN -t shade-site .
 docker build -f site/Dockerfile --target preview -t shade-preview .
 docker build -f site/Dockerfile --target runner -t shade-site-runner .

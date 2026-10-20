@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectAccessible } from '@shadecms/e2e/a11y'
+import { expectAccessible } from '@shadestack/e2e/a11y'
 
 // Every kind of page the site has (decision 0019: visitor pages target WCAG 2.1 AA).
 // The consent banner is open on each of them (the test-consent plugin is on and nothing was chosen yet).

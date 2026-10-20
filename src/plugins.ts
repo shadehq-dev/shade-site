@@ -3,8 +3,8 @@
  * (`virtual:shade/plugin-sites`, roadmap 15.3). Blocks of plugins that are off never reach a page, because the API
  * only serves the enabled plugins' blocks.
  */
-import { getBlock, registerBlock } from '@shadecms/shade/blocks'
-import { registerBlockComponents } from '@shadecms/astro/components'
+import { getBlock, registerBlock } from '@shadestack/core/blocks'
+import { registerBlockComponents } from '@shadestack/astro/components'
 import { pluginSites } from 'virtual:shade/plugin-sites'
 
 registerBlockComponents(Object.assign({}, ...pluginSites.map(site => site.components)))

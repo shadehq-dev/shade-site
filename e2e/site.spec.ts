@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { PREVIEW_FILE } from '@shadecms/e2e/site-paths'
+import { PREVIEW_FILE } from '@shadestack/e2e/site-paths'
 
 // The site's address in this run: SHADE's site.config.ts sets the port per test slot (4322 in slot 0).
 const SITE = `http://localhost:${process.env.SITE_PORT ?? '4322'}`
@@ -82,7 +82,7 @@ test('renders the home page with every block, in Dutch', async ({ page }) => {
 
   // Icons are inlined at build time: the feature's anchor, and GitHub's logo named for screen readers.
   await expect(page.locator('.shade-features__item svg.shade-icon')).toHaveCount(1)
-  await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/shadecms')
+  await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/shadehq-dev')
 })
 
 test('serves every language at its own path', async ({ page }) => {

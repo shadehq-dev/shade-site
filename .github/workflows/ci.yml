@@ -23,10 +23,10 @@ jobs:
       SITE_IMAGES: ${{ github.event_name == 'push' && '1' || '' }}
     steps:
       # This repository installs only inside the SHADE workspace (decision 0044, point 10). The workspace and its
-      # submodules are private: SHADE_WORKSPACE_TOKEN is a token that may read the shadecms repositories.
+      # submodules are private: SHADE_WORKSPACE_TOKEN is a token that may read the shadehq-dev repositories.
       - uses: actions/checkout@v4
         with:
-          repository: shadecms/shade-workspace
+          repository: shadehq-dev/shade-workspace
           submodules: recursive
           token: ${{ secrets.SHADE_WORKSPACE_TOKEN }}
 
@@ -55,7 +55,7 @@ jobs:
 
       - run: pnpm --dir shade build
 
-      - run: pnpm --filter @shadecms/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @shadestack/e2e exec playwright install --with-deps chromium
 
       - run: pnpm --dir site test:e2e
 

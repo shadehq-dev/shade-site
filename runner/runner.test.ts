@@ -72,8 +72,8 @@ describe('the site runner', () => {
       calls.push({ url, init })
       return new Response('{}', { status: 200 })
     }) as unknown as typeof globalThis.fetch
-    expect(await reportBuild({ apiUrl: 'https://cms.example.org/', token: 'shd_x', fetch }, { ok: false, error: 'boom', startedAt: '2026-10-11T10:00:00.000Z' })).toBe(true)
-    expect(calls[0]!.url).toBe('https://cms.example.org/api/v1/content/deploys/report')
+    expect(await reportBuild({ apiUrl: 'https://admin.example.org/', token: 'shd_x', fetch }, { ok: false, error: 'boom', startedAt: '2026-10-11T10:00:00.000Z' })).toBe(true)
+    expect(calls[0]!.url).toBe('https://admin.example.org/api/v1/content/deploys/report')
     expect((calls[0]!.init.headers as Record<string, string>).authorization).toBe('Bearer shd_x')
     expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ ok: false, error: 'boom', startedAt: '2026-10-11T10:00:00.000Z' })
     // Without an API address or token there is nothing to report; SHADE being down is not an error.
@@ -81,7 +81,7 @@ describe('the site runner', () => {
     const down = (async () => {
       throw new Error('ECONNREFUSED')
     }) as unknown as typeof globalThis.fetch
-    expect(await reportBuild({ apiUrl: 'https://cms.example.org', token: 'shd_x', fetch: down }, { ok: true, startedAt: '2026-10-11T10:00:00.000Z' })).toBe(false)
+    expect(await reportBuild({ apiUrl: 'https://admin.example.org', token: 'shd_x', fetch: down }, { ok: true, startedAt: '2026-10-11T10:00:00.000Z' })).toBe(false)
   })
 
   it('finds the server of the previous build after a restart, so it starts without waiting for a new one', async () => {

@@ -1,7 +1,7 @@
-/** The plugin packages' site parts (@shadecms/astro, integrations/plugin-sites.ts). */
+/** The plugin packages' site parts (@shadestack/astro, integrations/plugin-sites.ts). */
 declare module 'virtual:shade/plugin-sites' {
-  import type { registerBlock } from '@shadecms/shade/blocks'
-  import type { AstroComponent } from '@shadecms/astro/components'
+  import type { registerBlock } from '@shadestack/core/blocks'
+  import type { AstroComponent } from '@shadestack/astro/components'
 
   export const pluginSites: { name: string, components: Record<string, AstroComponent>, blocks: Parameters<typeof registerBlock>[0][], head: AstroComponent | null }[]
 }

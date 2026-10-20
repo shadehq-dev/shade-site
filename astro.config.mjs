@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 import node from '@astrojs/node'
-import { shade } from '@shadecms/astro/integration'
+import { shade } from '@shadestack/astro/integration'
 import { loadBuildEnv } from './src/lib/build-env.ts'
 
 // Local builds read this repository's .env, and the site's settings (never SHADE's secrets) from SHADE's .env next to

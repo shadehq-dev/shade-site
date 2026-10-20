@@ -2,9 +2,9 @@
 /**
  * Page shell: SEO tags, theme CSS variables, header, footer.
  */
-import { fontFacesCss, themeToCss } from '@shadecms/shade/blocks'
-import type { PublicSeo, PublicSiteData } from '@shadecms/shade/schema'
-import { ConsentBanner, Footer, Header, siteWords } from '@shadecms/astro/site'
+import { fontFacesCss, themeToCss } from '@shadestack/core/blocks'
+import type { PublicSeo, PublicSiteData } from '@shadestack/core/schema'
+import { ConsentBanner, Footer, Header, siteWords } from '@shadestack/astro/site'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_VISITOR_URL } from 'astro:env/server'
 import { pluginHeads } from '../plugins'

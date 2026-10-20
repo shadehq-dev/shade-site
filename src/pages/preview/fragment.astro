@@ -7,10 +7,10 @@
  * - `content` is validated as a block tree; media the editor added since the page loaded come in `media`.
  * - Same-origin only (the bridge runs on the preview page), never cached, never indexed.
  */
-import { bindTemplate } from '@shadecms/shade/blocks'
-import { BlockRenderer } from '@shadecms/astro/components'
-import { PreviewFragmentBody } from '@shadecms/shade/schema'
-import { ShadeApiError } from '@shadecms/shade/sdk'
+import { bindTemplate } from '@shadestack/core/blocks'
+import { BlockRenderer } from '@shadestack/astro/components'
+import { PreviewFragmentBody } from '@shadestack/core/schema'
+import { ShadeApiError } from '@shadestack/core/sdk'
 import { getSiteData, renderContext, resolveData, resolveForms, shade } from '../../lib/shade'
 
 export const prerender = false
