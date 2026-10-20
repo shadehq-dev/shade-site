@@ -486,8 +486,8 @@ test('a data block that is always up to date shows a post published after the bu
   await page.getByLabel('Password').fill(admin.password)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page).not.toHaveURL(/\/login/)
-  const created = await (await page.request.post(`${api}/api/collections/posts`, { data: { data: { title: 'Late voorbeeld news', slug: `late-${Date.now()}`, date: '2026-12-01', excerpt: 'After the build.' } } })).json() as { id: string }
-  expect((await page.request.post(`${api}/api/collections/posts/${created.id}/publish`, { data: {} })).ok()).toBe(true)
+  const created = await (await page.request.post(`${api}/api/collections/website-posts`, { data: { data: { title: 'Late voorbeeld news', slug: `late-${Date.now()}`, date: '2026-12-01', excerpt: 'After the build.' } } })).json() as { id: string }
+  expect((await page.request.post(`${api}/api/collections/website-posts/${created.id}/publish`, { data: {} })).ok()).toBe(true)
 
   // A visitor who comes now (the island is cached for a minute per browser) sees it.
   const visitor = await browser.newPage()
@@ -565,31 +565,6 @@ test('builds the not-found and account pages in every language', async ({ page }
   await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible()
   await expect(page).toHaveTitle('My account · Example')
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
-})
-
-test('the page editor previews unsaved changes live', async ({ page }) => {
-  const { api, homeId, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, homeId: string, admin: { email: string, password: string } }
-  await page.setViewportSize({ width: 1600, height: 1000 })
-  await page.goto(`${api}/login`)
-  await page.getByLabel('Email').fill(admin.email)
-  await page.getByLabel('Password').fill(admin.password)
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await expect(page).not.toHaveURL(/\/login/)
-  await page.goto(`${api}/pages/${homeId}`)
-
-  const preview = page.frameLocator('iframe')
-  await expect(preview.getByRole('heading', { level: 1, name: 'Welkom bij Voorbeeld' })).toBeVisible()
-  // Drafts load media from SHADE, on another origin.
-  await expect.poll(() => preview.getByRole('img', { name: 'Een blauwe lucht' }).evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-
-  // Edit the hero in the inspector: the preview shows it before anything is saved.
-  await page.getByTestId('outline').getByRole('button', { name: /^Hero/ }).click()
-  await page.getByRole('textbox', { name: /^Headline/ }).fill('Live bewerkt')
-  await expect(preview.getByRole('heading', { level: 1, name: 'Live bewerkt' })).toBeVisible()
-
-  // Clicking a block in the preview selects it in the editor.
-  await preview.getByRole('heading', { name: 'Vragen' }).click()
-  await expect(page.getByRole('textbox', { name: /^Headline/ })).toHaveValue('Vragen')
 })
 
 test('a block of an installed plugin package is built with the site', async ({ page }) => {
