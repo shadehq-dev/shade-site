@@ -25,7 +25,7 @@ const absolute = (path: string) => site.settings.siteUrl + (path === '/' ? '' : 
 const defaultPath = alternates[site.settings.languages.default]
 const noindex = preview || seo.noindex
 const visitorApiUrl = (SHADE_VISITOR_URL || SHADE_API_URL).replace(/\/+$/, '')
-// The head parts of the plugins that are on (decision 0047).
+// The head parts of the plugins that are on (decision 0009).
 const heads = pluginHeads.filter(part => site.plugins.includes(part.name))
 const ogImage = seo.image
 /** Open Graph's locale (`nl_NL`): a region the code names, else the usual one for the language; none for others. */
@@ -76,11 +76,11 @@ const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[lo
     </main>
     <Footer site={site} />
     {/*
-      The client's own CSS (decision 0018): last, so it wins over the theme and the blocks' styles. `</` is escaped
+      The client's own CSS (decision 0013): last, so it wins over the theme and the blocks' styles. `</` is escaped
       so the text can never close this element (SHADE also refuses `</style`).
     */}
     {site.clientCss && <style is:inline data-client-css set:html={site.clientCss.replace(/<\//g, '<\\/')} />}
-    {/* Only while a switched-on plugin needs consent (decision 0027); never in the editor's preview. */}
+    {/* Only while a switched-on plugin needs consent (decision 0018); never in the editor's preview. */}
     {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} locale={locale} />}
   </body>
 </html>

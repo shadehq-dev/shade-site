@@ -3,7 +3,7 @@
 # SHADE site
 
 SHADE's own website (`@shadestack/site`): a static Astro site built from a SHADE instance, one frontend of it among others
-(decision 0047). Pages are prerendered from SHADE's content API (`/api/v1/content`); only `/preview` (drafts, for
+(decision 0017). Pages are prerendered from SHADE's content API (`/api/v1/content`); only `/preview` (drafts, for
 editors) and personal blocks (server islands) run on its Node server. Forms, visitor accounts and plugins' visitor
 routes go to SHADE's visitor API (`/api/v1/visitor`), through the site's own domain.
 
@@ -24,8 +24,8 @@ pnpm test:e2e    # the built site against SHADE's test instance (build SHADE's a
 ```
 
 The site reads its settings from `.env` here, else from SHADE's `.env` next to it (`.env.example` lists them). Its
-address is SHADE's Site URL setting (decision 0049); the editors' preview is SHADE's Preview address (decision
-0047).
+address is SHADE's Site URL setting (decision 0017); the editors' preview is SHADE's Preview address (decision
+0013).
 
 The browser tests use SHADE's test instance (`@shadestack/e2e`, `siteE2eConfig`): a fresh database with content in two
 languages, the built API, then this site built against it and served with `astro preview`. With `SITE_IMAGES=1` they
@@ -33,7 +33,7 @@ also build this repository's Docker images and check what their Caddy answers (`
 
 ## Images
 `Dockerfile` has three targets, built with the SHADE workspace as context (SHADE's packages are not published yet,
-decision 0046), from the workspace root:
+decision 0020), from the workspace root:
 
 ```
 docker build -f site/Dockerfile --target static --build-arg SHADE_API_URL=https://admin.example.com \
@@ -44,7 +44,7 @@ docker build -f site/Dockerfile --target runner -t shade-site-runner .
 
 - `static`: Caddy serving the built pages (`Caddyfile`), the visitor routes passed to SHADE.
 - `preview`: the Node server for `/preview`.
-- `runner`: one image for every client (decision 0017): it builds the site from the client's SHADE instance on start and on
+- `runner`: one image for every client (decision 0002): it builds the site from the client's SHADE instance on start and on
   every publish (`runner/runner.mjs`, SHADE's deploy webhook) and serves it with Caddy (`Caddyfile.runner`), its
   builds kept in a volume on `/app/site/builds`.
 

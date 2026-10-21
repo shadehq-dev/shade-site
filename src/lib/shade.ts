@@ -26,7 +26,7 @@ export function getSiteData(locale?: string): Promise<PublicSiteData> {
 }
 
 /**
- * Items of every data block (List, Cards) in a block tree, by block id (decision 0013), in the page's language. A
+ * Items of every data block (List, Cards) in a block tree, by block id (decision 0005), in the page's language. A
  * source that is gone (a switched-off plugin) shows no items; other errors fail the build.
  */
 export async function resolveData(blocks: readonly BlockNode[], locale?: string): Promise<Record<string, DataResult>> {
@@ -42,7 +42,7 @@ export async function resolveData(blocks: readonly BlockNode[], locale?: string)
 }
 
 /**
- * The forms of every Form block in a block tree, by form id, in the page's language (decision 0012). A form that
+ * The forms of every Form block in a block tree, by form id, in the page's language (decision 0010). A form that
  * is not published (anymore) is left out: its block renders nothing.
  */
 export async function resolveForms(blocks: readonly BlockNode[], locale?: string): Promise<Record<string, PublicForm>> {

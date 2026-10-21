@@ -29,5 +29,5 @@
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"
   },
-  "description": "SHADE's own website: an Astro frontend of SHADE, with its build runner and Docker images (decision 0047)."
+  "description": "SHADE's own website: an Astro frontend of SHADE, with its build runner and Docker images (decision 0017)."
 }

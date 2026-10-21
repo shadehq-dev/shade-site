@@ -11,5 +11,5 @@ registerBlockComponents(Object.assign({}, ...pluginSites.map(site => site.compon
 // Their definitions too: data blocks (a product grid) and personal blocks are resolved by the site like core's.
 for (const definition of pluginSites.flatMap(site => site.blocks)) if (!getBlock(definition.type)) registerBlock(definition)
 
-/** The plugins' head parts (decision 0047): rendered in every page's `<head>` by the layout, for the plugins that are on. */
+/** The plugins' head parts (decision 0009): rendered in every page's `<head>` by the layout, for the plugins that are on. */
 export const pluginHeads = pluginSites.flatMap(site => (site.head ? [{ name: site.name, head: site.head }] : []))

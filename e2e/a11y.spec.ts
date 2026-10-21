@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { expectAccessible } from '@shadestack/e2e/a11y'
 
-// Every kind of page the site has (decision 0019: visitor pages target WCAG 2.1 AA).
+// Every kind of page the site has (decision 0016: visitor pages target WCAG 2.1 AA).
 // The consent banner is open on each of them (the test-consent plugin is on and nothing was chosen yet).
 const paths = ['/', '/over-ons', '/en', '/nieuws', '/nieuws/nieuw-fietsenrek', '/afspraak', '/aanmelden', '/zoeken', '/account', '/en/account', '/bestaat-niet', '/en/404']
 

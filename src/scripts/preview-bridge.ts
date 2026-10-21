@@ -1,6 +1,6 @@
 /**
  * Editor bridge for the /preview route, loaded only there. The framework-free part (outlines, selection, hover, scroll
- * sync, the theme editor's tokens and custom CSS) is `connectPreview` from `@shadestack/client/preview` (decision 0042);
+ * sync, the theme editor's tokens and custom CSS) is `connectPreview` from `@shadestack/client/preview` (decision 0017);
  * what is Astro's own stays here:
  * - `update`: the unsaved content is rendered by `POST /preview/fragment` and swapped into `<main>`, keeping the
  *   scroll position, and `shade:content` tells the blocks' scripts (forms, search) to set up the new content;

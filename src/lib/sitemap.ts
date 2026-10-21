@@ -1,5 +1,5 @@
 /*
- * Sitemaps per language (decision 0015): `/sitemap.xml` is an index of one sitemap per visible language
+ * Sitemaps per language (decision 0005): `/sitemap.xml` is an index of one sitemap per visible language
  * (`/sitemap-<code>.xml`). Each lists that language's indexable pages, with `hreflang` alternates to the same page
  * in the other languages and `x-default` (the default language), so search engines know which pages translate each
  * other.

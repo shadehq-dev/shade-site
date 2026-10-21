@@ -32,7 +32,7 @@ test('every built page has a Content-Security-Policy without unsafe inline scrip
   expect(policy).toContain('object-src \'none\'')
 })
 
-test('renders a block an uploaded plugin built from existing blocks, with its values (decision 0040)', async ({ page }) => {
+test('renders a block an uploaded plugin built from existing blocks, with its values (decision 0007)', async ({ page }) => {
   await page.goto('/afspraak')
   await expect(page.getByRole('heading', { name: 'Nu: Zeilcursus' })).toBeVisible()
   await expect(page.getByText('Voor maar € 99')).toBeVisible()
@@ -101,7 +101,7 @@ test('serves every language at its own path', async ({ page }) => {
   // The English title template (settings per language).
   await expect(page).toHaveTitle('About us · Example')
 
-  // One sitemap per language, with the translations as alternates (decision 0015).
+  // One sitemap per language, with the translations as alternates (decision 0005).
   const index = await (await page.request.get('/sitemap.xml')).text()
   expect(index).toContain(`<loc>${SITE}/sitemap-nl.xml</loc>`)
   expect(index).toContain(`<loc>${SITE}/sitemap-en.xml</loc>`)
@@ -180,7 +180,7 @@ test('renders live updates with the token the editor renews', async ({ page }) =
   await expect(frame.locator('main')).toContainText('Met een vernieuwd token')
 })
 
-test('shows the unsaved header and footer of the layout editor in the preview (decision 0008)', async ({ page }) => {
+test('shows the unsaved header and footer of the layout editor in the preview (decision 0013)', async ({ page }) => {
   const { api, preview } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, preview: string }
   await openEditorStandIn(page, api)
   await page.evaluate(async (src) => {
@@ -262,7 +262,7 @@ test('follows the theme editor in the preview', async ({ page }) => {
 test('a visitor sends a message with the contact form', async ({ page }) => {
   const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
   await page.goto('/over-ons')
-  // A form from the form builder (decision 0025: the contact form plugin merged into forms).
+  // A form from the form builder (decision 0010: the contact form plugin merged into forms).
   const form = page.locator('form[data-shade-form]')
   await form.getByLabel('Naam').fill('Ann de Vries')
   await form.getByLabel('E-mail').fill('ann@example.test')
@@ -334,7 +334,7 @@ test('a visitor signs up, signs in and out on the account page', async ({ page }
   await expect(page.locator('.shade-account')).toContainText('Heb je een account?')
 })
 
-test('the account page keeps the token of a link off the address bar (SHADE decision 0069)', async ({ page }) => {
+test('the account page keeps the token of a link off the address bar (SHADE decision 0006)', async ({ page }) => {
   // A reset link carries its token in the fragment: the page shows the form, takes the token off the address bar and
   // posts it in the body. This one is not a real token, so the API refuses it.
   await page.goto('/account#reset=not-a-real-reset-token')
@@ -496,7 +496,7 @@ test('a data block that is always up to date shows a post published after the bu
   await visitor.close()
 })
 
-test('renders the head part of a plugin that is on in every page (decision 0047)', async ({ page }) => {
+test('renders the head part of a plugin that is on in every page (decision 0009)', async ({ page }) => {
   // The test-consent fixture's site part has only a head part; the plugin is on.
   await page.goto('/')
   await expect(page.locator('head meta[name="shade-test-head"]')).toHaveAttribute('content', 'nl')

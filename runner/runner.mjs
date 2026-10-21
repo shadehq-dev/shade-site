@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The site runner (decision 0017, one image for every client): the site image holds the code, and this process
+ * The site runner (decision 0002, one image for every client): the site image holds the code, and this process
  * builds each client's site from their own SHADE instance, in their own container.
  * - On start, and on every `POST /rebuild` (SHADE's deploy webhook), it runs the Astro build into a fresh folder,
  *   then switches `current` to it in one step: visitors never see a half-built site. Builds run one at a time; a
