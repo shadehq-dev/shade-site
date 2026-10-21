@@ -1,4 +1,4 @@
-/** The plugin packages' site parts (@shadestack/astro, integrations/plugin-sites.ts). */
+/** The server packages' site parts (@shadestack/astro, integrations/plugin-sites.ts). */
 declare module 'virtual:shade/plugin-sites' {
   import type { registerBlock } from '@shadestack/core/blocks'
   import type { AstroComponent } from '@shadestack/astro/components'

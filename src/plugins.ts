@@ -1,5 +1,5 @@
 /**
- * Block components of the plugin packages installed on SHADE, fetched before the build
+ * Block components of the server packages installed on SHADE, fetched before the build
  * (`virtual:shade/plugin-sites`, roadmap 15.3). Blocks of plugins that are off never reach a page, because the API
  * only serves the enabled plugins' blocks.
  */
