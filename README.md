@@ -4,7 +4,7 @@
 
 SHADE's own website (`@shadestack/site`): a static Astro site built from a SHADE instance, one frontend of it among others
 (decision 0017). Pages are prerendered from SHADE's content API (`/api/v1/content`); only `/preview` (drafts, for
-editors) and personal blocks (server islands) run on its Node server. Forms, visitor accounts and plugins' visitor
+editors) and personal blocks (server islands) run on its Node server. Forms, user accounts and plugins' public and user
 routes go to SHADE's visitor API (`/api/v1/visitor`), through the site's own domain.
 
 Until October 2026 it was `apps/site` in SHADE's repository; this repository keeps that folder's history. It uses

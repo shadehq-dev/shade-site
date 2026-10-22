@@ -319,7 +319,7 @@ test('a visitor signs up, signs in and out on the account page', async ({ page }
   expect(file.suggestedFilename()).toBe('my-data.json')
   const data = JSON.parse(readFileSync(await file.path(), 'utf8')) as { email: string, kinds: { key: string }[] }
   expect(data.email).toBe(visitor.email.toLowerCase())
-  expect(data.kinds.map(kind => kind.key)).toContain('visitor-account')
+  expect(data.kinds.map(kind => kind.key)).toContain('user-account')
 
   // A personal block on a static page knows who is signed in (a server island); the page itself does not.
   await page.goto('/aanmelden')
