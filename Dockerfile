@@ -12,8 +12,8 @@
 #   runner  — one image for every client (decision 0002): the code without content. On start and on every publish
 #             (SHADE's deploy webhook → POST :8081/rebuild?token=…) it builds the site from the client's SHADE instance
 #             and serves it with Caddy on :8080, the site's Node server (islands, /preview) next to it.
-#             Runtime variables: SHADE_API_URL, SHADE_API_TOKEN, SHADE_VISITOR_URL, ASTRO_KEY,
-#             SITE_REBUILD_TOKEN, VISITOR_API_URL. A volume on /app/site/builds keeps the last build across
+#             Runtime variables: SHADE_API_URL, SHADE_API_TOKEN, SHADE_USER_URL, ASTRO_KEY,
+#             SITE_REBUILD_TOKEN, USER_API_URL. A volume on /app/site/builds keeps the last build across
 #             restarts.   … --target runner -t shade-site-runner .
 #
 # The static and preview builds fetch every published page from SHADE, so it must be reachable from the builder.
@@ -28,13 +28,13 @@ WORKDIR /repo
 RUN corepack enable
 ARG SHADE_API_URL
 ARG SHADE_MEDIA_BASE_URL
-ARG SHADE_VISITOR_URL
+ARG SHADE_USER_URL
 # Encrypts the props of personal blocks (server islands, decision 0017). Must be the same for every build and the
 # running Node server: the static site is rebuilt on publish while the server keeps running. `npx astro create-key`.
 ARG ASTRO_KEY
 ENV SHADE_API_URL=$SHADE_API_URL \
     SHADE_MEDIA_BASE_URL=$SHADE_MEDIA_BASE_URL \
-    SHADE_VISITOR_URL=$SHADE_VISITOR_URL \
+    SHADE_USER_URL=$SHADE_USER_URL \
     ASTRO_KEY=$ASTRO_KEY
 COPY . .
 RUN pnpm install --frozen-lockfile

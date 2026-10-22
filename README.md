@@ -5,7 +5,7 @@
 SHADE's own website (`@shadestack/site`): a static Astro site built from a SHADE instance, one frontend of it among others
 (decision 0017). Pages are prerendered from SHADE's content API (`/api/v1/content`); only `/preview` (drafts, for
 editors) and personal blocks (server islands) run on its Node server. Forms, user accounts and plugins' public and user
-routes go to SHADE's visitor API (`/api/v1/visitor`), through the site's own domain.
+routes go to SHADE's user API (`/api/v1/user`), through the site's own domain.
 
 Until October 2026 it was `apps/site` in SHADE's repository; this repository keeps that folder's history. It uses
 SHADE only through its packages: `@shadestack/astro` (the `shade()` integration, the block components and site parts),
@@ -42,7 +42,7 @@ docker build -f site/Dockerfile --target preview -t shade-preview .
 docker build -f site/Dockerfile --target runner -t shade-site-runner .
 ```
 
-- `static`: Caddy serving the built pages (`Caddyfile`), the visitor routes passed to SHADE.
+- `static`: Caddy serving the built pages (`Caddyfile`), the user API passed to SHADE.
 - `preview`: the Node server for `/preview`.
 - `runner`: one image for every client (decision 0002): it builds the site from the client's SHADE instance on start and on
   every publish (`runner/runner.mjs`, SHADE's deploy webhook) and serves it with Caddy (`Caddyfile.runner`), its

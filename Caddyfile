@@ -1,7 +1,7 @@
 # Static site (Docker target `static`). Pages, assets and media are plain files. Two paths go elsewhere
 # (decision 0017), so visitors only ever talk to the site's own domain and its cookies:
 # - /_server-islands/* — personal blocks, rendered by the site's Node server (`SITE_SERVER_URL`);
-# - /api/v1/visitor/* — forms, bookings, accounts: the API's public role (`VISITOR_API_URL`).
+# - /api/v1/user/* — forms, bookings, accounts: the API's public role (`USER_API_URL`).
 {
 	admin off
 	auto_https off
@@ -47,11 +47,11 @@
 		reverse_proxy {$SITE_SERVER_URL:http://shade-preview:4321}
 	}
 
-	# Visitor routes under the site's own domain, so the visitor's account cookie belongs to the site.
-	# The visitor routes (decision 0004), sign-in included.
-	@visitor path /api/v1/visitor/*
-	handle @visitor {
-		reverse_proxy {$VISITOR_API_URL:http://shade-api:4000} {
+	# The user API under the site's own domain, so the user's session cookie belongs to the site.
+	# Every route of it (decision 0004), sign-in included.
+	@user path /api/v1/user/*
+	handle @user {
+		reverse_proxy {$USER_API_URL:http://shade-api:4000} {
 			header_up Host {upstream_hostport}
 		}
 	}

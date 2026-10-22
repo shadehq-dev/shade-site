@@ -80,8 +80,8 @@ for (const image of images) {
     })
 
     test('passes visitor routes to SHADE under the site\'s own address', async ({ request }) => {
-      // An answer of SHADE's visitor API (JSON), not the site's not-found page.
-      for (const path of ['/api/v1/visitor/no-such-route']) {
+      // An answer of SHADE's user API (JSON), not the site's not-found page.
+      for (const path of ['/api/v1/user/no-such-route']) {
         const answer = await get(request, `${image.url}${path}`)
         expect(answer.headers()['content-type']).toContain('application/json')
       }

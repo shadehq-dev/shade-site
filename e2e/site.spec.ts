@@ -340,7 +340,7 @@ test('the account page keeps the token of a link off the address bar (SHADE deci
   await page.goto('/account#reset=not-a-real-reset-token')
   await expect(page.getByRole('heading', { name: 'Nieuw wachtwoord' })).toBeVisible()
   expect(new URL(page.url()).hash).toBe('')
-  const posted = page.waitForRequest(request => request.url().endsWith('/api/v1/visitor/auth/reset-password'))
+  const posted = page.waitForRequest(request => request.url().endsWith('/api/v1/user/auth/reset-password'))
   await page.locator('form[data-form="reset"]').getByLabel('Nieuw wachtwoord').fill('een-nieuw-wachtwoord')
   await page.getByRole('button', { name: 'Wachtwoord opslaan' }).click()
   const request = await posted

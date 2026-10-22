@@ -1,8 +1,8 @@
 ---
 /**
  * User accounts (decision 0006), in the page's language (`/account` and `/<language>/account`): sign up, confirm by email, sign in, reset a forgotten password, sign out,
- * download one's data (`/api/v1/visitor/account/data`, a JSON file) and delete one's account. Confirming the address takes the link from the email (`#confirm=`, in the
- * fragment, so the token never reaches a server's log or analytics) and the password chosen at sign-up, posted to `/api/v1/visitor/account/confirm` (SHADE's decision
+ * download one's data (`/api/v1/user/account/data`, a JSON file) and delete one's account. Confirming the address takes the link from the email (`#confirm=`, in the
+ * fragment, so the token never reaches a server's log or analytics) and the password chosen at sign-up, posted to `/api/v1/user/account/confirm` (SHADE's decision
  * 0006): opening the link alone confirms nothing, so a mail scanner, or someone who signed up with another person's address, never gets a confirmed account; who doesn't
  * know the password chooses a new one, which confirms the address too. A reset link carries its token in the fragment too (`#reset=`), posted in the body with the
  * new password: a reset token takes over the account, so it never travels in a query string. Both are taken off the address bar on load. A static page; its script
@@ -145,8 +145,8 @@ const words = dutch ? WORDS.nl : WORDS.en
 <script>
   const root = document.querySelector<HTMLElement>('[data-account]')!
   const words = JSON.parse(root.dataset.words ?? '{}') as Record<string, string>
-  const visitorApi = `${document.querySelector<HTMLMetaElement>('meta[name="shade-visitor-api"]')?.content ?? ''}/api/v1/visitor`
-  const api = `${visitorApi}/auth`
+  const userApi = `${document.querySelector<HTMLMetaElement>('meta[name="shade-user-api"]')?.content ?? ''}/api/v1/user`
+  const api = `${userApi}/auth`
   const status = root.querySelector<HTMLElement>('.account__status')!
   // Links in emails come back to this page, in this language.
   const here = `${location.origin}${location.pathname.replace(/\/$/, '')}`
@@ -199,7 +199,7 @@ const words = dutch ? WORDS.nl : WORDS.en
   const handlers: Record<string, (form: HTMLFormElement) => Promise<void>> = {
     // Confirming the address: the token from the email with the password chosen at sign-up; this signs in.
     'confirm': async (form) => {
-      const response = await fetch(`${visitorApi}/account/confirm`, {
+      const response = await fetch(`${userApi}/account/confirm`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'application/json' },
@@ -282,7 +282,7 @@ const words = dutch ? WORDS.nl : WORDS.en
 
   // The visitor's own data as a JSON file (GDPR articles 15 and 20), straight from the API with their cookie.
   root.querySelector('[data-download]')!.addEventListener('click', async () => {
-    const response = await fetch(`${visitorApi}/account/data`, { credentials: 'include' }).catch(() => null)
+    const response = await fetch(`${userApi}/account/data`, { credentials: 'include' }).catch(() => null)
     if (!response?.ok) return say(response?.status === 429 ? words.tooMany! : words.failed!, 'error')
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([JSON.stringify(await response.json(), null, 2)], { type: 'application/json' }))
