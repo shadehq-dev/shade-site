@@ -3,15 +3,15 @@
  * Page shell: SEO tags, theme CSS variables, header, footer.
  */
 import { fontFacesCss, themeToCss } from '@shadestack/core/blocks'
-import type { PublicSeo, PublicSiteData } from '@shadestack/core/schema'
+import type { PublishedSeo, PublishedSiteData } from '@shadestack/core/schema'
 import { ConsentBanner, Footer, Header, siteWords } from '@shadestack/astro/site'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
 import { pluginHeads } from '../plugins'
 
 interface Props {
-  site: PublicSiteData
-  seo: PublicSeo
+  site: PublishedSiteData
+  seo: PublishedSeo
   /** Language of the page (`<html lang>`). */
   locale?: string
   /** The page in every visible language, by code: `hreflang` links. */

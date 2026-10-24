@@ -2,19 +2,19 @@ import '../plugins'
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
 import type { RenderContext } from '@shadestack/core/blocks'
 import { renderContext as shadeRenderContext } from '@shadestack/astro'
-import { toPublicForm, type BlockNode, type DataResult, type FormData, type PublicForm, type PublicPage, type PublicSiteData } from '@shadestack/core/schema'
+import { toPublicForm, type BlockNode, type DataResult, type FormData, type PublishedForm, type PublishedPage, type PublishedSiteData } from '@shadestack/core/schema'
 import { createShadeClient, ShadeApiError } from '@shadestack/core/sdk'
 import { dataBlocksIn } from './data-blocks'
 
 export const shade = createShadeClient({ baseUrl: SHADE_API_URL, token: SHADE_API_TOKEN })
 
-const sites = new Map<string, Promise<PublicSiteData>>()
+const sites = new Map<string, Promise<PublishedSiteData>>()
 
 /**
  * Site data (settings, theme, navigation, footer) in a language, fetched once per build and language. A language
  * the site does not show (a hidden one in preview) gets the default language's.
  */
-export function getSiteData(locale?: string): Promise<PublicSiteData> {
+export function getSiteData(locale?: string): Promise<PublishedSiteData> {
   const key = locale ?? ''
   if (!sites.has(key)) {
     sites.set(key, shade.site(locale).catch((error: unknown) => {
@@ -45,7 +45,7 @@ export async function resolveData(blocks: readonly BlockNode[], locale?: string)
  * The forms of every Form block in a block tree, by form id, in the page's language (decision 0010). A form that
  * is not published (anymore) is left out: its block renders nothing.
  */
-export async function resolveForms(blocks: readonly BlockNode[], locale?: string): Promise<Record<string, PublicForm>> {
+export async function resolveForms(blocks: readonly BlockNode[], locale?: string): Promise<Record<string, PublishedForm>> {
   const ids = new Set<string>()
   const visit = (nodes: readonly BlockNode[]) => nodes.forEach((node) => {
     if (node.type === 'form' && typeof node.props.form === 'string') ids.add(node.props.form)
@@ -65,7 +65,7 @@ export async function resolveForms(blocks: readonly BlockNode[], locale?: string
 }
 
 /** Render context for BlockRenderer (`renderContext` of `@shadestack/astro`): page media, links, the items of its data blocks. */
-export function renderContext(page: PublicPage, site: PublicSiteData, preview = false, data: Record<string, DataResult> = {}, forms: Record<string, PublicForm> = {}): RenderContext {
+export function renderContext(page: PublishedPage, site: PublishedSiteData, preview = false, data: Record<string, DataResult> = {}, forms: Record<string, PublishedForm> = {}): RenderContext {
   return shadeRenderContext(page, site, { preview, data, forms })
 }
 

@@ -5,14 +5,14 @@
  * the page's language. Caddy serves `/<language>/404.html` for missing paths under a language, else `/404.html`.
  */
 import { BlockRenderer } from '@shadestack/astro/components'
-import type { PublicSiteData } from '@shadestack/core/schema'
+import type { PublishedSiteData } from '@shadestack/core/schema'
 import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../layouts/Base.astro'
 import { notFoundPages, renderContext, resolveData, resolveForms, shade } from '../lib/shade'
 
 interface Props {
   /** Site data in the page's language. */
-  site: PublicSiteData
+  site: PublishedSiteData
   /** Where the language's pages start: `/` or `/<language>`. */
   home: string
 }
