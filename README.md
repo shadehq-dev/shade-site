@@ -45,7 +45,7 @@ docker build -f site/Dockerfile --target runner -t shade-site-runner .
 - `static`: Caddy serving the built pages (`Caddyfile`), the user API passed to SHADE.
 - `preview`: the Node server for `/preview`.
 - `runner`: one image for every client (decision 0002): it builds the site from the client's SHADE instance on start and on
-  every publish (`runner/runner.mjs`, SHADE's deploy webhook) and serves it with Caddy (`Caddyfile.runner`), its
+  every publish (`runner/runner.mjs`, SHADE's build hook) and serves it with Caddy (`Caddyfile.runner`), its
   builds kept in a volume on `/app/site/builds`.
 
 Setting up an instance with it is in SHADE's docs (*Setting up an instance*).

@@ -73,7 +73,7 @@ describe('the site runner', () => {
       return new Response('{}', { status: 200 })
     }) as unknown as typeof globalThis.fetch
     expect(await reportBuild({ apiUrl: 'https://admin.example.org/', token: 'shd_x', fetch }, { ok: false, error: 'boom', startedAt: '2026-10-11T10:00:00.000Z' })).toBe(true)
-    expect(calls[0]!.url).toBe('https://admin.example.org/api/plugins/website/deploys/report')
+    expect(calls[0]!.url).toBe('https://admin.example.org/api/plugins/website/builds/report')
     expect((calls[0]!.init.headers as Record<string, string>).authorization).toBe('Bearer shd_x')
     expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ ok: false, error: 'boom', startedAt: '2026-10-11T10:00:00.000Z' })
     // Without an API address or token there is nothing to report; SHADE being down is not an error.

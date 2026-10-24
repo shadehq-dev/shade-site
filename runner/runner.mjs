@@ -2,7 +2,7 @@
 /**
  * The site runner (decision 0002, one image for every client): the site image holds the code, and this process
  * builds each client's site from their own SHADE instance, in their own container.
- * - On start, and on every `POST /rebuild` (SHADE's deploy webhook), it runs the Astro build into a fresh folder,
+ * - On start, and on every `POST /rebuild` (SHADE's build hook), it runs the Astro build into a fresh folder,
  *   then switches `current` to it in one step: visitors never see a half-built site. Builds run one at a time; a
  *   rebuild asked for during a build runs once after it, however often it was asked.
  * - Caddy serves `current/client` (pages, assets, media) and passes islands and the user API on (Caddyfile.runner).
@@ -10,7 +10,7 @@
  *   volume has one, and is restarted after each switch.
  * - `GET /health` reports the last build, with status 503 after a failed one (so the container shows unhealthy).
  *   The control port is internal; `/rebuild` needs SITE_REBUILD_TOKEN.
- * - After each build it reports the outcome to SHADE (`POST /api/plugins/website/deploys/report`, with the site's build
+ * - After each build it reports the outcome to SHADE (`POST /api/plugins/website/builds/report`, with the site's build
  *   token), so the admin only says "Site up to date" once the new build is live.
  * Plain Node, no dependencies, so the image needs nothing extra.
  */
@@ -83,7 +83,7 @@ export function healthOf(state, busy) {
 export async function reportBuild(options, report) {
   if (!options.apiUrl || !options.token) return false
   try {
-    const response = await (options.fetch ?? fetch)(`${options.apiUrl.replace(/\/+$/, '')}/api/plugins/website/deploys/report`, {
+    const response = await (options.fetch ?? fetch)(`${options.apiUrl.replace(/\/+$/, '')}/api/plugins/website/builds/report`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'authorization': `Bearer ${options.token}` },
       body: JSON.stringify(report.error ? { ...report, error: report.error.slice(0, 2000) } : report),

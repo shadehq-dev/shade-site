@@ -10,7 +10,7 @@
 #             SHADE_API_TOKEN at runtime.  … --target preview -t shade-preview .
 #
 #   runner  — one image for every client (decision 0002): the code without content. On start and on every publish
-#             (SHADE's deploy webhook → POST :8081/rebuild?token=…) it builds the site from the client's SHADE instance
+#             (SHADE's build hook → POST :8081/rebuild?token=…) it builds the site from the client's SHADE instance
 #             and serves it with Caddy on :8080, the site's Node server (islands, /preview) next to it.
 #             Runtime variables: SHADE_API_URL, SHADE_API_TOKEN, SHADE_USER_URL, ASTRO_KEY,
 #             SITE_REBUILD_TOKEN, USER_API_URL. A volume on /app/site/builds keeps the last build across
