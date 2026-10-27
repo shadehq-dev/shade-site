@@ -1,0 +1,46 @@
+---
+/**
+ * The website editor's canvas (decision 0021): a page's draft rendered with `@shadestack/render` in edit mode, every
+ * element marked with its node, inside the admin's iframe. The admin links here with a signed preview token
+ * (`/preview/canvas?token=…`); the canvas script (src/scripts/canvas.ts) then takes the editor's unsaved tree and has
+ * `/preview/canvas/render` render it. Never cached or indexed; only the admin may frame it.
+ */
+import { SHADE_API_URL } from 'astro:env/server'
+import { ShadeTree } from '@shadestack/astro/tree'
+import { canvasHeaders } from '@shadestack/client/canvas'
+import { ShadeApiError } from '@shadestack/core/sdk'
+import Base from '../../layouts/Base.astro'
+import { canvasPage } from '../../lib/canvas'
+import { shade } from '../../lib/shade'
+
+export const prerender = false
+
+const adminOrigin = new URL(SHADE_API_URL).origin
+for (const [name, value] of Object.entries(canvasHeaders(adminOrigin))) Astro.response.headers.set(name, value)
+
+const token = Astro.url.searchParams.get('token')
+if (!token) return new Response('Missing preview token', { status: 400 })
+
+let page
+try {
+  page = await shade.canvas(token)
+} catch (error) {
+  if (error instanceof ShadeApiError && (error.status === 401 || error.status === 404)) {
+    return new Response('This link has expired. Open the page in the editor again.', { status: error.status })
+  }
+  throw error
+}
+const { site, result, code, context } = await canvasPage(page, page.tree)
+---
+
+<Base site={site} seo={page.seo} locale={page.locale} alternates={{}} preview>
+  <meta slot="head" name="shade-canvas" data-admin-origin={adminOrigin} />
+  <ShadeTree result={result} code={code} context={context} />
+</Base>
+
+<script>
+  import { startCanvas } from '../../scripts/canvas'
+
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="shade-canvas"]')
+  if (meta?.dataset.adminOrigin) startCanvas(meta.dataset.adminOrigin)
+</script>

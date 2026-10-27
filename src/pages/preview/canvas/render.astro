@@ -1,0 +1,31 @@
+---
+/**
+ * The canvas's renders (decision 0021): the editor's unsaved tree, POSTed by the canvas with its token
+ * (`readCanvasRequest`: same host only, at most 2 MB), rendered as `/preview/canvas` renders the page, without the
+ * layout: what goes inside `<main>`. An expired token answers 401. Never cached or indexed.
+ */
+import { SHADE_API_URL } from 'astro:env/server'
+import { ShadeNodes } from '@shadestack/astro/tree'
+import { canvasHeaders, readCanvasRequest } from '@shadestack/client/canvas'
+import { ShadeApiError } from '@shadestack/core/sdk'
+import { canvasPage } from '../../../lib/canvas'
+import { shade } from '../../../lib/shade'
+
+export const prerender = false
+
+for (const [name, value] of Object.entries(canvasHeaders(new URL(SHADE_API_URL).origin))) Astro.response.headers.set(name, value)
+
+const body = await readCanvasRequest(Astro.request)
+if (body instanceof Response) return body
+
+let page
+try {
+  page = await shade.canvas(body.token)
+} catch (error) {
+  if (error instanceof ShadeApiError && (error.status === 401 || error.status === 404)) return new Response('This link has expired', { status: 401 })
+  throw error
+}
+const { result, code, context } = await canvasPage(page, body.tree)
+---
+
+<ShadeNodes nodes={result.nodes} code={code} context={context} />

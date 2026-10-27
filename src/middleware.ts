@@ -2,15 +2,18 @@ import { defineMiddleware } from 'astro:middleware'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
 import { previewPolicy } from '@shadestack/astro/content-security'
 
+/** The pages rendered per request: the draft preview and the website editor's canvas (decision 0021). */
+const RENDERED = new Set(['/preview', '/preview/canvas'])
+
 /**
- * The draft preview (`/preview`) is rendered per request, so the build cannot put a policy in it. It gets the
- * site's Content-Security-Policy as a header here, with the hashes of the inline scripts it rendered, and only the
- * admin may frame it. Built pages carry theirs as a meta tag (`@shadestack/astro`'s content-security integration). Not in `astro dev`,
- * whose own inline scripts and websocket the policy would block.
+ * The pages rendered per request (`RENDERED`) can't get a policy from the build. They get the site's
+ * Content-Security-Policy as a header here, with the hashes of the inline scripts they rendered, and only the admin
+ * may frame them. Built pages carry theirs as a meta tag (`@shadestack/astro`'s content-security integration). Not in
+ * `astro dev`, whose own inline scripts and websocket the policy would block.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next()
-  if (!import.meta.env.PROD || context.url.pathname !== '/preview' || !response.headers.get('content-type')?.includes('text/html')) return response
+  if (!import.meta.env.PROD || !RENDERED.has(context.url.pathname) || !response.headers.get('content-type')?.includes('text/html')) return response
   const html = await response.text()
   const headers = new Headers(response.headers)
   headers.set('content-security-policy', previewPolicy(html, {
