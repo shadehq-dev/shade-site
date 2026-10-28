@@ -1,11 +1,15 @@
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
-import { resolvePage } from '@shadestack/astro/tree'
-import type { PublishedMedia, PublishedPage } from '@shadestack/core/schema'
-import { getSiteData } from './shade'
+import { pageSources, resolvePage, sourceKey } from '@shadestack/astro/tree'
+import { sourceItemValue, type DataItem, type PublishedMedia, type PublishedPage } from '@shadestack/core/schema'
+import { getSiteData, shade } from './shade'
+
+/** A plain value the renderer reads: what the content API's JSON holds. */
+type PlainValue = NonNullable<Parameters<typeof resolvePage>[0]['entry']>[string]
 
 /*
  * A page built from elements (editor plan C3): its node tree resolved by `@shadestack/render`, as the live site, the
  * preview and the editor's canvas show it, and the site's styles as the last publish compiled them (decision 0015).
+ * Its bindings read the page's own fields, the site and the items of the data sources its loops name (editor plan C4).
  */
 
 /** A media library item as the renderer reads it (`MediaFile`): its address, size, alt text and other formats. */
@@ -21,23 +25,48 @@ export function mediaFile(media: PublishedMedia) {
 }
 
 /**
+ * The items of every data source `tree` loops over, in the page's language, by `sourceKey`; a source that is gone (a
+ * plugin switched off) gives none. Fetched before rendering, which is synchronous.
+ */
+async function sourcesOf(tree: unknown, locale: string): Promise<Map<string, DataItem[]>> {
+  const found = new Map<string, DataItem[]>()
+  await Promise.all(pageSources(tree).map(async (source) => {
+    try {
+      found.set(sourceKey(source), (await shade.data(source.source, source.parameters ?? {}, locale)).items)
+    } catch {
+      found.set(sourceKey(source), [])
+    }
+  }))
+  return found
+}
+
+/**
  * `tree` (the page's own, or the editor's unsaved one) resolved in the page's language, its images from the page's
- * media and its local styles' markers. `edit` marks every element with its node and local style key, for the canvas
- * (decision 0021).
+ * media (and its items' media) and its local styles' markers. `edit` marks every element with its node and local style
+ * key, for the canvas (decision 0021).
  */
 export async function renderPage(page: PublishedPage, options: { tree?: unknown, edit?: boolean } = {}) {
-  const site = await getSiteData(page.locale)
+  const tree = options.tree ?? page.tree
+  const [site, sources] = await Promise.all([getSiteData(page.locale), sourcesOf(tree, page.locale)])
+  const items = [...sources.values()].flat()
+  const media = Object.assign({}, ...items.map(item => item.media), page.media) as Record<string, PublishedMedia>
+  const links = Object.assign({}, ...items.map(item => item.links), page.links) as Record<string, string>
   const result = resolvePage({
-    tree: options.tree ?? page.tree,
+    tree,
     treeId: page.id,
     // The nodes with local styles get their `data-shade-style` key for the compiled CSS (decision 0015).
     localStyles: { [page.id]: Object.fromEntries(page.localStyles.map(nodeId => [nodeId, true])) },
+    entry: page.entry as Record<string, PlainValue>,
+    site: { name: site.settings.siteName, url: site.settings.siteUrl },
+    sources: source => sources.get(sourceKey(source))?.map(item => sourceItemValue(item) as PlainValue),
     locale: page.locale,
     defaultLocale: site.settings.languages.default,
+    timeZone: site.settings.timeZone,
     media: (id) => {
-      const media = page.media[id]
-      return media ? mediaFile(media) : undefined
+      const found = Object.hasOwn(media, id) ? media[id] : undefined
+      return found ? mediaFile(found) : undefined
     },
+    links: link => Object.hasOwn(links, link.id) ? links[link.id] + (link.anchor ? `#${link.anchor}` : '') : undefined,
     ...(options.edit ? { edit: true } : {})
   })
   return { site, result }
