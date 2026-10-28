@@ -24,13 +24,30 @@ export function mediaFile(media: PublishedMedia) {
   }
 }
 
+type Components = NonNullable<Parameters<typeof resolvePage>[0]['components']>
+
 /**
- * The items of every data source `tree` loops over, in the page's language, by `sourceKey`; a source that is gone (a
+ * The library components a page uses (editor plan C5) as the renderer takes them: each with its own tree id
+ * (`component-<name>`), which its local styles are keyed by.
+ */
+function componentsOf(page: PublishedPage): Components {
+  return Object.fromEntries(Object.entries(page.components).map(([name, component]) => [name, {
+    tree: component.tree,
+    interface: component.interface as never,
+    defaults: component.defaults as never,
+    variants: component.variants as never,
+    ...(component.defaultVariant ? { defaultVariant: component.defaultVariant } : {}),
+    treeId: `component-${name}`
+  }]))
+}
+
+/**
+ * The items of every data source `tree` (and the components it uses) loops over, in the page's language, by `sourceKey`; a source that is gone (a
  * plugin switched off) gives none. Fetched before rendering, which is synchronous.
  */
-async function sourcesOf(tree: unknown, locale: string): Promise<Map<string, DataItem[]>> {
+async function sourcesOf(tree: unknown, components: Components, locale: string): Promise<Map<string, DataItem[]>> {
   const found = new Map<string, DataItem[]>()
-  await Promise.all(pageSources(tree).map(async (source) => {
+  await Promise.all(pageSources(tree, components).map(async (source) => {
     try {
       found.set(sourceKey(source), (await shade.data(source.source, source.parameters ?? {}, locale)).items)
     } catch {
@@ -43,20 +60,29 @@ async function sourcesOf(tree: unknown, locale: string): Promise<Map<string, Dat
 /**
  * `tree` (the page's own, or the editor's unsaved one) resolved in the page's language, its images from the page's
  * media (and its items' media) and its local styles' markers. `edit` marks every element with its node and local style
- * key, for the canvas (decision 0021). `deferIslands` (a prerendered page) leaves its per-visitor parts (server
+ * key, for the canvas (decision 0021). The library components it uses render from the page (C5). `deferIslands` (a prerendered page) leaves its per-visitor parts (server
  * islands) to render per request, for whoever asks (`ShadeTree` with `userApi`); otherwise they render for nobody.
  */
 export async function renderPage(page: PublishedPage, options: { tree?: unknown, edit?: boolean, deferIslands?: boolean } = {}) {
   const tree = options.tree ?? page.tree
-  const [site, sources] = await Promise.all([getSiteData(page.locale), sourcesOf(tree, page.locale)])
+  const components = componentsOf(page)
+  // On the canvas, a component previewed alone: its tree is keyed by its own tree id.
+  const treeId = page.component ? `component-${page.component.name}` : page.id
+  const [site, sources] = await Promise.all([getSiteData(page.locale), sourcesOf(tree, components, page.locale)])
   const items = [...sources.values()].flat()
   const media = Object.assign({}, ...items.map(item => item.media), page.media) as Record<string, PublishedMedia>
   const links = Object.assign({}, ...items.map(item => item.links), page.links) as Record<string, string>
   const result = resolvePage({
     tree,
-    treeId: page.id,
-    // The nodes with local styles get their `data-shade-style` key for the compiled CSS (decision 0015).
-    localStyles: { [page.id]: Object.fromEntries(page.localStyles.map(nodeId => [nodeId, true])) },
+    treeId,
+    components,
+    ...(page.component ? { component: { name: page.component.name, props: page.component.props as Record<string, PlainValue> } } : {}),
+    // The nodes with local styles get their `data-shade-style` key for the compiled CSS (decision 0015), the
+    // components' by their own tree ids.
+    localStyles: {
+      [treeId]: Object.fromEntries(page.localStyles.map(nodeId => [nodeId, true])),
+      ...Object.fromEntries(Object.entries(page.components).map(([name, component]) => [`component-${name}`, Object.fromEntries(component.localStyles.map(nodeId => [nodeId, true]))]))
+    },
     entry: page.entry as Record<string, PlainValue>,
     site: { name: site.settings.siteName, url: site.settings.siteUrl },
     sources: source => sources.get(sourceKey(source))?.map(item => sourceItemValue(item) as PlainValue),
