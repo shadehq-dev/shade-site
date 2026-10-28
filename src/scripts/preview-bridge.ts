@@ -1,10 +1,8 @@
 /**
  * Editor bridge for the /preview route, loaded only there. The framework-free part (outlines, selection, hover, scroll
- * sync, the theme editor's tokens and custom CSS) is `connectPreview` from `@shadestack/client/preview` (decision 0017);
- * what is Astro's own stays here:
- * - `update`: the unsaved content is rendered by `POST /preview/fragment` and swapped into `<main>`, keeping the
- *   scroll position, and `shade:content` tells the blocks' scripts (forms, search) to set up the new content;
- * - `layout`: the layout editor's unsaved header or footer, rendered by `POST /preview/layout` and swapped in.
+ * sync, the theme editor's tokens) is `connectPreview` from `@shadestack/client/preview` (decision 0017); what is
+ * Astro's own stays here: `layout`, the layout editor's unsaved header or footer, rendered by `POST /preview/layout`
+ * and swapped in. A page's unsaved content is the website editor's canvas's (`/preview/canvas`, decision 0021).
  */
 import { connectPreview } from '@shadestack/client/preview'
 
@@ -18,21 +16,6 @@ export interface PreviewBridgeOptions {
 export function initPreviewBridge(options: PreviewBridgeOptions): void {
   connectPreview({
     ...options,
-    async onUpdate(content, media, token) {
-      const response = await fetch('/preview/fragment', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ token, content, media })
-      })
-      if (!response.ok) return
-      const main = document.querySelector('main')
-      if (!main) return
-      const scroll = window.scrollY
-      main.innerHTML = await response.text()
-      window.scrollTo({ top: scroll, behavior: 'instant' })
-      // Blocks with a script of their own (forms, search) set up what was swapped in.
-      document.dispatchEvent(new CustomEvent('shade:content'))
-    },
     async onLayout(layout, token) {
       const response = await fetch('/preview/layout', {
         method: 'POST',

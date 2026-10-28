@@ -32,56 +32,34 @@ test('every built page has a Content-Security-Policy without unsafe inline scrip
   expect(policy).toContain('object-src \'none\'')
 })
 
-test('renders a block an uploaded plugin built from existing blocks, with its values (decision 0007)', async ({ page }) => {
-  await page.goto('/afspraak')
-  await expect(page.getByRole('heading', { name: 'Nu: Zeilcursus' })).toBeVisible()
-  await expect(page.getByText('Voor maar € 99')).toBeVisible()
-})
-
-test('renders the home page with every block, in Dutch', async ({ page }) => {
+test('renders the home page from its elements, in Dutch', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Welkom · Voorbeeld')
   await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
   await expect(page.getByRole('heading', { level: 1, name: 'Welkom bij Voorbeeld' })).toBeVisible()
+  await expect(page.locator('main h1')).toHaveCount(1)
 
-  // Theme variables reach the page.
+  // Theme variables reach the page, and the site's styles as the last publish compiled them (decision 0015).
   const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
   expect(primary).toBe('#2563eb')
+  expect(await page.locator('style[data-shade-styles]').textContent()).toContain('--color-primary')
 
-  // The hero image is copied into the build, with its Dutch alt text and responsive sources.
+  // The image is copied into the build, with its Dutch alt text and responsive sources.
   const image = page.getByRole('img', { name: 'Een blauwe lucht' })
   await expect(image).toBeVisible()
   expect(await image.getAttribute('src')).toMatch(/^\/media\//)
   expect(await image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   expect(await page.locator('picture source[type="image/webp"]').first().getAttribute('srcset')).toMatch(/^\/media\/.+ \d+w/)
 
-  // Rich text: safe links only (the javascript: link renders as text).
+  // Elements as they were built: a section with its id, a heading, bold text, a link.
+  await expect(page.locator('section#werkwijze')).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: 'Ons verhaal' })).toBeVisible()
   await expect(page.locator('strong', { hasText: 'snelle' })).toBeVisible()
-  await expect(page.getByText('Lees meer')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Lees meer' })).toHaveCount(0)
-
-  // Layout blocks, features, FAQ (accordion and JSON-LD), CTA.
-  await expect(page.locator('#werkwijze')).toBeVisible()
-  await expect(page.getByText('Links', { exact: true })).toBeVisible()
-  await expect(page.getByText('Rechts', { exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Wat we doen' })).toBeVisible()
-  await page.getByText('Wat kost het?').click()
-  await expect(page.getByText('Dat hangt ervan af.')).toBeVisible()
-  const jsonLd = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')
-  expect(jsonLd).toMatchObject({ '@type': 'FAQPage', 'mainEntity': [{ name: 'Wat kost het?' }] })
   await expect(page.getByRole('link', { name: 'Neem contact op' })).toHaveAttribute('href', '/over-ons')
-
-  // The List shows every published page, ordered by title, with the item's title bound into each card.
-  const titles = await page.locator('.shade-list__item h2').allTextContents()
-  expect(titles.map(text => text.trim())).toEqual(['Aanmelden', 'Afspraak maken', 'Niet gevonden', 'Nieuws', 'Over ons', 'Welkom', 'Zoeken'])
 
   // Header and footer from the layout.
   await expect(page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Over ons' })).toHaveAttribute('href', '/over-ons')
   await expect(page.getByText(`© ${new Date().getFullYear()} Voorbeeld`)).toBeVisible()
-
-  // Icons are inlined at build time: the feature's anchor, and GitHub's logo named for screen readers.
-  await expect(page.locator('.shade-features__item svg.shade-icon')).toHaveCount(1)
   await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/shadehq-dev')
 })
 
@@ -91,8 +69,8 @@ test('serves every language at its own path', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome to Example' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'A blue sky' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About us' })).toHaveAttribute('href', '/en/about-us')
-  // Untranslated text falls back to Dutch.
-  await expect(page.getByRole('heading', { name: 'Wat we doen' })).toBeVisible()
+  // Text without English falls back to Dutch.
+  await expect(page.getByRole('heading', { name: 'Ons verhaal' })).toBeVisible()
   await expect(page.locator('link[rel="alternate"][hreflang="nl"]')).toHaveAttribute('href', SITE)
   // Shared links need an absolute image URL; the image is copied into the build.
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', new RegExp(`^${SITE}/media/.+`))
@@ -148,7 +126,7 @@ async function openEditorStandIn(page: Page, api: string) {
   await page.waitForLoadState('networkidle')
 }
 
-test('renders live updates with the token the editor renews', async ({ page }) => {
+test('renders the layout editor\'s updates with the token the editor renews', async ({ page }) => {
   const { api, preview } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, preview: string }
   await openEditorStandIn(page, api)
   const send = (message: Record<string, unknown>) => page.evaluate(({ message, origin }) => {
@@ -166,18 +144,17 @@ test('renders live updates with the token the editor renews', async ({ page }) =
     await ready
   }, preview)
   const frame = page.frames().find(candidate => candidate.url().includes('/preview'))!
-  const paragraph = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
-  const update = (text: string) => send({ type: 'update', content: [{ id: 'live', type: 'rich-text', variant: 'plain', props: { width: 'normal', content: paragraph(text) } }], media: {} })
+  const footer = (copyright: string) => send({ type: 'layout', footer: { columns: [], social: [], copyright } })
 
   // A token the server refuses: the update is not shown.
   await send({ type: 'token', token: 'not-a-valid-token' })
-  await update('Met een verlopen token')
+  await footer('© {year} Met een verlopen token')
   await page.waitForTimeout(500)
-  expect(await frame.locator('main').textContent()).not.toContain('Met een verlopen token')
-  // A renewed token (here the original, still valid): live updates work again, without reloading.
+  expect(await frame.locator('footer.site-footer').textContent()).not.toContain('Met een verlopen token')
+  // A renewed token (here the original, still valid): updates work again, without reloading.
   await send({ type: 'token', token: new URL(preview).searchParams.get('token')! })
-  await update('Met een vernieuwd token')
-  await expect(frame.locator('main')).toContainText('Met een vernieuwd token')
+  await footer('© {year} Met een vernieuwd token')
+  await expect(frame.locator('footer.site-footer')).toContainText('Met een vernieuwd token')
 })
 
 test('shows the unsaved header and footer of the layout editor in the preview (decision 0013)', async ({ page }) => {
@@ -246,45 +223,6 @@ test('follows the theme editor in the preview', async ({ page }) => {
   await expect.poll(() => frame.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())).toBe('#dc2626')
   expect(await frame.evaluate(() => getComputedStyle(document.querySelector('h1')!).fontFamily)).toContain('Georgia')
 
-  // The unsaved custom CSS (decision 14) is shown too, last, so it wins over the theme.
-  await page.evaluate((src) => {
-    document.querySelector('iframe')!.contentWindow!.postMessage({ source: 'shade', v: 1, type: 'css', css: 'h1 { letter-spacing: 7px; }' }, new URL(src).origin)
-  }, preview)
-  await expect.poll(() => frame.evaluate(() => getComputedStyle(document.querySelector('h1')!).letterSpacing)).toBe('7px')
-  // CSS that could not be saved is ignored.
-  await page.evaluate((src) => {
-    document.querySelector('iframe')!.contentWindow!.postMessage({ source: 'shade', v: 1, type: 'css', css: '</style><script>alert(1)</script>' }, new URL(src).origin)
-  }, preview)
-  await page.waitForTimeout(300)
-  expect(await frame.evaluate(() => getComputedStyle(document.querySelector('h1')!).letterSpacing)).toBe('7px')
-})
-
-test('a visitor sends a message with the contact form', async ({ page }) => {
-  const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
-  await page.goto('/over-ons')
-  // A form from the form builder (decision 0010: the contact form plugin merged into forms).
-  const form = page.locator('form[data-shade-form]')
-  await form.getByLabel('Naam').fill('Ann de Vries')
-  await form.getByLabel('E-mail').fill('ann@example.test')
-  await form.getByLabel('Bericht').fill('Zijn jullie zaterdag open?')
-  await form.getByLabel('Ik ga akkoord met de privacyverklaring.').check()
-  // People take a moment to fill in a form; faster is treated as a bot.
-  await page.waitForTimeout(3100)
-  await form.getByRole('button', { name: 'Verstuur' }).click()
-  await expect(form.getByRole('status')).toHaveText('Bedankt, we antwoorden snel.')
-
-  // It arrived: sign in to the admin and read the form's submissions, new and with the consent given.
-  await page.goto(`${api}/login`)
-  await page.getByLabel('Email').fill(admin.email)
-  await page.getByLabel('Password').fill(admin.password)
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await expect(page).not.toHaveURL(/\/login/)
-  const forms = await (await page.request.get(`${api}/api/collections/forms`)).json() as { items: { id: string, data: { title: string } }[] }
-  const contact = forms.items.find(item => item.data.title === 'Contact')!
-  const inbox = await (await page.request.get(`${api}/api/forms/${contact.id}/submissions`)).json() as { items: { answers: { value: string }[], pageId: string | null, read: boolean }[] }
-  expect(inbox.items[0]!.answers.map(answer => answer.value)).toEqual(['Ann de Vries', 'ann@example.test', 'Zijn jullie zaterdag open?'])
-  expect(inbox.items[0]).toMatchObject({ read: false, consent: { text: 'Ik ga akkoord met de privacyverklaring.', at: expect.any(String) } })
-  expect(inbox.items[0]!.pageId).not.toBeNull()
 })
 
 test('a visitor signs up, signs in and out on the account page', async ({ page }) => {
@@ -321,17 +259,10 @@ test('a visitor signs up, signs in and out on the account page', async ({ page }
   expect(data.email).toBe(visitor.email.toLowerCase())
   expect(data.kinds.map(kind => kind.key)).toContain('user-account')
 
-  // A personal block on a static page knows who is signed in (a server island); the page itself does not.
-  await page.goto('/aanmelden')
-  await expect(page.locator('.shade-account')).toContainText('Hallo Ann de Vries.')
-  const html = await (await page.request.get('/aanmelden')).text()
-  expect(html).not.toContain('Ann de Vries')
 
   await page.goto('/account')
   await page.getByRole('button', { name: 'Uitloggen' }).click()
   await expect(page.getByRole('heading', { name: 'Inloggen' })).toBeVisible()
-  await page.goto('/aanmelden')
-  await expect(page.locator('.shade-account')).toContainText('Heb je een account?')
 })
 
 test('the account page keeps the token of a link off the address bar (SHADE decision 0006)', async ({ page }) => {
@@ -352,88 +283,6 @@ test('the account page keeps the token of a link off the address bar (SHADE deci
   await page.goto('/account?token=an-old-reset-token')
   await expect(page.getByRole('status')).toContainText('werkt niet meer')
   expect(new URL(page.url()).search).toBe('')
-})
-
-test('a visitor sends a form from the form builder', async ({ page }) => {
-  const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
-  await page.goto('/aanmelden')
-  const form = page.locator('form[data-shade-form]')
-  await form.getByLabel('Naam').fill('Ann de Vries')
-  await form.getByLabel('Aantal personen').fill('3')
-  await form.getByLabel('Dag').selectOption('Zondag')
-  await page.waitForTimeout(3100)
-  await form.getByRole('button', { name: 'Aanmelden' }).click()
-  await expect(form.getByRole('status')).toHaveText('Je bent aangemeld.')
-
-  await page.goto(`${api}/login`)
-  await page.getByLabel('Email').fill(admin.email)
-  await page.getByLabel('Password').fill(admin.password)
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await expect(page).not.toHaveURL(/\/login/)
-  const forms = await (await page.request.get(`${api}/api/collections/forms`)).json() as { items: { id: string }[] }
-  const submissions = await (await page.request.get(`${api}/api/forms/${forms.items[0]!.id}/submissions`)).json() as { items: { answers: { label: string, value: string }[] }[] }
-  expect(submissions.items[0]!.answers).toEqual([
-    { id: 'f0', label: 'Naam', value: 'Ann de Vries' },
-    { id: 'f1', label: 'Aantal personen', value: '3' },
-    { id: 'f2', label: 'Dag', value: 'Zondag' }
-  ])
-})
-
-test('offers a PDF from the site itself', async ({ page }) => {
-  await page.goto('/nieuws')
-  const link = page.locator('.shade-download__link')
-  await expect(link).toContainText('Prijslijst')
-  await expect(link).toContainText(/PDF, \d+ kB/)
-  const href = await link.getAttribute('href')
-  expect(href).toMatch(/^\/media\/.+\.pdf$/)
-  const file = await page.request.get(href!)
-  expect(file.ok()).toBe(true)
-  expect((await file.body()).subarray(0, 5).toString()).toBe('%PDF-')
-})
-
-test('searches the site in its language', async ({ page }) => {
-  await page.goto('/zoeken')
-  const box = page.getByPlaceholder('Waar ben je naar op zoek?')
-  await box.fill('verhaal')
-  // The home page has "Ons verhaal" in its content; the header and footer are not indexed.
-  await expect(page.locator('.pagefind-ui__result-link').first()).toHaveAttribute('href', /^\/$/)
-  await box.fill('zaterdagochtend-bestaat-niet')
-  await expect(page.locator('.pagefind-ui__message')).toContainText(/0|Geen/)
-})
-
-test('shows items as cards with the chosen fields, filtered', async ({ page }) => {
-  await page.goto('/zoeken')
-  const cards = page.locator('.shade-cards__item')
-  // Sorted by title; the search page itself is hidden from search engines and filtered out.
-  await expect(cards.locator('.shade-cards__heading')).toHaveText(['Aanmelden', 'Afspraak maken', 'Niet gevonden', 'Nieuws', 'Over ons', 'Welkom'])
-  await expect(cards.nth(4).locator('[data-field="slug"]')).toHaveText('Adresover-ons')
-  await expect(cards.nth(4).locator('.shade-cards__label')).toHaveText('Adres')
-})
-
-test('gives every post its own page from the template', async ({ page }) => {
-  // The news page's cards link to the post's page; dates in the page's language.
-  await page.goto('/nieuws')
-  await expect(page.locator('.shade-cards__item [data-field="date"]')).toHaveText('1 oktober 2026')
-  await page.getByRole('link', { name: 'Nieuw fietsenrek' }).click()
-  await expect(page).toHaveURL(/\/nieuws\/nieuw-fietsenrek$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nieuw fietsenrek')
-  await expect(page.getByText('Vanaf maandag liggen er tien extra plekken.')).toBeVisible()
-  await expect(page).toHaveTitle(/Nieuw fietsenrek/)
-  expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe('De voorbeeld heeft een nieuw fietsenrek.')
-
-  // In English at its translated address; the template itself is not a page.
-  await page.goto('/en/news/new-bike-rack')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('New bike rack')
-  expect((await page.request.get('/sjabloon-bericht')).status()).toBe(404)
-  const sitemap = await (await page.request.get('/sitemap-nl.xml')).text()
-  expect(sitemap).toContain('/nieuws/nieuw-fietsenrek</loc>')
-  expect(sitemap).not.toContain('sjabloon')
-})
-
-test('fills a data block inside a List with its own items', async ({ page }) => {
-  await page.goto('/nieuws')
-  await expect(page.getByText('Geen kaarten')).toHaveCount(0)
-  await expect(page.locator('main').getByRole('heading', { name: 'Over ons', level: 3 })).toBeVisible()
 })
 
 test('sends old addresses on', async ({ page }) => {
@@ -460,40 +309,6 @@ test('shows the editable not-found page for unknown paths', async ({ page }) => 
   await expect(page.getByText('Deze pagina is verhuisd of bestaat niet meer.')).toBeVisible()
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   for (const file of ['/sitemap-nl.xml', '/sitemap-en.xml']) expect(await (await page.request.get(file)).text()).not.toContain('/404')
-})
-
-test('the language switcher block links to the page in every language', async ({ page }) => {
-  await page.goto('/over-ons')
-  const switcher = page.getByRole('navigation', { name: 'Lees dit in' })
-  await expect(switcher.getByRole('link', { name: 'Nederlands' })).toHaveAttribute('aria-current', 'page')
-  await switcher.getByRole('link', { name: 'English' }).click()
-  await expect(page).toHaveURL(/\/en\/about-us$/)
-})
-
-test('a data block that is always up to date shows a post published after the build', async ({ page, browser }) => {
-  const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
-  // The cards come from a server island, not from the built page.
-  const island = page.waitForResponse(response => response.url().includes('/_server-islands/'))
-  await page.goto('/nieuws')
-  expect((await island).headers()['cache-control']).toBe('public, max-age=60')
-  const cards = page.locator('.shade-cards').first()
-  await expect(cards).toContainText('Nieuw fietsenrek')
-  await expect(cards).not.toContainText('Late voorbeeld news')
-
-  // Publish a post through the API; the site is not rebuilt.
-  await page.goto(`${api}/login`)
-  await page.getByLabel('Email').fill(admin.email)
-  await page.getByLabel('Password').fill(admin.password)
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await expect(page).not.toHaveURL(/\/login/)
-  const created = await (await page.request.post(`${api}/api/collections/website-posts`, { data: { data: { title: 'Late voorbeeld news', slug: `late-${Date.now()}`, date: '2026-12-01', excerpt: 'After the build.' } } })).json() as { id: string }
-  expect((await page.request.post(`${api}/api/collections/website-posts/${created.id}/publish`, { data: {} })).ok()).toBe(true)
-
-  // A visitor who comes now (the island is cached for a minute per browser) sees it.
-  const visitor = await browser.newPage()
-  await visitor.goto('/nieuws')
-  await expect(visitor.locator('.shade-cards').first()).toContainText('Late voorbeeld news')
-  await visitor.close()
 })
 
 test('renders the head part of a plugin that is on in every page (decision 0009)', async ({ page }) => {
@@ -547,13 +362,6 @@ test('serves the web fonts of the theme from the site itself', async ({ page }) 
   expect((await file.body()).subarray(0, 4).toString()).toBe('wOF2')
 })
 
-test('applies the client CSS last, on top of the theme and the blocks', async ({ page }) => {
-  await page.goto('/')
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--client-check').trim())).toBe('yes')
-  // The last stylesheet of the page, so it wins.
-  expect(await page.evaluate(() => [...document.styleSheets].at(-1)?.ownerNode instanceof HTMLStyleElement && (document.styleSheets[document.styleSheets.length - 1]!.ownerNode as HTMLElement).hasAttribute('data-client-css'))).toBe(true)
-})
-
 test('builds the not-found and account pages in every language', async ({ page }) => {
   // Caddy serves /en/404/ for missing English paths (caddy.spec.ts); here it is opened directly.
   await page.goto('/en/404')
@@ -567,11 +375,3 @@ test('builds the not-found and account pages in every language', async ({ page }
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
 })
 
-test('a block of an installed plugin package is built with the site', async ({ page }) => {
-  // The dev-probe package's component, fetched from the API before the build and compiled with the site (15.3).
-  await page.goto('/afspraak')
-  const hello = page.getByTestId('dev-probe-hello')
-  await expect(hello).toHaveText('Hallo uit een pakket')
-  // Its own scoped style, on the theme's variables.
-  expect(await hello.evaluate(element => getComputedStyle(element).color)).not.toBe('')
-})

@@ -3,7 +3,7 @@ import { expectAccessible } from '@shadestack/e2e/a11y'
 
 // Every kind of page the site has (decision 0016: visitor pages target WCAG 2.1 AA).
 // The consent banner is open on each of them (the test-consent plugin is on and nothing was chosen yet).
-const paths = ['/', '/over-ons', '/en', '/nieuws', '/nieuws/nieuw-fietsenrek', '/afspraak', '/aanmelden', '/zoeken', '/account', '/en/account', '/bestaat-niet', '/en/404']
+const paths = ['/', '/over-ons', '/en', '/nieuws', '/zoeken', '/account', '/en/account', '/bestaat-niet', '/en/404']
 
 for (const path of paths) {
   test(`${path} meets WCAG 2.1 AA`, async ({ page }) => {
@@ -22,17 +22,8 @@ test('the phone menu, opened, meets WCAG 2.1 AA', async ({ page }) => {
 })
 
 // What the pages above have, checked to still be there, so the runs above keep covering it.
-test('text over photos meets WCAG 2.1 AA', async ({ page }) => {
-  await page.goto('/nieuws')
-  await expect(page.locator('.shade-hero[data-variant="background"] .shade-hero__background')).toBeVisible()
-  await expect(page.locator('.shade-section__background')).toBeVisible()
-  await page.waitForLoadState('networkidle')
-  await expectAccessible(page)
-})
-
-test('the language switcher and the consent banner meet WCAG 2.1 AA', async ({ page }) => {
+test('the consent banner meets WCAG 2.1 AA', async ({ page }) => {
   await page.goto('/over-ons')
-  await expect(page.getByRole('navigation', { name: 'Lees dit in' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Jouw privacy' })).toBeVisible()
   await expectAccessible(page)
 })

@@ -8,7 +8,7 @@ import { SHADE_API_URL } from 'astro:env/server'
 import { ShadeNodes } from '@shadestack/astro/tree'
 import { canvasHeaders, readCanvasRequest } from '@shadestack/client/canvas'
 import { ShadeApiError } from '@shadestack/core/sdk'
-import { canvasPage } from '../../../lib/canvas'
+import { renderPage } from '../../../lib/page'
 import { shade } from '../../../lib/shade'
 
 export const prerender = false
@@ -25,7 +25,7 @@ try {
   if (error instanceof ShadeApiError && (error.status === 401 || error.status === 404)) return new Response('This link has expired', { status: 401 })
   throw error
 }
-const { result, code, context } = await canvasPage(page, body.tree)
+const { result } = await renderPage(page, { tree: body.tree, edit: true })
 ---
 
-<ShadeNodes nodes={result.nodes} code={code} context={context} />
+<ShadeNodes nodes={result.nodes} />

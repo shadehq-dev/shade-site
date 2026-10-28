@@ -4,11 +4,12 @@
  * this language if it is translated, else the default language's), never indexed; without one, a short message in
  * the page's language. Caddy serves `/<language>/404.html` for missing paths under a language, else `/404.html`.
  */
-import { BlockRenderer } from '@shadestack/astro/components'
+import { ShadeTree } from '@shadestack/astro/tree'
 import type { PublishedSiteData } from '@shadestack/core/schema'
 import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../layouts/Base.astro'
-import { notFoundPages, renderContext, resolveData, resolveForms, shade } from '../lib/shade'
+import { renderPage } from '../lib/page'
+import { notFoundPages, shade } from '../lib/shade'
 
 interface Props {
   /** Site data in the page's language. */
@@ -24,7 +25,7 @@ const page = !entry ? null : await shade.page(entry.slug, entry.locale).catch((e
   if (error instanceof ShadeApiError && error.status === 404) return null
   throw error
 })
-const [data, forms] = page ? await Promise.all([resolveData(page.content, page.locale), resolveForms(page.content, page.locale)]) : [{}, {}]
+const rendered = page ? await renderPage(page) : null
 const dutch = site.locale.toLowerCase().startsWith('nl')
 const title = dutch ? 'Pagina niet gevonden' : 'Page not found'
 const canonical = `${site.settings.siteUrl}${home === '/' ? '' : home}/404`
@@ -35,8 +36,8 @@ const canonical = `${site.settings.siteUrl}${home === '/' ? '' : home}/404`
   locale={site.locale}
   seo={page ? { ...page.seo, noindex: true } : { title: `${title} · ${site.settings.siteName}`, description: '', image: null, noindex: true, canonical }}
 >
-  {page
-    ? <BlockRenderer blocks={page.content} context={renderContext(page, site, false, data, forms)} />
+  {rendered
+    ? <ShadeTree result={rendered.result} />
     : (
         <section class="container">
           <h1>{title}</h1>

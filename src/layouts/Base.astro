@@ -1,12 +1,13 @@
 ---
 /**
- * Page shell: SEO tags, theme CSS variables, header, footer.
+ * Page shell: SEO tags, theme CSS variables, the site's styles, header, footer.
  */
 import { fontFacesCss, themeToCss } from '@shadestack/core/blocks'
 import type { PublishedSeo, PublishedSiteData } from '@shadestack/core/schema'
 import { ConsentBanner, Footer, Header, siteWords } from '@shadestack/astro/site'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
+import { siteStyles } from '../lib/page'
 import { pluginHeads } from '../plugins'
 
 interface Props {
@@ -31,6 +32,8 @@ const ogImage = seo.image
 /** Open Graph's locale (`nl_NL`): a region the code names, else the usual one for the language; none for others. */
 const OG_REGIONS: Record<string, string> = { nl: 'nl_NL', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT' }
 const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[locale.toLowerCase()]
+// The site's styles (decision 0015): after the theme, whose tokens are their default variables.
+const styles = await siteStyles()
 ---
 
 <!doctype html>
@@ -66,6 +69,8 @@ const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[lo
     <link rel="sitemap" href="/sitemap.xml" />
     <!-- Theme tokens; values are schema-validated in SHADE (hex colours, font stacks). -->
     <style is:inline set:html={fontFacesCss(site.fontFaces) + themeToCss(site.theme)} />
+    {/* Compiled and checked by SHADE (no `<`, no at-rule but its queries): written as it is. */}
+    {styles && <style is:inline data-shade-styles set:html={styles} />}
     <slot name="head" />
   </head>
   <body>
@@ -75,11 +80,6 @@ const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[lo
       <slot />
     </main>
     <Footer site={site} />
-    {/*
-      The client's own CSS (decision 0013): last, so it wins over the theme and the blocks' styles. `</` is escaped
-      so the text can never close this element (SHADE also refuses `</style`).
-    */}
-    {site.clientCss && <style is:inline data-client-css set:html={site.clientCss.replace(/<\//g, '<\\/')} />}
     {/* Only while a switched-on plugin needs consent (decision 0018); never in the editor's preview. */}
     {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} locale={locale} />}
   </body>

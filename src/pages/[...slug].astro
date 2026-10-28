@@ -4,11 +4,11 @@
  * `/en/about` in others (decision 0005). Redirects (decision 0013) become redirect pages at their old paths,
  * unless a page lives there.
  */
-import { mainHeadingBlock } from '@shadestack/astro'
-import { BlockRenderer } from '@shadestack/astro/components'
+import { ShadeTree } from '@shadestack/astro/tree'
 import type { GetStaticPaths } from 'astro'
 import Base from '../layouts/Base.astro'
-import { getSiteData, notFoundPages, renderContext, resolveData, resolveForms, shade } from '../lib/shade'
+import { hasMainHeading, renderPage } from '../lib/page'
+import { notFoundPages, shade } from '../lib/shade'
 
 export const getStaticPaths = (async () => {
   const [pages, redirects, notFound] = await Promise.all([shade.pages(), shade.redirects(), notFoundPages()])
@@ -28,12 +28,12 @@ export const getStaticPaths = (async () => {
 const { slug, locale, redirect } = Astro.props
 if (redirect) return Astro.redirect(redirect.to, redirect.status)
 
-const [page, site] = await Promise.all([shade.page(slug, locale), getSiteData(locale)])
-const [data, forms] = await Promise.all([resolveData(page.content, page.locale), resolveForms(page.content, page.locale)])
+const page = await shade.page(slug, locale)
+const { site, result } = await renderPage(page)
 ---
 
 <Base site={site} seo={page.seo} locale={page.locale} alternates={page.alternates}>
-  {/* One h1 per page: its first Hero's; a page without one gets it here, for screen readers. */}
-  {!mainHeadingBlock(page.content) && <h1 class="shade-visually-hidden">{page.title}</h1>}
-  <BlockRenderer blocks={page.content} context={renderContext(page, site, false, data, forms)} />
+  {/* One h1 per page: a page without its own gets its title here, for screen readers. */}
+  {!hasMainHeading(page.tree) && <h1 class="shade-visually-hidden">{page.title}</h1>}
+  <ShadeTree result={result} />
 </Base>
