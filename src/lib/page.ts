@@ -22,13 +22,16 @@ export function mediaFile(media: PublishedMedia) {
 
 /**
  * `tree` (the page's own, or the editor's unsaved one) resolved in the page's language, its images from the page's
- * media. `edit` marks every element with its node, for the canvas (decision 0021).
+ * media and its local styles' markers. `edit` marks every element with its node and local style key, for the canvas
+ * (decision 0021).
  */
 export async function renderPage(page: PublishedPage, options: { tree?: unknown, edit?: boolean } = {}) {
   const site = await getSiteData(page.locale)
   const result = resolvePage({
     tree: options.tree ?? page.tree,
     treeId: page.id,
+    // The nodes with local styles get their `data-shade-style` key for the compiled CSS (decision 0015).
+    localStyles: { [page.id]: Object.fromEntries(page.localStyles.map(nodeId => [nodeId, true])) },
     locale: page.locale,
     defaultLocale: site.settings.languages.default,
     media: (id) => {

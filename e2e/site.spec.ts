@@ -55,6 +55,9 @@ test('renders the home page from its elements, in Dutch', async ({ page }) => {
   await expect(page.locator('section#werkwijze')).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: 'Ons verhaal' })).toBeVisible()
   await expect(page.locator('strong', { hasText: 'snelle' })).toBeVisible()
+  // A class and a node's own styles, as the last publish compiled them (decision 0015).
+  await expect(page.getByText('Alles op één plek.')).toHaveCSS('font-size', '20px')
+  await expect(page.getByRole('heading', { level: 2, name: 'Ons verhaal' })).toHaveCSS('color', 'rgb(11, 110, 79)')
   await expect(page.getByRole('link', { name: 'Neem contact op' })).toHaveAttribute('href', '/over-ons')
 
   // Header and footer from the layout.
