@@ -1,6 +1,7 @@
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
 import { pageSources, resolvePage, sourceKey } from '@shadestack/astro/tree'
 import { sourceItemValue, type DataItem, type PublishedMedia, type PublishedPage } from '@shadestack/core/schema'
+import { pageLanguages } from './languages'
 import { getSiteData, shade } from './shade'
 
 /** A plain value the renderer reads: what the content API's JSON holds. */
@@ -85,6 +86,9 @@ export async function renderPage(page: PublishedPage, options: { tree?: unknown,
     },
     entry: page.entry as Record<string, PlainValue>,
     site: { name: site.settings.siteName, url: site.settings.siteUrl },
+    // The page in each language (editor plan C5c), for a language switcher; a form sent from it is kept with its id.
+    page: { languages: pageLanguages(page) },
+    pageId: page.id,
     sources: source => sources.get(sourceKey(source))?.map(item => sourceItemValue(item) as PlainValue),
     locale: page.locale,
     defaultLocale: site.settings.languages.default,
