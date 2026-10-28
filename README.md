@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="public/shade-logo-white.svg"><img src="public/shade-logo-ink.svg" alt="SHADE" height="40"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/shade-logo-white.svg"><img src="public/brand/shade-logo-ink.svg" alt="SHADE" height="40"></picture>
 
 # SHADE site
 
