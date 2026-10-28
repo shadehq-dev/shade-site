@@ -43,9 +43,10 @@ async function sourcesOf(tree: unknown, locale: string): Promise<Map<string, Dat
 /**
  * `tree` (the page's own, or the editor's unsaved one) resolved in the page's language, its images from the page's
  * media (and its items' media) and its local styles' markers. `edit` marks every element with its node and local style
- * key, for the canvas (decision 0021).
+ * key, for the canvas (decision 0021). `deferIslands` (a prerendered page) leaves its per-visitor parts (server
+ * islands) to render per request, for whoever asks (`ShadeTree` with `userApi`); otherwise they render for nobody.
  */
-export async function renderPage(page: PublishedPage, options: { tree?: unknown, edit?: boolean } = {}) {
+export async function renderPage(page: PublishedPage, options: { tree?: unknown, edit?: boolean, deferIslands?: boolean } = {}) {
   const tree = options.tree ?? page.tree
   const [site, sources] = await Promise.all([getSiteData(page.locale), sourcesOf(tree, page.locale)])
   const items = [...sources.values()].flat()
@@ -67,7 +68,8 @@ export async function renderPage(page: PublishedPage, options: { tree?: unknown,
       return found ? mediaFile(found) : undefined
     },
     links: link => Object.hasOwn(links, link.id) ? links[link.id] + (link.anchor ? `#${link.anchor}` : '') : undefined,
-    ...(options.edit ? { edit: true } : {})
+    ...(options.edit ? { edit: true } : {}),
+    ...(options.deferIslands ? { serverIslands: 'defer' as const } : {})
   })
   return { site, result }
 }
