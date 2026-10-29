@@ -2,8 +2,7 @@
 /**
  * Page shell: SEO tags, theme CSS variables, the site's styles, header, footer.
  */
-import { fontFacesCss, themeToCss } from '@shadestack/core/blocks'
-import type { PublishedSeo, PublishedSiteData } from '@shadestack/core/schema'
+import { fontFacesCss, themeToCss, type PublishedSeo, type PublishedSiteData } from '@shadestack/core/schema'
 import { ConsentBanner, Footer, Header, siteWords } from '@shadestack/astro/site'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
@@ -17,7 +16,7 @@ interface Props {
   locale?: string
   /** The page in every visible language, by code: `hreflang` links. */
   alternates?: Record<string, string>
-  /** Preview pages are never indexed and load the editor bridge (phase 05). */
+  /** Preview pages (drafts and the editor's canvas) are never indexed and show no consent banner. */
   preview?: boolean
 }
 

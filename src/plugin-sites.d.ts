@@ -1,7 +1,7 @@
-/** The server packages' site parts (@shadestack/astro, integrations/plugin-sites.ts). */
+/** The server packages' site parts (@shadestack/astro, integrations/plugin-sites.ts): their head parts. */
 declare module 'virtual:shade/plugin-sites' {
-  import type { registerBlock } from '@shadestack/core/blocks'
-  import type { AstroComponent } from '@shadestack/astro/components'
+  /** An Astro component, as the layout renders it (`<Head … />`). */
+  type AstroComponent = (props: Record<string, unknown>) => unknown
 
-  export const pluginSites: { name: string, components: Record<string, AstroComponent>, blocks: Parameters<typeof registerBlock>[0][], head: AstroComponent | null }[]
+  export const pluginSites: { name: string, head: AstroComponent | null }[]
 }

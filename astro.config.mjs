@@ -22,7 +22,7 @@ export default defineConfig({
   // Every page is prerendered; only routes with `export const prerender = false` (the preview) run on the server.
   output: 'static',
   adapter: node({ mode: 'standalone' }),
-  // SHADE (decision 0017): its environment, the blocks of server packages, media copied into the build, the
+  // SHADE (decision 0017): its environment, the site parts of server packages, media copied into the build, the
   // search index and a Content-Security-Policy in every page.
   integrations: [shade({ devPlugins })]
 })

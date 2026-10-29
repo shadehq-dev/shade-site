@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { PREVIEW_FILE } from '@shadestack/e2e/site-paths'
 
 // The site's address in this run: SHADE's site.config.ts sets the port per test slot (4322 in slot 0).
@@ -120,112 +120,15 @@ test('works on a phone: the menu opens', async ({ page }) => {
   await expect(link).toBeVisible()
 })
 
-/**
- * Hosts the preview like the page editor does: an iframe on a page of the admin (its sign-in page, a real admin
- * page with the admin's Content-Security-Policy, which must allow framing the site's preview).
- */
-async function openEditorStandIn(page: Page, api: string) {
-  await page.goto(`${api}/login`)
-  await page.waitForLoadState('networkidle')
-}
-
-test('renders the layout editor\'s updates with the token the editor renews', async ({ page }) => {
-  const { api, preview } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, preview: string }
-  await openEditorStandIn(page, api)
-  const send = (message: Record<string, unknown>) => page.evaluate(({ message, origin }) => {
-    document.querySelector('iframe')!.contentWindow!.postMessage({ source: 'shade', v: 1, ...message }, origin)
-  }, { message, origin: new URL(preview).origin })
-  await page.evaluate(async (src) => {
-    const ready = new Promise<void>(resolve => window.addEventListener('message', (event) => {
-      if (event.data?.type === 'ready') resolve()
-    }))
-    const frame = document.createElement('iframe')
-    frame.src = src
-    frame.style.width = '1000px'
-    frame.style.height = '600px'
-    document.body.append(frame)
-    await ready
-  }, preview)
-  const frame = page.frames().find(candidate => candidate.url().includes('/preview'))!
-  const footer = (copyright: string) => send({ type: 'layout', footer: { columns: [], social: [], copyright } })
-
-  // A token the server refuses: the update is not shown.
-  await send({ type: 'token', token: 'not-a-valid-token' })
-  await footer('© {year} Met een verlopen token')
-  await page.waitForTimeout(500)
-  expect(await frame.locator('footer.site-footer').textContent()).not.toContain('Met een verlopen token')
-  // A renewed token (here the original, still valid): updates work again, without reloading.
-  await send({ type: 'token', token: new URL(preview).searchParams.get('token')! })
-  await footer('© {year} Met een vernieuwd token')
-  await expect(frame.locator('footer.site-footer')).toContainText('Met een vernieuwd token')
-})
-
-test('shows the unsaved header and footer of the layout editor in the preview (decision 0013)', async ({ page }) => {
-  const { api, preview } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, preview: string }
-  await openEditorStandIn(page, api)
-  await page.evaluate(async (src) => {
-    const ready = new Promise<void>(resolve => window.addEventListener('message', (event) => {
-      if (event.data?.type === 'ready') resolve()
-    }))
-    const frame = document.createElement('iframe')
-    frame.src = src
-    frame.style.width = '1000px'
-    frame.style.height = '600px'
-    document.body.append(frame)
-    await ready
-  }, preview)
-  const frame = page.frames().find(candidate => candidate.url().includes('/preview'))!
-  const send = (message: Record<string, unknown>) => page.evaluate(({ message, origin }) => {
-    document.querySelector('iframe')!.contentWindow!.postMessage({ source: 'shade', v: 1, ...message }, origin)
-  }, { message, origin: new URL(preview).origin })
-
-  await send({ type: 'layout', footer: { columns: [], social: [], copyright: '© {year} Live voettekst' } })
-  await expect(frame.locator('footer.site-footer')).toContainText('Live voettekst')
-  await send({ type: 'layout', navigation: { items: [{ label: 'Nieuw menu-item', link: { kind: 'url', url: '/nieuws', newTab: false }, children: [] }], cta: null } })
-  await expect(frame.locator('header.site-header')).toContainText('Nieuw menu-item')
-  // The page itself is untouched.
-  await expect(frame.locator('main')).not.toBeEmpty()
+test('renders the head part of a server package installed on SHADE, compiled with the site (roadmap 15.3)', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('head meta[name="dev-probe"]')).toHaveAttribute('content', 'hello from a package')
 })
 
 test('shows the current year in the footer, also when the site was built last year', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2031-01-02T10:00:00Z'))
   await page.goto('/')
   await expect(page.locator('footer.site-footer')).toContainText('© 2031 Voorbeeld')
-})
-
-test('follows the theme editor in the preview', async ({ page }) => {
-  const { api, preview } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, preview: string }
-  // Host the preview like the admin does: an iframe on the admin's origin, talking through the bridge.
-  await openEditorStandIn(page, api)
-  await page.evaluate(async (src) => {
-    const ready = new Promise<void>(resolve => window.addEventListener('message', (event) => {
-      if (event.data?.type === 'ready') resolve()
-    }))
-    const frame = document.createElement('iframe')
-    frame.src = src
-    frame.style.width = '1000px'
-    frame.style.height = '600px'
-    document.body.append(frame)
-    await ready
-    frame.contentWindow!.postMessage({
-      source: 'shade',
-      v: 1,
-      type: 'theme',
-      theme: {
-        colors: { primary: '#dc2626', primaryContrast: '#ffffff', secondary: '#0f172a', accent: '#f59e0b', background: '#ffffff', surface: '#f8fafc', text: '#0f172a', muted: '#64748b', border: '#e2e8f0' },
-        fonts: { heading: 'Georgia, serif', body: 'system-ui, sans-serif', mono: 'monospace' },
-        typeScale: { base: 18, ratio: 1.2 },
-        spacingUnit: 4,
-        radius: 0,
-        containerWidth: 1000
-      }
-    }, new URL(src).origin)
-  }, preview)
-
-  const frame = page.frames().find(candidate => candidate.url().includes('/preview'))!
-  await expect.poll(() => frame.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())).toBe('#dc2626')
-  expect(await frame.evaluate(() => getComputedStyle(document.querySelector('h1')!).fontFamily)).toContain('Georgia')
-
 })
 
 test('a visitor signs up, signs in and out on the account page', async ({ page }) => {
