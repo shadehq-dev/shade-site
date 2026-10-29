@@ -1,5 +1,5 @@
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
-import { pageSources, resolvePage, sourceKey } from '@shadestack/astro/tree'
+import { interactionNodes, pageSources, resolvePage, sourceKey } from '@shadestack/astro/tree'
 import { sourceItemValue, type DataItem, type PublishedMedia, type PublishedPage } from '@shadestack/core/schema'
 import { pageLanguages } from './languages'
 import { getSiteData, shade } from './shade'
@@ -84,6 +84,9 @@ export async function renderPage(page: PublishedPage, options: { tree?: unknown,
       [treeId]: Object.fromEntries(page.localStyles.map(nodeId => [nodeId, true])),
       ...Object.fromEntries(Object.entries(page.components).map(([name, component]) => [`component-${name}`, Object.fromEntries(component.localStyles.map(nodeId => [nodeId, true]))]))
     },
+    // The nodes its interactions start from or animate (editor plan C7), as its last publish kept them; on the canvas
+    // edit mode marks every element, for the editor's previews.
+    interactionNodes: interactionNodes(page.interactions),
     entry: page.entry as Record<string, PlainValue>,
     site: { name: site.settings.siteName, url: site.settings.siteUrl },
     // The page in each language (editor plan C5c), for a language switcher; a form sent from it is kept with its id.

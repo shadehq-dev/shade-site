@@ -39,7 +39,7 @@ const { site, result } = await renderPage(page)
   <meta slot="head" name="shade-preview" data-admin-origin={adminOrigin} data-page-id={page.id} />
   {/* One h1 per page: a page without its own gets its title here, for screen readers. */}
   {!hasMainHeading(page.tree) && <h1 class="shade-visually-hidden">{page.title}</h1>}
-  <ShadeTree result={result} />
+  <ShadeTree result={result} interactions={page.interactions} />
 </Base>
 
 <script>
