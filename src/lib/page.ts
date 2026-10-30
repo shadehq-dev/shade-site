@@ -109,7 +109,7 @@ export async function renderPage(page: PublishedPage, options: { tree?: unknown,
 
 /**
  * What a header and footer are rendered with (the site's header and footer as trees): a page's own (`PublishedPage`
- * carries them), or the defaults for the site's own pages (`shade.layout()`, an account page). Its components, media
+ * carries them), or the defaults for the site's own pages (`shade.layout()`, the built-in not-found message). Its components, media
  * and links are theirs too; `alternates` gives the language switcher its addresses.
  */
 export type Layout = Pick<PublishedPage, 'id' | 'locale' | 'components' | 'media' | 'links' | 'entry' | 'alternates'> & {

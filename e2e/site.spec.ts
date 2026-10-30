@@ -131,28 +131,32 @@ test('shows the current year in the footer, also when the site was built last ye
   await expect(page.getByRole('contentinfo')).toContainText('© 2031 Voorbeeld')
 })
 
-test('a visitor signs up, signs in and out on the account page', async ({ page }) => {
+test('a visitor signs up, signs in and out on the account pages, built from the account starters', async ({ page }) => {
   const { visitor } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { visitor: { email: string, password: string } }
-  await page.goto('/account')
-  await expect(page.getByRole('heading', { name: 'Inloggen' })).toBeVisible()
+  const said = (words: string) => page.getByRole('status').filter({ hasText: words })
 
   // Signing up asks to confirm the address first.
-  const signUp = page.locator('form[data-form="sign-up"]')
-  await signUp.getByLabel('Naam').fill('Bob Jansen')
-  await signUp.getByLabel('E-mail').fill(`bob-${Date.now()}@voorbeeld.test`)
-  await signUp.getByLabel('Wachtwoord').fill('een-lang-wachtwoord')
-  await signUp.getByRole('button', { name: 'Account maken' }).click()
-  await expect(page.getByRole('status')).toContainText('bevestigen')
+  await page.goto('/sign-up')
+  await expect(page.getByRole('heading', { name: 'Account maken' }).first()).toBeVisible()
+  await page.getByLabel('Naam').fill('Bob Jansen')
+  await page.getByLabel('E-mail').fill(`bob-${Date.now()}@voorbeeld.test`)
+  await page.getByLabel('Wachtwoord').fill('een-lang-wachtwoord')
+  await page.getByRole('button', { name: 'Account maken' }).click()
+  await expect(said('bevestigen')).toBeVisible()
 
-  // A wrong password is refused; the right one signs in, and the session lasts a reload.
-  const signIn = page.locator('form[data-form="sign-in"]')
-  await signIn.getByLabel('E-mail').fill(visitor.email)
-  await signIn.getByLabel('Wachtwoord').fill('niet-het-wachtwoord')
-  await signIn.getByRole('button', { name: 'Inloggen' }).click()
-  await expect(page.getByRole('status')).toContainText('klopt niet')
-  await signIn.getByLabel('Wachtwoord').fill(visitor.password)
-  await signIn.getByRole('button', { name: 'Inloggen' }).click()
+  // A wrong password is refused; the right one signs in and opens the account, and the session lasts a reload.
+  await page.goto('/account')
+  await expect(page.getByRole('heading', { name: 'Inloggen' })).toBeVisible()
+  await page.getByLabel('E-mail').fill(visitor.email)
+  await page.getByLabel('Wachtwoord').fill('niet-het-wachtwoord')
+  await page.getByRole('button', { name: 'Inloggen' }).click()
+  await expect(said('klopt niet')).toBeVisible()
+  // The password field is emptied after each try.
+  await expect(page.getByLabel('Wachtwoord')).toHaveValue('')
+  await page.getByLabel('Wachtwoord').fill(visitor.password)
+  await page.getByRole('button', { name: 'Inloggen' }).click()
   await expect(page.getByText('Ingelogd als')).toContainText('Ann de Vries')
+  await expect(page.getByRole('heading', { name: 'Inloggen' })).toBeHidden()
   await page.reload()
   await expect(page.getByText('Ingelogd als')).toContainText('Ann de Vries')
 
@@ -165,29 +169,31 @@ test('a visitor signs up, signs in and out on the account page', async ({ page }
   expect(data.email).toBe(visitor.email.toLowerCase())
   expect(data.kinds.map(kind => kind.key)).toContain('user-account')
 
-
-  await page.goto('/account')
+  // Signing out goes back to the account page, which shows signing in again.
   await page.getByRole('button', { name: 'Uitloggen' }).click()
   await expect(page.getByRole('heading', { name: 'Inloggen' })).toBeVisible()
+  await expect(page.getByText('Ingelogd als')).toBeHidden()
 })
 
-test('the account page keeps the token of a link off the address bar (SHADE decision 0006)', async ({ page }) => {
+test('the account pages keep the token of a link off the address bar, and out of the page (SHADE decision 0006)', async ({ page }) => {
   // A reset link carries its token in the fragment: the page shows the form, takes the token off the address bar and
   // posts it in the body. This one is not a real token, so the API refuses it.
-  await page.goto('/account#reset=not-a-real-reset-token')
-  await expect(page.getByRole('heading', { name: 'Nieuw wachtwoord' })).toBeVisible()
-  expect(new URL(page.url()).hash).toBe('')
+  await page.goto('/reset-password#reset=not-a-real-reset-token')
+  await expect(page.getByRole('heading', { name: 'Nieuw wachtwoord' }).last()).toBeVisible()
+  await expect.poll(() => new URL(page.url()).hash).toBe('')
+  // Nothing the page shows or keeps holds it.
+  expect(await page.content()).not.toContain('not-a-real-reset-token')
   const posted = page.waitForRequest(request => request.url().endsWith('/api/v1/user/auth/reset-password'))
-  await page.locator('form[data-form="reset"]').getByLabel('Nieuw wachtwoord').fill('een-nieuw-wachtwoord')
+  await page.getByLabel('Nieuw wachtwoord').fill('een-nieuw-wachtwoord')
   await page.getByRole('button', { name: 'Wachtwoord opslaan' }).click()
   const request = await posted
   expect(new URL(request.url()).search).toBe('')
   expect(request.postDataJSON()).toEqual({ token: 'not-a-real-reset-token', newPassword: 'een-nieuw-wachtwoord' })
-  await expect(page.getByRole('status')).toContainText('werkt niet meer')
+  await expect(page.getByRole('status').filter({ hasText: 'werkt niet meer' })).toBeVisible()
 
   // A reset link of before, with the token in the query string: taken off at once, and it no longer works.
   await page.goto('/account?token=an-old-reset-token')
-  await expect(page.getByRole('status')).toContainText('werkt niet meer')
+  await expect(page.getByRole('status').filter({ hasText: 'werkt niet meer' })).toBeVisible()
   expect(new URL(page.url()).search).toBe('')
 })
 
