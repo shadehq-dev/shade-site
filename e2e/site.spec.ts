@@ -128,7 +128,7 @@ test('renders the head part of a server package installed on SHADE, compiled wit
 test('shows the current year in the footer, also when the site was built last year', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2031-01-02T10:00:00Z'))
   await page.goto('/')
-  await expect(page.locator('footer.site-footer')).toContainText('© 2031 Voorbeeld')
+  await expect(page.getByRole('contentinfo')).toContainText('© 2031 Voorbeeld')
 })
 
 test('a visitor signs up, signs in and out on the account page', async ({ page }) => {

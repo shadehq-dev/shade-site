@@ -33,7 +33,7 @@ try {
 const { site, result } = await renderPage(page, { edit: true })
 ---
 
-<Base site={site} seo={page.seo} locale={page.locale} alternates={{}} preview>
+<Base site={site} seo={page.seo} locale={page.locale} alternates={{}} layout={null} preview>
   <meta slot="head" name="shade-canvas" data-admin-origin={adminOrigin} />
   <ShadeTree result={result} />
 </Base>

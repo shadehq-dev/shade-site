@@ -1,12 +1,14 @@
 ---
 /**
- * Page shell: SEO tags, theme CSS variables, the site's styles, header, footer.
+ * Page shell: SEO tags, theme CSS variables, the site's styles, the header and footer (trees, as the website plugin
+ * gives them: the page's own, or the defaults), the consent banner.
  */
 import { fontFacesCss, themeToCss, type PublishedSeo, type PublishedSiteData } from '@shadestack/core/schema'
-import { ConsentBanner, Footer, Header, siteWords } from '@shadestack/astro/site'
+import { ConsentBanner, siteWords } from '@shadestack/astro/site'
+import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
-import { siteStyles } from '../lib/page'
+import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
 
 interface Props {
@@ -18,9 +20,19 @@ interface Props {
   alternates?: Record<string, string>
   /** Preview pages (drafts and the editor's canvas) are never indexed and show no consent banner. */
   preview?: boolean
+  /**
+   * Where the header and footer come from: a page (its own pick), null for none (the editor's canvas), or left out
+   * for the site's defaults (an account page, the built-in not-found message).
+   */
+  layout?: Layout | null
 }
 
-const { site, seo, preview = false, locale = site.locale, alternates = {} } = Astro.props
+const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given } = Astro.props
+const layout = given === undefined ? await defaultLayout(locale, alternates) : given
+// A prerendered page leaves the header's and footer's per-visitor parts (server islands) to render per request.
+const userApi = { SHADE_API_URL, ...(SHADE_USER_URL ? { SHADE_USER_URL } : {}) }
+const header = layout ? await renderPart(layout.header, layout, { deferIslands: !preview }) : null
+const footer = layout ? await renderPart(layout.footer, layout, { deferIslands: !preview }) : null
 const absolute = (path: string) => site.settings.siteUrl + (path === '/' ? '' : path)
 const defaultPath = alternates[site.settings.languages.default]
 const noindex = preview || seo.noindex
@@ -74,11 +86,11 @@ const styles = await siteStyles()
   </head>
   <body>
     <a class="skip-link" href="#content">{siteWords(locale).skipToContent}</a>
-    <Header site={site} alternates={alternates} />
+    {header && <ShadeTree result={header.result} interactions={header.interactions} userApi={userApi} />}
     <main id="content" tabindex="-1" data-pagefind-body={noindex ? undefined : true}>
       <slot />
     </main>
-    <Footer site={site} />
+    {footer && <ShadeTree result={footer.result} interactions={footer.interactions} userApi={userApi} />}
     {/* Only while a switched-on plugin needs consent (decision 0018); never in the editor's preview. */}
     {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} locale={locale} />}
   </body>

@@ -1,6 +1,6 @@
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
 import { interactionNodes, pageSources, resolvePage, sourceKey } from '@shadestack/astro/tree'
-import { sourceItemValue, type DataItem, type PublishedMedia, type PublishedPage } from '@shadestack/core/schema'
+import { sourceItemValue, type DataItem, type PublishedMedia, type PublishedPage, type PublishedPart } from '@shadestack/core/schema'
 import { pageLanguages } from './languages'
 import { getSiteData, shade } from './shade'
 
@@ -67,8 +67,8 @@ async function sourcesOf(tree: unknown, components: Components, locale: string):
 export async function renderPage(page: PublishedPage, options: { tree?: unknown, edit?: boolean, deferIslands?: boolean } = {}) {
   const tree = options.tree ?? page.tree
   const components = componentsOf(page)
-  // On the canvas, a component previewed alone: its tree is keyed by its own tree id.
-  const treeId = page.component ? `component-${page.component.name}` : page.id
+  // On the canvas, a component or a header or footer previewed alone: its tree is keyed by its own tree id.
+  const treeId = page.part ?? (page.component ? `component-${page.component.name}` : page.id)
   const [site, sources] = await Promise.all([getSiteData(page.locale), sourcesOf(tree, components, page.locale)])
   const items = [...sources.values()].flat()
   const media = Object.assign({}, ...items.map(item => item.media), page.media) as Record<string, PublishedMedia>
@@ -105,6 +105,32 @@ export async function renderPage(page: PublishedPage, options: { tree?: unknown,
     ...(options.deferIslands ? { serverIslands: 'defer' as const } : {})
   })
   return { site, result }
+}
+
+/**
+ * What a header and footer are rendered with (the site's header and footer as trees): a page's own (`PublishedPage`
+ * carries them), or the defaults for the site's own pages (`shade.layout()`, an account page). Its components, media
+ * and links are theirs too; `alternates` gives the language switcher its addresses.
+ */
+export type Layout = Pick<PublishedPage, 'id' | 'locale' | 'components' | 'media' | 'links' | 'entry' | 'alternates'> & {
+  header?: PublishedPart | null | undefined
+  footer?: PublishedPart | null | undefined
+}
+
+/** The default header and footer in a language, for the site's own pages; none when the website plugin gives none. */
+export async function defaultLayout(locale: string, alternates: Record<string, string> = {}): Promise<Layout> {
+  const layout = await shade.layout(locale).catch(() => null)
+  return { id: '', locale, entry: {}, alternates, components: layout?.components ?? {}, media: layout?.media ?? {}, links: layout?.links ?? {}, header: layout?.header ?? null, footer: layout?.footer ?? null }
+}
+
+/**
+ * A header or footer resolved as the page around it is, under its own tree id (`part-<id>`) with its local styles,
+ * or null for none. `deferIslands` as `renderPage`'s.
+ */
+export async function renderPart(part: PublishedPart | null | undefined, layout: Layout, options: { deferIslands?: boolean } = {}) {
+  if (!part) return null
+  const { result } = await renderPage({ ...layout, tree: part.tree, part: part.id, localStyles: part.localStyles, interactions: part.interactions } as PublishedPage, options)
+  return { result, interactions: part.interactions }
 }
 
 /** Whether a page's tree has its own `h1`: one without gets the page's title as one, for screen readers. */
