@@ -124,6 +124,29 @@ export async function defaultLayout(locale: string, alternates: Record<string, s
 }
 
 /**
+ * The interactions of a page and of the header and footer around it, as one (a page has one interactions script):
+ * each one's list, an interaction that two of them carry (a component's, used in both) once. Null for none, or for a
+ * copy that isn't interactions.
+ */
+export function allInteractions(...given: unknown[]): unknown {
+  const seen = new Set<string>()
+  const interactions: unknown[] = []
+  let version: unknown = null
+  for (const one of given) {
+    const list = (one as { version?: unknown, interactions?: unknown } | null)?.interactions
+    if (!Array.isArray(list)) continue
+    version ??= (one as { version: unknown }).version
+    for (const interaction of list as { tree?: unknown, id?: unknown }[]) {
+      const key = JSON.stringify([interaction?.tree, interaction?.id])
+      if (seen.has(key)) continue
+      seen.add(key)
+      interactions.push(interaction)
+    }
+  }
+  return interactions.length ? { version, interactions } : null
+}
+
+/**
  * A header or footer resolved as the page around it is, under its own tree id (`part-<id>`) with its local styles,
  * or null for none. `deferIslands` as `renderPage`'s.
  */
@@ -148,10 +171,12 @@ let styles: Promise<string> | undefined
 
 /**
  * The site's styles (decision 0015) as the last publish compiled them, fetched once per build. The compiler checked
- * them (no `<`, no at-rule but its queries), so they are written into the page as they are.
+ * them (no `<`, no at-rule but its queries), so they are written into the page as they are. A failed read gives no
+ * styles for that page and is not kept, like the site data (lib/shade.ts).
  */
 export function siteStyles(): Promise<string> {
+  const forget = () => { styles = undefined; return '' }
   styles ??= fetch(`${SHADE_API_URL.replace(/\/+$/, '')}/api/v1/content/website/styles.css`, { headers: { authorization: `Bearer ${SHADE_API_TOKEN}` } })
-    .then(response => (response.ok ? response.text() : ''))
+    .then(response => (response.ok ? response.text() : forget()), forget)
   return styles
 }

@@ -36,9 +36,10 @@ const canonical = `${site.settings.siteUrl}${home === '/' ? '' : home}/404`
   locale={site.locale}
   seo={page ? { ...page.seo, noindex: true } : { title: `${title} · ${site.settings.siteName}`, description: '', image: null, noindex: true, canonical }}
   layout={page ?? undefined}
+  interactions={page?.interactions}
 >
   {rendered
-    ? <ShadeTree result={rendered.result} interactions={page?.interactions} />
+    ? <ShadeTree result={rendered.result} />
     : (
         <section class="container">
           <h1>{title}</h1>

@@ -33,8 +33,8 @@ const page = await shade.page(slug, locale)
 const { site, result } = await renderPage(page, { deferIslands: true })
 ---
 
-<Base site={site} seo={page.seo} locale={page.locale} alternates={page.alternates} layout={page}>
+<Base site={site} seo={page.seo} locale={page.locale} alternates={page.alternates} layout={page} interactions={page.interactions}>
   {/* One h1 per page: a page without its own gets its title here, for screen readers. */}
   {!hasMainHeading(page.tree) && <h1 class="shade-visually-hidden">{page.title}</h1>}
-  <ShadeTree result={result} interactions={page.interactions} userApi={{ SHADE_API_URL, ...(SHADE_USER_URL ? { SHADE_USER_URL } : {}) }} />
+  <ShadeTree result={result} userApi={{ SHADE_API_URL, ...(SHADE_USER_URL ? { SHADE_USER_URL } : {}) }} />
 </Base>

@@ -8,7 +8,7 @@ import { ConsentBanner, siteWords } from '@shadestack/astro/site'
 import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
-import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
+import { allInteractions, defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
 
 interface Props {
@@ -25,14 +25,20 @@ interface Props {
    * for the site's defaults (the built-in not-found message).
    */
   layout?: Layout | null
+  /**
+   * The page's interactions as published: written once with the header's and footer's, since a page has one
+   * interactions script (the page's own tree is rendered without them).
+   */
+  interactions?: unknown
 }
 
-const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given } = Astro.props
+const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own } = Astro.props
 const layout = given === undefined ? await defaultLayout(locale, alternates) : given
 // A prerendered page leaves the header's and footer's per-visitor parts (server islands) to render per request.
 const userApi = { SHADE_API_URL, ...(SHADE_USER_URL ? { SHADE_USER_URL } : {}) }
 const header = layout ? await renderPart(layout.header, layout, { deferIslands: !preview }) : null
 const footer = layout ? await renderPart(layout.footer, layout, { deferIslands: !preview }) : null
+const interactions = allInteractions(header?.interactions, own, footer?.interactions)
 const absolute = (path: string) => site.settings.siteUrl + (path === '/' ? '' : path)
 const defaultPath = alternates[site.settings.languages.default]
 const noindex = preview || seo.noindex
@@ -86,11 +92,13 @@ const styles = await siteStyles()
   </head>
   <body>
     <a class="skip-link" href="#content">{siteWords(locale).skipToContent}</a>
-    {header && <ShadeTree result={header.result} interactions={header.interactions} userApi={userApi} />}
+    {header && <ShadeTree result={header.result} userApi={userApi} />}
     <main id="content" tabindex="-1" data-pagefind-body={noindex ? undefined : true}>
       <slot />
     </main>
-    {footer && <ShadeTree result={footer.result} interactions={footer.interactions} userApi={userApi} />}
+    {footer && <ShadeTree result={footer.result} userApi={userApi} />}
+    {/* The page's, the header's and the footer's interactions, with the runtime: nothing for a page without any. */}
+    {interactions && <ShadeTree result={{ nodes: [] }} interactions={interactions} />}
     {/* Only while a switched-on plugin needs consent (decision 0018); never in the editor's preview. */}
     {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} locale={locale} />}
   </body>

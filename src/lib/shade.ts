@@ -9,13 +9,15 @@ const sites = new Map<string, Promise<PublishedSiteData>>()
 
 /**
  * Site data (settings, theme, navigation, footer) in a language, fetched once per build and language. A language
- * the site does not show (a hidden one in preview) gets the default language's.
+ * the site does not show (a hidden one in preview) gets the default language's. A failed read is not kept: the dev
+ * server's next page asks again (one read while SHADE was still starting otherwise failed every page until a restart).
  */
 export function getSiteData(locale?: string): Promise<PublishedSiteData> {
   const key = locale ?? ''
   if (!sites.has(key)) {
     sites.set(key, shade.site(locale).catch((error: unknown) => {
       if (locale && error instanceof ShadeApiError && error.status === 404) return getSiteData()
+      sites.delete(key)
       throw error
     }))
   }

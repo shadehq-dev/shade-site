@@ -35,8 +35,8 @@ try {
 const { site, result } = await renderPage(page)
 ---
 
-<Base site={site} seo={page.seo} locale={page.locale} alternates={{}} layout={page} preview>
+<Base site={site} seo={page.seo} locale={page.locale} alternates={{}} layout={page} interactions={page.interactions} preview>
   {/* One h1 per page: a page without its own gets its title here, for screen readers. */}
   {!hasMainHeading(page.tree) && <h1 class="shade-visually-hidden">{page.title}</h1>}
-  <ShadeTree result={result} interactions={page.interactions} />
+  <ShadeTree result={result} />
 </Base>
