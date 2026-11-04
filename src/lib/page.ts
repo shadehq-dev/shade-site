@@ -156,17 +156,6 @@ export async function renderPart(part: PublishedPart | null | undefined, layout:
   return { result, interactions: part.interactions }
 }
 
-/** Whether a page's tree has its own `h1`: one without gets the page's title as one, for screen readers. */
-export function hasMainHeading(tree: unknown): boolean {
-  const stack = [...((tree as { nodes?: unknown[] } | null)?.nodes ?? [])]
-  while (stack.length) {
-    const node = stack.pop() as { type?: string, tag?: string, children?: unknown[] } | null
-    if (node?.type === 'element' && node.tag === 'h1') return true
-    stack.push(...(node?.children ?? []))
-  }
-  return false
-}
-
 let styles: Promise<string> | undefined
 
 /**
