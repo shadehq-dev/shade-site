@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { caddyRedirects } from '../lib/redirects'
+import { caddyRedirects } from '@shadestack/astro/redirects'
 import { shade } from '../lib/shade'
 
 /**
