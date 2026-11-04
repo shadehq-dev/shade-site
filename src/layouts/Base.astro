@@ -8,7 +8,8 @@ import { ConsentBanner, siteWords } from '@shadestack/astro/site'
 import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
-import { allInteractions, defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
+import { mergeInteractions } from '@shadestack/client/render'
+import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
 
 interface Props {
@@ -38,7 +39,7 @@ const layout = given === undefined ? await defaultLayout(locale, alternates) : g
 const userApi = { SHADE_API_URL, ...(SHADE_USER_URL ? { SHADE_USER_URL } : {}) }
 const header = layout ? await renderPart(layout.header, layout, { deferIslands: !preview }) : null
 const footer = layout ? await renderPart(layout.footer, layout, { deferIslands: !preview }) : null
-const interactions = allInteractions(header?.interactions, own, footer?.interactions)
+const interactions = mergeInteractions(header?.interactions, own, footer?.interactions)
 const absolute = (path: string) => site.settings.siteUrl + (path === '/' ? '' : path)
 const defaultPath = alternates[site.settings.languages.default]
 const noindex = preview || seo.noindex
