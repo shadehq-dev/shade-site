@@ -59,6 +59,20 @@ for (const image of images) {
       expect(file.headers()['cache-control']).toBe('public, max-age=31536000, immutable')
     })
 
+    test('serves the theme\'s web fonts as WOFF2, for a year: the runner\'s image has no MIME table of its own', async ({ request }) => {
+      const html = await (await get(request, `${image.url}/`)).text()
+      const font = /url\("(\/media\/[^"]+\.woff2)"\)/.exec(html)?.[1]
+      expect(font).toBeTruthy()
+      const file = await get(request, `${image.url}${font}`)
+      expect(file.status()).toBe(200)
+      expect(file.headers()).toMatchObject({
+        'content-type': 'font/woff2',
+        'cache-control': 'public, max-age=31536000, immutable',
+        'x-content-type-options': 'nosniff'
+      })
+      expect(html).toMatch(/font-src 'self'/)
+    })
+
     test('finds pages without .html and sends old addresses on with a real redirect', async ({ request }) => {
       expect((await get(request, `${image.url}/over-ons`)).status()).toBe(200)
       for (const old of ['/team', '/caf%C3%A9']) {

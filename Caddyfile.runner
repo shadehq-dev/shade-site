@@ -33,6 +33,11 @@
 	@immutable path /_astro/* /media/*
 	header @immutable Cache-Control "public, max-age=31536000, immutable"
 
+	# Web fonts from the media library: Caddy names a file's type from the system's MIME table, and the runner's Node
+	# image has none, so a .woff2 went out without a Content-Type (and with nosniff). Named here for both images.
+	@woff2 path_regexp ^/media/.*\.woff2$
+	header @woff2 Content-Type font/woff2
+
 	# SVG images from the media library (checked when uploaded): opened on their own they run no script and load
 	# nothing, in a sandbox of their own (SHADE's SVG_CSP, as its /uploads and the static hosts' _headers send it).
 	@svg path_regexp ^/media/.*\.svg$
