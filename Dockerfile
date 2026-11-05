@@ -20,12 +20,11 @@
 # The site's address comes from there too: the Site URL setting (decision 0017).
 #
 # Base images are pinned to digests, so every build of a version is the same image (decision 0002). To take their
-# patches, look up each tag's digest (`docker buildx imagetools inspect node:22-alpine`, `caddy:2-alpine`) and update
+# patches, look up each tag's digest (`docker buildx imagetools inspect node:26-alpine`, `caddy:2-alpine`) and update
 # the FROM lines.
 
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS build
+FROM node:26-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS build
 WORKDIR /repo
-RUN corepack enable
 ARG SHADE_API_URL
 ARG SHADE_MEDIA_BASE_URL
 ARG SHADE_USER_URL
@@ -37,7 +36,8 @@ ENV SHADE_API_URL=$SHADE_API_URL \
     SHADE_USER_URL=$SHADE_USER_URL \
     ASTRO_KEY=$ASTRO_KEY
 COPY . .
-RUN pnpm install --frozen-lockfile
+# Node 26's image has no corepack: pnpm comes from npm, at the version in the workspace's `packageManager`.
+RUN npm install -g --no-audit --no-fund "$(node -p "require('./package.json').packageManager")"  && pnpm install --frozen-lockfile
 # The token is mounted as a BuildKit secret so it never ends up in an image layer.
 RUN --mount=type=secret,id=shade_api_token,env=SHADE_API_TOKEN \
     pnpm --filter @shadestack/site build
@@ -49,7 +49,7 @@ COPY site/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/site/dist/client /srv
 EXPOSE 8080
 
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS preview
+FROM node:26-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS preview
 WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
@@ -60,11 +60,10 @@ USER node
 EXPOSE 4321
 CMD ["node", "dist/server/entry.mjs"]
 
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS runner
+FROM node:26-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS runner
 WORKDIR /app
 # Caddy from its official image, the same as the static target's.
 COPY --from=caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f /usr/bin/caddy /usr/bin/caddy
-RUN corepack enable
 ENV NODE_ENV=production     NODE_OPTIONS=--max-old-space-size=384     SITE_DIR=/app/site
 # The workspace's sources (the plugin SDK still reaches into SHADE's own files, so the site cannot be copied out on
 # its own until the packages are published, decision 0020), but only the dependencies the site builds with: its own
@@ -72,8 +71,8 @@ ENV NODE_ENV=production     NODE_OPTIONS=--max-old-space-size=384     SITE_DIR=/
 # or the plugins'.
 COPY . .
 # builds/ exists in the image, owned by node: a new volume mounted there takes that over (otherwise Docker creates
-# the mount point owned by root, and the runner can't write its builds).
-RUN pnpm install --frozen-lockfile --filter "@shadestack/site..." \
+# the mount point owned by root, and the runner can't write its builds). pnpm as in the build stage (no corepack).
+RUN npm install -g --no-audit --no-fund "$(node -p "require('./package.json').packageManager")"  && pnpm install --frozen-lockfile --filter "@shadestack/site..." \
  && mkdir -p /app/site/builds && chown -R node:node /app/site
 VOLUME ["/app/site/builds"]
 USER node
