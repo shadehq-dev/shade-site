@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { astroCli, createBuildQueue, healthOf, reportBuild, serverOf, tokenMatches } from './runner.mjs'
+import { astroCli, createBuildQueue, healthOf, reportBuild, serverOf, tokenMatches } from '../../runner/runner.mjs'
 
 describe('the site runner', () => {
   it('builds one at a time, and once more for any number of requests during a build', async () => {
@@ -56,7 +56,7 @@ describe('the site runner', () => {
   })
 
   it('finds the Astro CLI of the site', () => {
-    const site = fileURLToPath(new URL('..', import.meta.url))
+    const site = fileURLToPath(new URL('../..', import.meta.url))
     expect(astroCli(site)).toBe(join(site, 'node_modules', 'astro', 'bin', 'astro.mjs'))
   })
 

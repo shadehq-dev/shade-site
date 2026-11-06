@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { languageSitemap, sitemapIndex } from './sitemap'
+import { languageSitemap, sitemapIndex } from '../../../src/lib/sitemap'
 
 const pages = [
   { id: 'home', locale: 'nl', path: '/', updatedAt: '2026-10-12' },

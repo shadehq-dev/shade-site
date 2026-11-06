@@ -19,7 +19,7 @@ In the SHADE workspace (`shade-workspace`, with this repository at `site/` next 
 pnpm dev         # in the workspace: SHADE (API, admin) and this site on :4321, with the plugins from their folders
 pnpm typecheck   # astro check, the runner included
 pnpm lint        # no imports of SHADE's core or database
-pnpm test        # its unit tests: data blocks, the sitemap, the runner
+pnpm test        # its unit tests (in `test/`): data blocks, the sitemap, the runner
 pnpm test:e2e    # the built site against SHADE's test instance (build SHADE's admin and API first)
 ```
 
