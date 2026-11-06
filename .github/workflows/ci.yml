@@ -87,4 +87,5 @@ jobs:
           name: playwright-report
           path: |
             site/e2e/test-results
+            site/e2e/report
           retention-days: 7

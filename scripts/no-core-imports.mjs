@@ -6,7 +6,7 @@ import { extname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const FORBIDDEN = /^(@shadestack\/core\/(core|db|mcp|plugins)(\/.*)?|drizzle-orm(\/.*)?|postgres|sharp|@modelcontextprotocol\/.*)$/
+const FORBIDDEN = /^(@shadestack\/core\/(services|db|mcp|plugins)(\/.*)?|drizzle-orm(\/.*)?|postgres|sharp|@modelcontextprotocol\/.*)$/
 const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|import\s+['"]([^'"]+)['"]/g
 const SOURCES = new Set(['.ts', '.mjs', '.js', '.astro'])
 const SKIPPED = new Set(['node_modules', 'dist', 'builds', '.astro', '.shade', 'e2e', '.git'])
