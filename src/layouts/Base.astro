@@ -8,7 +8,7 @@ import { ConsentBanner, siteWords } from '@shadestack/astro/site'
 import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
-import { mergeInteractions } from '@shadestack/client/render'
+import { MODE_SCRIPT, mergeInteractions } from '@shadestack/client/render'
 import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
 
@@ -50,7 +50,7 @@ const ogImage = seo.image
 /** Open Graph's locale (`nl_NL`): a region the code names, else the usual one for the language; none for others. */
 const OG_REGIONS: Record<string, string> = { nl: 'nl_NL', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT' }
 const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[locale.toLowerCase()]
-// The site's styles (decision 0015): after the theme, whose tokens are their default variables.
+// The site's styles (decision 0015): the theme's tokens are their default variables, written after them (below).
 const styles = await siteStyles()
 ---
 
@@ -58,6 +58,8 @@ const styles = await siteStyles()
 <html lang={locale}>
   <head>
     <meta charset="utf-8" />
+    {/* With dark colours: the visitor's chosen mode before the page draws (allowed by its hash in the page's policy). */}
+    {site.theme.darkColors && <script is:inline set:html={MODE_SCRIPT} />}
     {/* Outside hosts switched-on plugins load from: the build adds them to this page's Content-Security-Policy. */}
     {Object.keys(site.contentSources).length > 0 && <meta name="shade-content-sources" content={JSON.stringify(site.contentSources)} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -81,14 +83,18 @@ const styles = await siteStyles()
     {ogImage && <meta property="og:image:alt" content={ogImage.alt} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
-    <meta name="theme-color" content={site.theme.colors.primary} />
+    <meta name="theme-color" content={site.theme.colors.primary} media={site.theme.darkColors ? '(prefers-color-scheme: light)' : undefined} />
+    {site.theme.darkColors && <meta name="theme-color" content={site.theme.darkColors.primary} media="(prefers-color-scheme: dark)" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <!-- Theme tokens; values are schema-validated in SHADE (hex colours, font stacks). -->
-    <style is:inline set:html={fontFacesCss(site.fontFaces) + themeToCss(site.theme)} />
     {/* Compiled and checked by SHADE (no `<`, no at-rule but its queries): written as it is. */}
     {styles && <style is:inline data-shade-styles set:html={styles} />}
+    {/*
+      Theme tokens; values are schema-validated in SHADE (hex colours, font stacks). After the styles: their CSS is the
+      last publish's, so its copy of the theme's variables can be older than the theme; the theme's own come last.
+    */}
+    <style is:inline set:html={fontFacesCss(site.fontFaces) + themeToCss(site.theme)} />
     <slot name="head" />
   </head>
   <body>
