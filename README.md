@@ -27,6 +27,10 @@ The site reads its settings from `.env` here, else from SHADE's `.env` next to i
 address is SHADE's Site URL setting (decision 0017); the editors' preview is SHADE's Preview address (decision
 0013).
 
+The site imports nothing from `@shadestack/plugin-sdk` itself, but needs it as a dependency: the plugins' site parts
+are fetched from SHADE into `.shade/plugins/` and compiled with the site, and they import it
+(`@shadestack/plugin-sdk/site`, for example), so it must resolve from here.
+
 The browser tests use SHADE's test instance (`@shadestack/e2e`, `siteE2eConfig`): a fresh database with content in two
 languages, the built API, then this site built against it and served with `astro preview`. With `SITE_IMAGES=1` they
 also build this repository's Docker images and check what their Caddy answers (`e2e/caddy.spec.ts`).

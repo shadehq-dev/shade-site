@@ -3,7 +3,6 @@ dist
 builds
 .astro
 .shade
-.netlify
 .env
 .env.*
 !.env.example

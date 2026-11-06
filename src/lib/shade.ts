@@ -1,4 +1,3 @@
-import '../plugins'
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
 import type { PublishedSiteData } from '@shadestack/core/schema'
 import { createShadeClient, ShadeApiError } from '@shadestack/core/sdk'
