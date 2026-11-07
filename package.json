@@ -19,7 +19,10 @@
     "@shadestack/plugin-sdk": "workspace:*",
     "@shadestack/core": "workspace:*",
     "astro": "^7.4.4",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@shadestack/interactions": "workspace:*",
+    "@shadestack/render": "workspace:*",
+    "@shadestack/tree": "workspace:*"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

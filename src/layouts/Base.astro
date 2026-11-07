@@ -3,12 +3,11 @@
  * Page shell: SEO tags, theme CSS variables, the site's styles, the header and footer (trees, as the website plugin
  * gives them: the page's own, or the defaults), the consent banner.
  */
-import { fontFacesCss, themeToCss, type PublishedSeo, type PublishedSiteData } from '@shadestack/core/schema'
 import { ConsentBanner, siteWords } from '@shadestack/astro/site'
 import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
-import { MODE_SCRIPT, mergeInteractions } from '@shadestack/client/render'
+import { fontFacesCss, MODE_SCRIPT, mergeInteractions, themeToCss, type PublishedSeo, type SiteData } from '@shadestack/client/render'
 import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
 import { headData } from '@shadestack/astro/tree'
@@ -16,7 +15,7 @@ import { siteStructuredData } from '../lib/structured-data'
 import { stylesFilePath } from '../lib/styles-file'
 
 interface Props {
-  site: PublishedSiteData
+  site: SiteData
   seo: PublishedSeo
   /** Language of the page (`<html lang>`). */
   locale?: string
@@ -58,7 +57,9 @@ const styles = await siteStyles()
 // The website and the organisation behind it as structured data (JSON-LD), checked and escaped by `headData`.
 const jsonLd = headData({ title: seo.title, structuredData: siteStructuredData(site.settings, locale) }).jsonLd ?? []
 // The theme's first web font files, fetched before the CSS that names them is read (more would compete with the page).
-const fontPreloads = [...new Set(site.fontFaces.map(face => face.url))].slice(0, 3)
+const fontPreloads = [...new Set((site.fontFaces ?? []).map(face => face.url))].slice(0, 3)
+// The website plugin's theme; without the plugin there is none, and the site's own base styles stand alone.
+const theme = site.theme
 // One file every page shares and the browser keeps (`pages/styles/[hash].css.ts`); a preview keeps them in the page.
 const stylesFile = styles && !preview ? stylesFilePath(styles) : null
 ---
@@ -68,7 +69,7 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
   <head>
     <meta charset="utf-8" />
     {/* With dark colours: the visitor's chosen mode before the page draws (allowed by its hash in the page's policy). */}
-    {site.theme.darkColors && <script is:inline set:html={MODE_SCRIPT} />}
+    {theme?.darkColors && <script is:inline set:html={MODE_SCRIPT} />}
     {/* Outside hosts switched-on plugins load from: the build adds them to this page's Content-Security-Policy. */}
     {Object.keys(site.contentSources).length > 0 && <meta name="shade-content-sources" content={JSON.stringify(site.contentSources)} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -93,8 +94,8 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     {jsonLd.map(json => <script type="application/ld+json" is:inline set:html={json} />)}
 
-    <meta name="theme-color" content={site.theme.colors.primary} media={site.theme.darkColors ? '(prefers-color-scheme: light)' : undefined} />
-    {site.theme.darkColors && <meta name="theme-color" content={site.theme.darkColors.primary} media="(prefers-color-scheme: dark)" />}
+    {theme && <meta name="theme-color" content={theme.colors.primary} media={theme.darkColors ? '(prefers-color-scheme: light)' : undefined} />}
+    {theme?.darkColors && <meta name="theme-color" content={theme.darkColors.primary} media="(prefers-color-scheme: dark)" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="sitemap" href="/sitemap.xml" />
@@ -102,10 +103,10 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
     {/* Compiled and checked by SHADE (no `<`, no at-rule but its queries): written as it is. */}
     {stylesFile ? <link rel="stylesheet" href={stylesFile} /> : styles && <style is:inline data-shade-styles set:html={styles} />}
     {/*
-      Theme tokens; values are schema-validated in SHADE (hex colours, font stacks). After the styles: their CSS is the
+      Theme tokens; values are schema-validated by the website plugin (hex colours, font stacks). After the styles: their CSS is the
       last publish's, so its copy of the theme's variables can be older than the theme; the theme's own come last.
     */}
-    <style is:inline set:html={fontFacesCss(site.fontFaces) + themeToCss(site.theme)} />
+    {theme && <style is:inline set:html={fontFacesCss(site.fontFaces ?? []) + themeToCss(theme)} />}
     <slot name="head" />
   </head>
   <body>
