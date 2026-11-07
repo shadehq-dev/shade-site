@@ -52,6 +52,8 @@ const OG_REGIONS: Record<string, string> = { nl: 'nl_NL', en: 'en_GB', de: 'de_D
 const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[locale.toLowerCase()]
 // The site's styles (decision 0015): the theme's tokens are their default variables, written after them (below).
 const styles = await siteStyles()
+// The theme's first web font files, fetched before the CSS that names them is read (more would compete with the page).
+const fontPreloads = [...new Set(site.fontFaces.map(face => face.url))].slice(0, 3)
 ---
 
 <!doctype html>
@@ -88,6 +90,7 @@ const styles = await siteStyles()
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="sitemap" href="/sitemap.xml" />
+    {fontPreloads.map(href => <link rel="preload" as="font" type="font/woff2" crossorigin href={href} />)}
     {/* Compiled and checked by SHADE (no `<`, no at-rule but its queries): written as it is. */}
     {styles && <style is:inline data-shade-styles set:html={styles} />}
     {/*

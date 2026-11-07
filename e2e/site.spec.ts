@@ -269,6 +269,8 @@ test('serves the web fonts of the theme from the site itself', async ({ page }) 
   const css = await page.evaluate(() => [...document.querySelectorAll('style')].map(style => style.textContent).join(''))
   const url = /@font-face\{font-family:"Voorbeeld Sans";src:url\("([^"]+)"\) format\("woff2"\);font-weight:100 900/.exec(css)?.[1]
   expect(url).toMatch(/^\/media\/.+\.woff2$/)
+  // Preloaded, so the text does not wait for the CSS before the file is fetched.
+  await expect(page.locator(`link[rel="preload"][as="font"][type="font/woff2"][crossorigin][href="${url}"]`)).toHaveCount(1)
   const file = await page.request.get(url!)
   expect(file.ok()).toBe(true)
   expect((await file.body()).subarray(0, 4).toString()).toBe('wOF2')
