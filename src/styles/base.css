@@ -1,5 +1,5 @@
 /*
- * Site-wide base styles. Uses only the theme variables from themeToCssVariables().
+ * Site-wide base styles. Uses only the theme variables (`themeToCssVariables`, `@shadestack/styles`) of the website plugin's theme.
  */
 *,
 *::before,

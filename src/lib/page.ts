@@ -1,6 +1,5 @@
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
-import { defaultLayout as layoutIn, renderPublishedPage, renderPublishedPart, type Layout, type PageRenderOptions } from '@shadestack/client/render'
-import type { PublishedPage, PublishedPart } from '@shadestack/core/schema'
+import { defaultLayout as layoutIn, renderPublishedPage, renderPublishedPart, type Layout, type PageRenderOptions, type PublishedPage, type PublishedPart } from '@shadestack/client/render'
 import { getSiteData, shade } from './shade'
 
 /*

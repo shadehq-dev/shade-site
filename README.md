@@ -8,9 +8,10 @@ editors) and personal blocks (server islands) run on its Node server. Forms, use
 routes go to SHADE's user API (`/api/v1/user`), through the site's own domain.
 
 Until October 2026 it was `apps/site` in SHADE's repository; this repository keeps that folder's history. It uses
-SHADE only through its packages: `@shadestack/astro` (the `shade()` integration, the block components and site parts),
-`@shadestack/core`'s client entries (`sdk`, `schema`, `blocks`) and `@shadestack/client`. It never imports SHADE's core or
-database (`pnpm lint` checks it).
+SHADE only through its packages: `@shadestack/astro` (the `shade()` integration and site parts), `@shadestack/core`'s
+client entries (`sdk`, `schema`) and `@shadestack/client` (its `render` and `canvas` entries, with `@shadestack/render`,
+`@shadestack/tree` and `@shadestack/interactions` beside it: the site client, the website plugin's page shapes and theme
+as CSS). It never imports SHADE's core or database (`pnpm lint` checks it).
 
 ## Working on it
 In the SHADE workspace (`shade-workspace`, with this repository at `site/` next to `shade/`):

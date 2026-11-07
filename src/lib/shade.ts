@@ -1,17 +1,18 @@
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
-import type { PublishedSiteData } from '@shadestack/core/schema'
-import { createShadeClient, ShadeApiError } from '@shadestack/core/sdk'
+import { createSiteClient, type SiteData } from '@shadestack/client/render'
+import { ShadeApiError } from '@shadestack/core/sdk'
 
-export const shade = createShadeClient({ baseUrl: SHADE_API_URL, token: SHADE_API_TOKEN })
+/** The site's read client: core's content API and the website plugin's pages. */
+export const shade = createSiteClient({ baseUrl: SHADE_API_URL, token: SHADE_API_TOKEN })
 
-const sites = new Map<string, Promise<PublishedSiteData>>()
+const sites = new Map<string, Promise<SiteData>>()
 
 /**
  * Site data (settings, theme, navigation, footer) in a language, fetched once per build and language. A language
  * the site does not show (a hidden one in preview) gets the default language's. A failed read is not kept: the dev
  * server's next page asks again (one read while SHADE was still starting otherwise failed every page until a restart).
  */
-export function getSiteData(locale?: string): Promise<PublishedSiteData> {
+export function getSiteData(locale?: string): Promise<SiteData> {
   const key = locale ?? ''
   if (!sites.has(key)) {
     sites.set(key, shade.site(locale).catch((error: unknown) => {
