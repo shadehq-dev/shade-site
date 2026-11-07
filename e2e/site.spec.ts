@@ -42,7 +42,13 @@ test('renders the home page from its elements, in Dutch', async ({ page }) => {
   // Theme variables reach the page, and the site's styles as the last publish compiled them (decision 0015).
   const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
   expect(primary).toBe('#2563eb')
-  expect(await page.locator('style[data-shade-styles]').textContent()).toContain('--color-primary')
+  // The styles are one file every page links to, named by what it holds and kept for good (Caddyfile).
+  const stylesFile = await page.locator('link[rel="stylesheet"][href^="/styles/"]').getAttribute('href')
+  expect(stylesFile).toMatch(/^\/styles\/[0-9a-f]{16}\.css$/)
+  const styles = await page.request.get(stylesFile!)
+  expect(styles.headers()['content-type']).toContain('text/css')
+  expect(await styles.text()).toContain('--color-primary')
+  await expect(page.locator('style[data-shade-styles]')).toHaveCount(0)
 
   // The image is copied into the build, with its Dutch alt text and responsive sources.
   const image = page.getByRole('img', { name: 'Een blauwe lucht' })

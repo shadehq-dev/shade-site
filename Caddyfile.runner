@@ -29,8 +29,8 @@
 		-Server
 	}
 
-	# Fingerprinted build assets and content-addressed media never change.
-	@immutable path /_astro/* /media/*
+	# Fingerprinted build assets, the site's styles (named by their hash) and content-addressed media never change.
+	@immutable path /_astro/* /styles/* /media/*
 	header @immutable Cache-Control "public, max-age=31536000, immutable"
 
 	# Web fonts from the media library: Caddy names a file's type from the system's MIME table, and the runner's Node

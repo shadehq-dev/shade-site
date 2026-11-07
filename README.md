@@ -19,13 +19,18 @@ In the SHADE workspace (`shade-workspace`, with this repository at `site/` next 
 pnpm dev         # in the workspace: SHADE (API, admin) and this site on :4321, with the plugins from their folders
 pnpm typecheck   # astro check, the runner included
 pnpm lint        # no imports of SHADE's core or database
-pnpm test        # its unit tests (in `test/`): data blocks, the sitemap, the structured data, the runner
+pnpm test        # its unit tests (in `test/`): data blocks, the sitemap, the structured data, the styles file, the runner
 pnpm test:e2e    # the built site against SHADE's test instance (build SHADE's admin and API first)
 ```
 
 Every page's head carries the site's structured data for search engines: the website and the organisation behind it
 (schema.org's `WebSite` and `Organization`, as JSON-LD), named and addressed by SHADE's Site name and Site URL settings
 (`src/lib/structured-data.ts`, written through `headData`, which escapes it).
+
+The site's styles, as SHADE's last publish compiled them, are one file in the build that every page links to,
+named by their hash (`/styles/<hash>.css`, `src/pages/styles/[hash].css.ts`), so browsers keep it across pages and
+both Caddyfiles cache it for good; the preview and the editor's canvas keep them in the page, where the editor
+replaces them while it edits.
 
 The site reads its settings from `.env` here, else from SHADE's `.env` next to it (`.env.example` lists them). Its
 address is SHADE's Site URL setting (decision 0017); the editors' preview is SHADE's Preview address (decision
