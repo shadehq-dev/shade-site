@@ -11,6 +11,8 @@ import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
 import { MODE_SCRIPT, mergeInteractions } from '@shadestack/client/render'
 import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
+import { headData } from '@shadestack/astro/tree'
+import { siteStructuredData } from '../lib/structured-data'
 
 interface Props {
   site: PublishedSiteData
@@ -52,6 +54,8 @@ const OG_REGIONS: Record<string, string> = { nl: 'nl_NL', en: 'en_GB', de: 'de_D
 const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[locale.toLowerCase()]
 // The site's styles (decision 0015): the theme's tokens are their default variables, written after them (below).
 const styles = await siteStyles()
+// The website and the organisation behind it as structured data (JSON-LD), checked and escaped by `headData`.
+const jsonLd = headData({ title: seo.title, structuredData: siteStructuredData(site.settings, locale) }).jsonLd ?? []
 // The theme's first web font files, fetched before the CSS that names them is read (more would compete with the page).
 const fontPreloads = [...new Set(site.fontFaces.map(face => face.url))].slice(0, 3)
 ---
@@ -84,6 +88,7 @@ const fontPreloads = [...new Set(site.fontFaces.map(face => face.url))].slice(0,
     {ogImage && <meta property="og:image" content={ogImage.url} />}
     {ogImage && <meta property="og:image:alt" content={ogImage.alt} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {jsonLd.map(json => <script type="application/ld+json" is:inline set:html={json} />)}
 
     <meta name="theme-color" content={site.theme.colors.primary} media={site.theme.darkColors ? '(prefers-color-scheme: light)' : undefined} />
     {site.theme.darkColors && <meta name="theme-color" content={site.theme.darkColors.primary} media="(prefers-color-scheme: dark)" />}
