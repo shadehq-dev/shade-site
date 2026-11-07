@@ -8,6 +8,7 @@ import { SHADE_API_URL } from 'astro:env/server'
 import { ShadeNodes } from '@shadestack/astro/tree'
 import { canvasHeaders, readCanvasRequest } from '@shadestack/client/canvas'
 import { ShadeApiError } from '@shadestack/core/sdk'
+import { draftMediaIds } from '../../../lib/draft-media'
 import { renderPage } from '../../../lib/page'
 import { shade } from '../../../lib/shade'
 
@@ -18,13 +19,17 @@ for (const [name, value] of Object.entries(canvasHeaders(new URL(SHADE_API_URL).
 const body = await readCanvasRequest(Astro.request)
 if (body instanceof Response) return body
 
-let page
+let page: Awaited<ReturnType<typeof shade.canvas>>
 try {
   page = await shade.canvas(body.token)
 } catch (error) {
   if (error instanceof ShadeApiError && (error.status === 401 || error.status === 404)) return new Response('This link has expired', { status: 401 })
   throw error
 }
+// Media the unsaved tree names that its saved version didn't (an image or a video chosen since the last save): read
+// now, so the canvas shows what the editor just picked.
+const missing = draftMediaIds(body.tree).filter(id => !Object.hasOwn(page.media, id))
+if (missing.length) page = { ...page, media: { ...page.media, ...Object.fromEntries((await shade.media(missing, page.locale)).map(item => [item.id, item])) } }
 const { result } = await renderPage(page, { tree: body.tree, edit: true })
 ---
 
