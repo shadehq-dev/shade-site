@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { siteStructuredData } from '../../../src/lib/structured-data'
+import { siteStructuredData } from '../../../src/lib/structured-data.ts'
 
 describe('the site\'s structured data', () => {
   it('names the website and the organisation behind it, from the settings, in the page\'s language', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { draftMediaIds, MAX_DRAFT_MEDIA } from '../../../src/lib/draft-media'
+import { draftMediaIds, MAX_DRAFT_MEDIA } from '../../../src/lib/draft-media.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 

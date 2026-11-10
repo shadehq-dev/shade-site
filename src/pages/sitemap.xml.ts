@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
-import { getSiteData } from '../lib/shade'
-import { sitemapIndex } from '../lib/sitemap'
+import { getSiteData } from '../lib/shade.ts'
+import { sitemapIndex } from '../lib/sitemap.ts'
 
 /** sitemap.xml: the index of one sitemap per visible language (decision 0005, `sitemap-[lang].xml.ts`). Prerendered. */
 export const GET: APIRoute = async () => {

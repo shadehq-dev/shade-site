@@ -1,6 +1,6 @@
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
 import { defaultLayout as layoutIn, renderPublishedPage, renderPublishedPart, type Layout, type PageRenderOptions, type PublishedPage, type PublishedPart } from '@shadestack/client/render'
-import { getSiteData, shade } from './shade'
+import { getSiteData, shade } from './shade.ts'
 
 /*
  * A page built from elements (editor plan C3): its node tree resolved by `@shadestack/render`, as the live site, the
