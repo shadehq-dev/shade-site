@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro'
-import { getSiteData, notFoundPages, shade } from '../lib/shade'
-import { languageSitemap } from '../lib/sitemap'
+import { getSiteData, notFoundPages, shade } from '../lib/shade.ts'
+import { languageSitemap } from '../lib/sitemap.ts'
 
 /**
  * One language's sitemap (decision 0005): its published, indexable pages, with `hreflang` alternates to the same

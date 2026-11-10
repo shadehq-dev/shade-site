@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { caddyRedirects } from '@shadestack/astro/redirects'
-import { shade } from '../lib/shade'
+import { shade } from '../lib/shade.ts'
 
 /**
  * `/redirects.caddy`: the site's redirects as Caddy rules, written into the static build. Both Caddyfiles import it,

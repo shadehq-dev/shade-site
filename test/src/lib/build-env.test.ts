@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadBuildEnv } from '../../../src/lib/build-env'
+import { loadBuildEnv } from '../../../src/lib/build-env.ts'
 
 describe('loadBuildEnv', () => {
   const files: Record<string, string> = {

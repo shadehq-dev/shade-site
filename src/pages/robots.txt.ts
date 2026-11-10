@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { getSiteData } from '../lib/shade'
+import { getSiteData } from '../lib/shade.ts'
 
 /** robots.txt: allow everything except the preview route. Prerendered. */
 export const GET: APIRoute = async () => {

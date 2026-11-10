@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro'
-import { siteStyles } from '../../lib/page'
-import { stylesHash } from '../../lib/styles-file'
+import { siteStyles } from '../../lib/page.ts'
+import { stylesHash } from '../../lib/styles-file.ts'
 
 /**
  * `/styles/<hash>.css`: the site's styles as the last publish compiled them, written into the static build as one

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { stylesFilePath } from '../../../src/lib/styles-file'
+import { stylesFilePath } from '../../../src/lib/styles-file.ts'
 
 describe('the site\'s styles as a file', () => {
   it('is named by what it holds, so changed styles get a new name', () => {
