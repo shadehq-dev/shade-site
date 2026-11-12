@@ -23,7 +23,7 @@
 # patches, look up each tag's digest (`docker buildx imagetools inspect node:26-alpine`, `caddy:2-alpine`) and update
 # the FROM lines.
 
-FROM node:26-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS build
+FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 WORKDIR /repo
 ARG SHADE_API_URL
 ARG SHADE_MEDIA_BASE_URL
@@ -44,12 +44,12 @@ RUN --mount=type=secret,id=shade_api_token,env=SHADE_API_TOKEN \
 RUN pnpm --filter @shadestack/site deploy --prod --legacy /prod/site \
  && cp -r site/dist /prod/site/dist
 
-FROM caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f AS static
+FROM caddy:2-alpine@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9 AS static
 COPY site/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/site/dist/client /srv
 EXPOSE 8080
 
-FROM node:26-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS preview
+FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS preview
 WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
@@ -60,10 +60,10 @@ USER node
 EXPOSE 4321
 CMD ["node", "dist/server/entry.mjs"]
 
-FROM node:26-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS runner
+FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runner
 WORKDIR /app
 # Caddy from its official image, the same as the static target's.
-COPY --from=caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f /usr/bin/caddy /usr/bin/caddy
+COPY --from=caddy:2-alpine@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9 /usr/bin/caddy /usr/bin/caddy
 ENV NODE_ENV=production     NODE_OPTIONS=--max-old-space-size=384     SITE_DIR=/app/site
 # The workspace's sources (the plugin SDK still reaches into SHADE's own files, so the site cannot be copied out on
 # its own until the packages are published, decision 0020), but only the dependencies the site builds with: its own
