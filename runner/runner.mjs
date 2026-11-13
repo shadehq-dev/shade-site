@@ -7,8 +7,10 @@
  *   rebuild asked for during a build runs once after it, however often it was asked.
  * - Caddy serves `current/client` (pages, assets, media) and passes islands and the user API on (Caddyfile.runner).
  * - The site's Node server of the current build (islands, /preview) starts at once with the previous build when the
- *   volume has one, and is restarted after each switch.
- * - `GET /health` reports the last build, with status 503 after a failed one (so the container shows unhealthy).
+ *   volume has one, and is restarted after each switch and after an unexpected exit (backoff, with a limit).
+ * - `GET /health` reports the last build and the server. Its status is 503 only while no build was ever served: a
+ *   failed build after a good one keeps serving the last good build, so the container stays healthy (the proxy drops
+ *   an unhealthy one) and the failure shows in the body (`ok: false`, `lastError`), the log and the report to SHADE.
  *   The control port is internal; `/rebuild` needs SITE_REBUILD_TOKEN.
  * - After each build it reports the outcome to SHADE (`POST /api/plugins/website/builds/report`, with the site's build
  *   token), so the admin only says "Site up to date" once the new build is live.
@@ -67,12 +69,160 @@ export function createBuildQueue(options) {
 }
 
 /**
- * The `/health` answer: 200 while the last build succeeded (or none ran yet), 503 after a failed one.
+ * The `/health` answer: 503 only when the last build failed and no build was ever served (`serving`: this process built
+ * one, or the volume keeps one). Otherwise 200, also after a failed build: the previous build is still served, and the
+ * failure is in the body (`ok: false`, `lastError`).
  * @param {{ builds: number, lastError: string | null }} state
  * @param {boolean} busy
+ * @param {boolean} [serving]
  */
-export function healthOf(state, busy) {
-  return { status: state.lastError ? 503 : 200, body: { ok: state.builds > 0 && !state.lastError, busy, ...state } }
+export function healthOf(state, busy, serving = state.builds > 0) {
+  return { status: state.lastError && !serving ? 503 : 200, body: { ok: state.builds > 0 && !state.lastError, busy, ...state } }
+}
+
+/**
+ * What the build and the site's server may see of the environment: the site's own settings (`FROM_SHADE_ENV` of
+ * src/lib/build-env.ts, kept equal by a test) and what a Node process needs. The build runs plugin site code fetched
+ * from SHADE and sees `process.env`, so never SITE_REBUILD_TOKEN or whatever else the platform sets on the container.
+ */
+export const CHILD_ENV = [
+  'SHADE_API_URL', 'SHADE_API_TOKEN', 'SHADE_MEDIA_BASE_URL', 'SHADE_USER_URL', 'SHADE_DEV_PLUGINS', 'ASTRO_KEY',
+  'SITE_MEDIA_CACHE', 'SITE_OUT_DIR', 'USER_API_URL', 'HOST', 'PORT',
+  'PATH', 'HOME', 'NODE_ENV', 'NODE_OPTIONS', 'NODE_EXTRA_CA_CERTS', 'TZ', 'LANG', 'TMPDIR', 'TEMP', 'TMP', 'SYSTEMROOT',
+  'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'no_proxy'
+]
+
+/**
+ * The environment of a child: only the `CHILD_ENV` variables of `env`, then `extra`.
+ * @param {NodeJS.ProcessEnv} env
+ * @param {Record<string, string>} [extra]
+ * @returns {NodeJS.ProcessEnv}
+ */
+export function childEnv(env, extra = {}) {
+  /** @type {NodeJS.ProcessEnv} */
+  const picked = {}
+  for (const name of CHILD_ENV) if (env[name] !== undefined) picked[name] = env[name]
+  return { ...picked, ...extra }
+}
+
+/**
+ * Builds into `target` with `build`; a failed build leaves no folder behind (it would count toward the builds kept, and
+ * could become the "previous" build).
+ * @param {string} target
+ * @param {(target: string) => Promise<void>} build
+ */
+export async function buildInto(target, build) {
+  try {
+    await build(target)
+  } catch (error) {
+    await rm(target, { recursive: true, force: true })
+    throw error
+  }
+}
+
+/**
+ * Keeps the newest `keep` complete builds (a rollback is a link away) and removes the rest, with any folder that never
+ * completed (a build the process was killed in).
+ * @param {string} buildsDir
+ * @param {number} keep
+ */
+export async function pruneBuilds(buildsDir, keep) {
+  const names = (await readdir(buildsDir)).filter(name => name.startsWith('build-')).sort().reverse()
+  const complete = names.filter(name => serverOf(join(buildsDir, name)) !== null)
+  const remove = [...names.filter(name => !complete.includes(name)), ...complete.slice(keep)]
+  await Promise.all(remove.map(name => rm(join(buildsDir, name), { recursive: true, force: true })))
+  return remove
+}
+
+/**
+ * Keeps the site's Node server running: a restart waits for the old one to exit (SIGKILL after `killAfterMs`) before
+ * the next starts, and an unexpected exit restarts it after a backoff, up to `maxRestarts` in a row (the count starts
+ * again at a restart for a new build, and after a run of `stableMs`).
+ * @param {{
+ *   spawnServer: () => import('node:events').EventEmitter & { kill: (signal?: NodeJS.Signals) => boolean },
+ *   log?: Pick<Console, 'error'>,
+ *   backoff?: (failures: number) => number,
+ *   maxRestarts?: number, stableMs?: number, killAfterMs?: number
+ * }} options
+ */
+export function createServerSupervisor(options) {
+  const { spawnServer, log = console, backoff = failures => Math.min(500 * 2 ** failures, 10_000), maxRestarts = 5, stableMs = 60_000, killAfterMs = 5000 } = options
+  /** @type {{ proc: ReturnType<typeof spawnServer>, exited: Promise<void> } | null} */
+  let current = null
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let timer = null
+  let wanted = false
+  let failures = 0
+  let gaveUp = false
+
+  function launch() {
+    const proc = spawnServer()
+    const startedAt = Date.now()
+    /** @type {() => void} */
+    let done = () => {}
+    /** @type {Promise<void>} */
+    const exited = new Promise((resolve) => { done = () => resolve() })
+    const entry = { proc, exited }
+    current = entry
+    let ended = false
+    /** @param {string} reason */
+    const end = (reason) => {
+      if (ended) return
+      ended = true
+      done()
+      if (current !== entry) return // replaced or stopped on purpose
+      current = null
+      if (!wanted) return
+      if (Date.now() - startedAt >= stableMs) failures = 0
+      if (failures >= maxRestarts) {
+        gaveUp = true
+        log.error(`[runner] the site server ${reason}; giving up after ${maxRestarts} restarts, the next build starts it again`)
+        return
+      }
+      const delay = backoff(failures++)
+      log.error(`[runner] the site server ${reason}; restarting in ${delay} ms (${failures}/${maxRestarts})`)
+      timer = setTimeout(() => {
+        timer = null
+        if (wanted && !current) launch()
+      }, delay)
+    }
+    proc.once('exit', (code, signal) => end(`exited (code ${code}, signal ${signal})`))
+    proc.once('error', error => end(`failed to run (${error instanceof Error ? error.message : String(error)})`))
+  }
+
+  function cancelTimer() {
+    if (timer) clearTimeout(timer)
+    timer = null
+  }
+
+  return {
+    /** Starts the server of the current build; an old one is stopped first, and has exited when the new one starts. */
+    async restart() {
+      wanted = true
+      failures = 0
+      gaveUp = false
+      cancelTimer()
+      const old = current
+      current = null
+      if (old) {
+        old.proc.kill('SIGTERM')
+        const killer = setTimeout(() => old.proc.kill('SIGKILL'), killAfterMs)
+        await old.exited
+        clearTimeout(killer)
+      }
+      if (wanted && !current) launch()
+    },
+    /** Stops it for good (the runner is stopping). */
+    stop() {
+      wanted = false
+      cancelTimer()
+      current?.proc.kill('SIGTERM')
+    },
+    /** `up`, `down` (waiting to restart, or given up) or `none` (never started). */
+    get status() {
+      return current ? 'up' : wanted || gaveUp ? 'down' : 'none'
+    }
+  }
 }
 
 /**
@@ -153,12 +303,11 @@ async function main() {
   if (!token) console.warn('[runner] SITE_REBUILD_TOKEN is not set: /rebuild is refused')
   await mkdir(buildsDir, { recursive: true })
 
-  /** @type {import('node:child_process').ChildProcess | null} */
-  let server = null
-  const startServer = () => {
-    server?.kill('SIGTERM')
-    server = spawn(process.execPath, [serverOf(current) ?? join(current, 'server', 'entry.mjs')], { stdio: 'inherit', env: { ...env, HOST: '127.0.0.1', PORT: serverPort } })
-  }
+  const server = createServerSupervisor({
+    spawnServer: () => spawn(process.execPath, [serverOf(current) ?? join(current, 'server', 'entry.mjs')], { stdio: 'inherit', env: childEnv(env, { HOST: '127.0.0.1', PORT: serverPort }) })
+  })
+  // Whether a build is being served: the one `current` points to (this process's, or the volume's from before).
+  const serving = () => serverOf(current) !== null || existsSync(join(current, 'client'))
 
   const report = { apiUrl: env.SHADE_API_URL, token: env.SHADE_API_TOKEN }
 
@@ -176,19 +325,18 @@ async function main() {
   async function buildAndSwitch() {
     const target = join(buildsDir, `build-${Date.now()}`)
     console.info(`[runner] building into ${target}`)
-    await run(process.execPath, [astroCli(siteDir), 'build'], { cwd: siteDir, env: { SITE_MEDIA_CACHE: join(buildsDir, 'media-cache'), ...env, SITE_OUT_DIR: target } })
+    await buildInto(target, () => run(process.execPath, [astroCli(siteDir), 'build'], { cwd: siteDir, env: childEnv(env, { SITE_MEDIA_CACHE: env.SITE_MEDIA_CACHE ?? join(buildsDir, 'media-cache'), SITE_OUT_DIR: target }) }))
     // Switch in one step: a new link next to the old one, then renamed over it.
     const next = `${current}-next`
     await rm(next, { force: true })
     await symlink(target, next, 'dir')
     await rename(next, current)
-    startServer()
+    await server.restart()
     // Caddy reads the new build's redirects (`redirects.caddy`) on reload; a failed reload keeps the old ones.
     await run('caddy', ['reload', '--config', join(siteDir, 'Caddyfile.runner'), '--adapter', 'caddyfile'], {})
       .catch(error => console.error('[runner] could not reload Caddy for the new redirects', error))
-    // Keep the newest few builds (a rollback is a link away), remove older ones.
-    const builds = (await readdir(buildsDir)).filter(name => name.startsWith('build-')).sort().reverse()
-    await Promise.all(builds.slice(keep).map(name => rm(join(buildsDir, name), { recursive: true, force: true })))
+    // Keep the newest few good builds (a rollback is a link away), remove older ones.
+    await pruneBuilds(buildsDir, keep)
     console.info('[runner] site switched to the new build')
   }
 
@@ -197,9 +345,9 @@ async function main() {
   createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://runner')
     if (request.method === 'GET' && url.pathname === '/health') {
-      const health = healthOf(queue.state, queue.busy)
+      const health = healthOf(queue.state, queue.busy, serving())
       response.writeHead(health.status, { 'content-type': 'application/json' })
-      response.end(JSON.stringify(health.body))
+      response.end(JSON.stringify({ ...health.body, server: server.status }))
       return
     }
     if (request.method === 'POST' && url.pathname === '/rebuild') {
@@ -220,11 +368,11 @@ async function main() {
 
   // Caddy serves the builds; it starts at once (showing the previous build, if the volume has one), and so does that
   // build's Node server (islands, /preview), instead of waiting for the new build.
-  if (serverOf(current)) startServer()
+  if (serverOf(current)) void server.restart()
   const caddy = spawn('caddy', ['run', '--config', join(siteDir, 'Caddyfile.runner'), '--adapter', 'caddyfile'], { stdio: 'inherit' })
   caddy.on('exit', code => process.exit(code ?? 1))
   const stop = () => {
-    server?.kill('SIGTERM')
+    server.stop()
     caddy.kill('SIGTERM')
   }
   process.on('SIGTERM', stop)

@@ -36,11 +36,11 @@ interface Props {
 }
 
 const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own } = Astro.props
-const layout = given === undefined ? await defaultLayout(locale, alternates) : given
+const layout = given === undefined ? await defaultLayout(locale, alternates, { preview }) : given
 // A prerendered page leaves the header's and footer's per-visitor parts (server islands) to render per request.
 const userApi = { SHADE_API_URL, ...(SHADE_USER_URL ? { SHADE_USER_URL } : {}) }
-const header = layout ? await renderPart(layout.header, layout, { deferIslands: !preview }) : null
-const footer = layout ? await renderPart(layout.footer, layout, { deferIslands: !preview }) : null
+const header = layout ? await renderPart(layout.header, layout, { deferIslands: !preview, preview }) : null
+const footer = layout ? await renderPart(layout.footer, layout, { deferIslands: !preview, preview }) : null
 const interactions = mergeInteractions(header?.interactions, own, footer?.interactions)
 const absolute = (path: string) => site.settings.siteUrl + (path === '/' ? '' : path)
 const defaultPath = alternates[site.settings.languages.default]
@@ -53,7 +53,7 @@ const ogImage = seo.image
 const OG_REGIONS: Record<string, string> = { nl: 'nl_NL', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT' }
 const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[locale.toLowerCase()]
 // The site's styles (decision 0015): the theme's tokens are their default variables, written after them (below).
-const styles = await siteStyles()
+const styles = await siteStyles({ preview })
 // The website and the organisation behind it as structured data (JSON-LD), checked and escaped by `headData`.
 const jsonLd = headData({ title: seo.title, structuredData: siteStructuredData(site.settings, locale) }).jsonLd ?? []
 // The theme's first web font files, fetched before the CSS that names them is read (more would compete with the page).
