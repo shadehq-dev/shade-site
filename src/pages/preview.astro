@@ -33,7 +33,7 @@ try {
   }
   throw error
 }
-const { site, result } = await renderPage(page)
+const { site, result } = await renderPage(page, { preview: true })
 ---
 
 <Base site={site} seo={page.seo} locale={page.locale} alternates={{}} layout={page} interactions={page.interactions} preview>

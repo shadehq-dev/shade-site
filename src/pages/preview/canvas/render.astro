@@ -30,7 +30,7 @@ try {
 // now, so the canvas shows what the editor just picked.
 const missing = draftMediaIds(body.tree).filter(id => !Object.hasOwn(page.media, id))
 if (missing.length) page = { ...page, media: { ...page.media, ...Object.fromEntries((await shade.media(missing, page.locale)).map(item => [item.id, item])) } }
-const { result } = await renderPage(page, { tree: body.tree, edit: true })
+const { result } = await renderPage(page, { tree: body.tree, edit: true, preview: true })
 ---
 
 <ShadeNodes nodes={result.nodes} />

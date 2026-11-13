@@ -1,5 +1,6 @@
 import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
-import { defaultLayout as layoutIn, renderPublishedPage, renderPublishedPart, type Layout, type PageRenderOptions, type PublishedPage, type PublishedPart } from '@shadestack/client/render'
+import { ShadeApiError } from '@shadestack/core/sdk'
+import { defaultLayout as layoutIn, renderPublishedPage, renderPublishedPart, type Layout, type PageRenderContext, type PageRenderOptions, type PublishedPage, type PublishedPart } from '@shadestack/client/render'
 import { getSiteData, shade } from './shade.ts'
 
 /*
@@ -12,37 +13,100 @@ import { getSiteData, shade } from './shade.ts'
 
 export type { Layout }
 
-const context = { client: shade, site: getSiteData }
+/**
+ * Whether a failed read only means the site has none of it (a site without the website plugin has no layout and no
+ * styles: SHADE answers 404). Any other failure is SHADE being unreachable or failing.
+ */
+export function isNone(error: unknown): boolean {
+  return error instanceof ShadeApiError && error.status === 404
+}
+
+/**
+ * Rethrows the first failure that is not a 404. A build reads SHADE for the styles, the items of the data sources
+ * and the header and footer: if a read failed, the build must fail (the runner then keeps the previous build), not
+ * ship pages without them.
+ */
+function failOnRead(failures: unknown[]): void {
+  const failed = failures.find(error => !isNone(error))
+  if (failed !== undefined) throw failed
+}
+
+/**
+ * How a page is read: `preview` (the server-rendered preview and the editor's canvas) reads the site data fresh on
+ * every request, since its server outlives publishes, and keeps going without what could not be read; a build
+ * (the default) fails on a read that failed.
+ */
+export interface ReadOptions {
+  preview?: boolean
+}
+
+/** Runs `render` with a context that notes the failed reads of data sources, which `renderPublishedPage` hides. */
+async function reading<T>(preview: boolean, render: (context: PageRenderContext) => Promise<T>): Promise<T> {
+  const failures: unknown[] = []
+  const context: PageRenderContext = {
+    client: {
+      data: (...args) => shade.data(...args).catch((error: unknown) => {
+        failures.push(error)
+        throw error
+      }),
+      site: locale => shade.site(locale)
+    },
+    site: locale => getSiteData(locale, { fresh: preview })
+  }
+  const result = await render(context)
+  if (!preview) failOnRead(failures)
+  return result
+}
 
 /**
  * `tree` (the page's own, or the editor's unsaved one) resolved in the page's language. `edit` marks every element for
  * the canvas (decision 0021); `deferIslands` (a prerendered page) leaves its per-visitor parts (server islands) to
  * render per request, for whoever asks (`ShadeTree` with `userApi`); otherwise they render for nobody.
  */
-export function renderPage(page: PublishedPage, options: PageRenderOptions = {}) {
-  return renderPublishedPage(page, context, options)
+export function renderPage(page: PublishedPage, options: PageRenderOptions & ReadOptions = {}) {
+  const { preview = false, ...render } = options
+  return reading(preview, context => renderPublishedPage(page, context, render))
 }
 
 /** A header or footer resolved as the page around it is, or null for none; `deferIslands` as `renderPage`'s. */
-export function renderPart(part: PublishedPart | null | undefined, layout: Layout, options: Pick<PageRenderOptions, 'deferIslands'> = {}) {
-  return renderPublishedPart(part, layout, context, options)
+export function renderPart(part: PublishedPart | null | undefined, layout: Layout, options: Pick<PageRenderOptions, 'deferIslands'> & ReadOptions = {}) {
+  const { preview = false, ...render } = options
+  return reading(preview, context => renderPublishedPart(part, layout, context, render))
 }
 
-/** The default header and footer in a language, for the site's own pages; none when the website plugin gives none. */
-export function defaultLayout(locale: string, alternates: Record<string, string> = {}): Promise<Layout> {
-  return layoutIn(shade, locale, alternates)
+/**
+ * The default header and footer in a language, for the site's own pages; none when the website plugin gives none (404).
+ * A build fails when the read fails otherwise.
+ */
+export async function defaultLayout(locale: string, alternates: Record<string, string> = {}, options: ReadOptions = {}): Promise<Layout> {
+  const failures: unknown[] = []
+  const client = {
+    layout: (language?: string) => shade.layout(language).catch((error: unknown) => {
+      failures.push(error)
+      throw error
+    })
+  }
+  const layout = await layoutIn(client, locale, alternates)
+  if (!options.preview) failOnRead(failures)
+  return layout
 }
 
 let styles: Promise<string> | undefined
 
 /**
- * The site's styles (decision 0015) as the last publish compiled them, fetched once per build. The compiler checked
- * them (no `<`, no at-rule but its queries), so they are written into the page as they are. A failed read gives no
- * styles for that page and is not kept, like the site data (lib/shade.ts).
+ * The site's styles (decision 0015) as the last publish compiled them, fetched once per build (every page and the
+ * styles file must agree). The compiler checked them (no `<`, no at-rule but its queries), so they are written into
+ * the page as they are. A site without styles (404) gives none. Any other failed read is not kept, like the site data
+ * (lib/shade.ts), and fails the build; a `preview` (server-rendered, outliving publishes) reads fresh every time and
+ * shows the page without styles instead.
  */
-export function siteStyles(): Promise<string> {
-  const forget = () => { styles = undefined; return '' }
-  styles ??= fetch(`${SHADE_API_URL.replace(/\/+$/, '')}/api/v1/content/website/styles.css`, { headers: { authorization: `Bearer ${SHADE_API_TOKEN}` } })
-    .then(response => (response.ok ? response.text() : forget()), forget)
-  return styles
+export function siteStyles(options: ReadOptions = {}): Promise<string> {
+  const read = () => fetch(`${SHADE_API_URL.replace(/\/+$/, '')}/api/v1/content/website/styles.css`, { headers: { authorization: `Bearer ${SHADE_API_TOKEN}` } })
+    .then(response => response.ok ? response.text() : response.status === 404 ? '' : Promise.reject(new Error(`SHADE answered ${response.status} for the site's styles`)))
+  if (options.preview) return read().catch(() => '')
+  const kept = styles ??= read()
+  kept.catch(() => {
+    if (styles === kept) styles = undefined
+  })
+  return kept
 }
