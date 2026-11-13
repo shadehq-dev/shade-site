@@ -40,38 +40,26 @@ export interface ReadOptions {
   preview?: boolean
 }
 
-/** Runs `render` with a context that notes the failed reads of data sources, which `renderPublishedPage` hides. */
-async function reading<T>(preview: boolean, render: (context: PageRenderContext) => Promise<T>): Promise<T> {
-  const failures: unknown[] = []
-  const context: PageRenderContext = {
-    client: {
-      data: (...args) => shade.data(...args).catch((error: unknown) => {
-        failures.push(error)
-        throw error
-      }),
-      site: locale => shade.site(locale)
-    },
-    site: locale => getSiteData(locale, { fresh: preview })
-  }
-  const result = await render(context)
-  if (!preview) failOnRead(failures)
-  return result
+/** What a page is rendered with: this site's client and its site data, read fresh for a preview. */
+function contextFor(preview: boolean): PageRenderContext {
+  return { client: shade, site: locale => getSiteData(locale, { fresh: preview }) }
 }
 
 /**
  * `tree` (the page's own, or the editor's unsaved one) resolved in the page's language. `edit` marks every element for
  * the canvas (decision 0021); `deferIslands` (a prerendered page) leaves its per-visitor parts (server islands) to
- * render per request, for whoever asks (`ShadeTree` with `userApi`); otherwise they render for nobody.
+ * render per request, for whoever asks (`ShadeTree` with `userApi`); otherwise they render for nobody. A build fails on
+ * a data source that could not be read; a preview renders it empty (`strict`).
  */
 export function renderPage(page: PublishedPage, options: PageRenderOptions & ReadOptions = {}) {
   const { preview = false, ...render } = options
-  return reading(preview, context => renderPublishedPage(page, context, render))
+  return renderPublishedPage(page, contextFor(preview), { ...render, strict: !preview })
 }
 
 /** A header or footer resolved as the page around it is, or null for none; `deferIslands` as `renderPage`'s. */
 export function renderPart(part: PublishedPart | null | undefined, layout: Layout, options: Pick<PageRenderOptions, 'deferIslands'> & ReadOptions = {}) {
   const { preview = false, ...render } = options
-  return reading(preview, context => renderPublishedPart(part, layout, context, render))
+  return renderPublishedPart(part, layout, contextFor(preview), { ...render, strict: !preview })
 }
 
 /**

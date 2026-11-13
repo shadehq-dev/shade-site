@@ -197,10 +197,11 @@ test('the account pages keep the token of a link off the address bar, and out of
   expect(request.postDataJSON()).toEqual({ token: 'not-a-real-reset-token', newPassword: 'een-nieuw-wachtwoord' })
   await expect(page.getByRole('status').filter({ hasText: 'werkt niet meer' })).toBeVisible()
 
-  // A reset link of before, with the token in the query string: taken off at once, and it no longer works.
-  await page.goto('/account?token=an-old-reset-token')
-  await expect(page.getByRole('status').filter({ hasText: 'werkt niet meer' })).toBeVisible()
-  expect(new URL(page.url()).search).toBe('')
+  // A query string is the page's own (a campaign's `?token=`, say): never read as an email link.
+  await page.goto('/account?token=not-an-email-link')
+  await expect(page.getByRole('heading', { name: 'Inloggen' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'werkt niet meer' })).toHaveCount(0)
+  expect(new URL(page.url()).search).toBe('?token=not-an-email-link')
 })
 
 test('sends old addresses on', async ({ page }) => {
