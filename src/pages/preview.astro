@@ -14,22 +14,26 @@ import { shade } from '../lib/shade'
 
 export const prerender = false
 
-Astro.response.headers.set('cache-control', 'no-store')
-Astro.response.headers.set('x-robots-tag', 'noindex, nofollow')
-// Only the admin may frame drafts (the visual editor's iframe). In a build, the middleware replaces this with the
-// site's full policy plus the same frame-ancestors.
+// Only the admin may frame drafts (the visual editor's iframe). In a build, the middleware replaces the policy with the
+// site's full one plus the same frame-ancestors. A `Response` returned from here does not take `Astro.response`'s
+// headers, so the refusals below carry them themselves.
 const adminOrigin = new URL(SHADE_API_URL).origin
-Astro.response.headers.set('content-security-policy', `frame-ancestors 'self' ${adminOrigin}`)
+const headers = {
+  'cache-control': 'no-store',
+  'x-robots-tag': 'noindex, nofollow',
+  'content-security-policy': `frame-ancestors 'self' ${adminOrigin}`
+}
+for (const [name, value] of Object.entries(headers)) Astro.response.headers.set(name, value)
 
 const token = Astro.url.searchParams.get('token')
-if (!token) return new Response('Missing preview token', { status: 400 })
+if (!token) return new Response('Missing preview token', { status: 400, headers })
 
 let page
 try {
   page = await shade.preview(token)
 } catch (error) {
   if (error instanceof ShadeApiError && (error.status === 401 || error.status === 404)) {
-    return new Response('This preview link has expired. Open the preview again from the editor.', { status: error.status })
+    return new Response('This preview link has expired. Open the preview again from the editor.', { status: error.status, headers })
   }
   throw error
 }
