@@ -226,6 +226,8 @@ test('shows the editable not-found page for unknown paths', async ({ page }) => 
   const response = await page.goto('/bestaat-niet')
   expect(response?.status()).toBe(404)
   await expect(page.getByText('Deze pagina is verhuisd of bestaat niet meer.')).toBeVisible()
+  // The seeded page has no heading of its own: its title is the page's h1, for screen readers.
+  await expect(page.getByRole('heading', { level: 1, name: 'Niet gevonden' })).toHaveCount(1)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   for (const file of ['/sitemap-nl.xml', '/sitemap-en.xml']) expect(await (await page.request.get(file)).text()).not.toContain('/404')
 })
