@@ -10,7 +10,7 @@
     "typecheck": "astro check",
     "lint": "node scripts/no-core-imports.mjs",
     "test": "vitest run",
-    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+    "test:e2e": "node node_modules/@shadestack/e2e/run.ts test --config e2e/playwright.config.ts"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.10",
