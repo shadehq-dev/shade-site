@@ -13,7 +13,9 @@ const RENDERED = new Set(['/preview', '/preview/canvas'])
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next()
-  if (!import.meta.env.PROD || !RENDERED.has(context.url.pathname) || !response.headers.get('content-type')?.includes('text/html')) return response
+  // Astro renders `/preview/` as `/preview` (its `trailingSlash` is `ignore`): the policy goes with the page either way.
+  const path = context.url.pathname.replace(/\/+$/, '') || '/'
+  if (!import.meta.env.PROD || !RENDERED.has(path) || !response.headers.get('content-type')?.includes('text/html')) return response
   const html = await response.text()
   const headers = new Headers(response.headers)
   headers.set('content-security-policy', previewPolicy(html, {
