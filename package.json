@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "astro check",
+    "typecheck": "tsc --noEmit --runExternalCode",
     "lint": "node scripts/no-core-imports.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test --config e2e/playwright.config.ts"
@@ -26,10 +26,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/ts-content-mapper": "0.2.0",
     "@playwright/test": "^1.65.0",
     "@shadestack/e2e": "workspace:*",
     "@types/node": "^26.6.6",
-    "typescript": "^6.0.3",
+    "typescript": "7.1.0-beta",
     "vitest": "^5.1.0"
   },
   "description": "SHADE's own website: an Astro frontend of SHADE, with its build runner and Docker images (decision 0017)."
