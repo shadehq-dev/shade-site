@@ -20,7 +20,7 @@ In the SHADE workspace (`shade-workspace`, with this repository at `site/` next 
 pnpm dev         # in the workspace: SHADE (API, admin) and this site on :4321, with the plugins from their folders
 pnpm typecheck   # astro check, the runner included
 pnpm lint        # no imports of SHADE's core or database
-pnpm test        # its unit tests (in `test/`): data blocks, the sitemap, the structured data, the styles file, the runner
+pnpm test        # its unit tests (in `test/`): the build's environment, draft media, the pages, the SHADE client, the sitemap, the structured data, the styles file, the middleware, the runner
 pnpm test:e2e    # the built site against SHADE's test instance (build SHADE's admin and API first)
 ```
 
@@ -50,11 +50,15 @@ also build this repository's Docker images and check what their Caddy answers (`
 decision 0020), from the workspace root:
 
 ```
-docker build -f site/Dockerfile --target static --build-arg SHADE_API_URL=https://admin.example.com \
-  --secret id=shade_api_token,env=SHADE_API_TOKEN -t shade-site .
-docker build -f site/Dockerfile --target preview -t shade-preview .
+docker build -f site/Dockerfile --target static --build-arg SHADE_API_URL=https://admin.example.com   --build-arg ASTRO_KEY=<key> --secret id=shade_api_token,env=SHADE_API_TOKEN -t shade-site .
+docker build -f site/Dockerfile --target preview --build-arg SHADE_API_URL=https://admin.example.com   --build-arg ASTRO_KEY=<key> --secret id=shade_api_token,env=SHADE_API_TOKEN -t shade-preview .
 docker build -f site/Dockerfile --target runner -t shade-site-runner .
 ```
+
+The static and preview targets share one build stage, which builds the site against SHADE, so both need the API's
+address and token. `ASTRO_KEY` (`npx astro create-key`) must be the same for both and for the running Node server: it
+encrypts the personal blocks' props, and the server could not read a static site built with another key. The preview
+server also needs `SHADE_API_URL` and `SHADE_API_TOKEN` at runtime. The runner takes all of this at runtime.
 
 - `static`: Caddy serving the built pages (`Caddyfile`), the user API passed to SHADE.
 - `preview`: the Node server for `/preview`.
