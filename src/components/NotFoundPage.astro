@@ -5,7 +5,7 @@
  * the page's language. Caddy serves `/<language>/404.html` for missing paths under a language, else `/404.html`.
  */
 import { ShadeTree } from '@shadestack/astro/tree'
-import type { SiteData } from '@shadestack/client/render'
+import { hasMainHeading, type SiteData } from '@shadestack/client/render'
 import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../layouts/Base.astro'
 import { renderPage } from '../lib/page'
@@ -38,6 +38,8 @@ const canonical = `${site.settings.siteUrl}${home === '/' ? '' : home}/404`
   layout={page ?? undefined}
   interactions={page?.interactions}
 >
+  {/* One h1 per page: an editable not-found page without its own gets its title here, for screen readers. */}
+  {page && !hasMainHeading(page.tree) && <h1 class="shade-visually-hidden">{page.title}</h1>}
   {rendered
     ? <ShadeTree result={rendered.result} />
     : (
