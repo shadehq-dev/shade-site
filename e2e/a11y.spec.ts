@@ -35,3 +35,13 @@ test('the header dropdown, opened, meets WCAG 2.1 AA', async ({ page }) => {
   await expect(menu.getByRole('link', { name: 'Zoeken' })).toBeVisible()
   await expectAccessible(page)
 })
+
+// Colours are chosen per mode (decision 0016): the dark mode's are checked too.
+test('the home and a content page, in dark mode, meet WCAG 2.1 AA', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  for (const path of ['/', '/over-ons']) {
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+    await expectAccessible(page)
+  }
+})
