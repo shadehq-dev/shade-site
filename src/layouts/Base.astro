@@ -27,7 +27,7 @@ interface Props {
    * Where the header and footer come from: a page (its own pick), null for none (the editor's canvas), or left out
    * for the site's defaults (the built-in not-found message).
    */
-  layout?: Layout | null
+  layout?: Layout | null | undefined
   /**
    * The page's interactions as published: written once with the header's and footer's, since a page has one
    * interactions script (the page's own tree is rendered without them).

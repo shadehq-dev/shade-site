@@ -8,8 +8,5 @@
     "dist",
     ".shade",
     "builds"
-  ],
-  "compilerOptions": {
-    "exactOptionalPropertyTypes": false
-  }
+  ]
 }
