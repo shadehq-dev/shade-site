@@ -227,7 +227,7 @@ export function createServerSupervisor(options) {
 
 /**
  * Tells SHADE how a build went. Never throws: if SHADE can't be reached, that only means the admin keeps waiting.
- * @param {{ apiUrl?: string, token?: string, fetch?: typeof fetch }} options
+ * @param {{ apiUrl?: string | undefined, token?: string | undefined, fetch?: typeof fetch }} options
  * @param {{ ok: boolean, error?: string, startedAt: string }} report
  */
 export async function reportBuild(options, report) {
