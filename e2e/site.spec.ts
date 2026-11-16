@@ -307,8 +307,16 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
   // Allowing it tells the page's scripts at once, and is kept in the browser only.
   const granted = page.evaluate(() => new Promise<string[]>(resolve => document.addEventListener('shade:consent', event => resolve((event as CustomEvent<{ granted: string[] }>).detail.granted), { once: true })))
   await box.check()
+  // Its category needs proof, so the choice is also sent as a receipt (decision 0018 point 6): a random reference, the
+  // banner's configuration and the answers, nothing else.
+  const receipt = page.waitForRequest(request => request.url().endsWith('/api/v1/user/account/consent-receipt'))
   await banner.getByRole('button', { name: 'Keuze opslaan' }).click()
   expect(await granted).toEqual(['test-consent.embed'])
+  const sent = await receipt
+  expect((await sent.response())?.status()).toBe(204)
+  const body = sent.postDataJSON() as { receiptId: string, configuration: string, choices: { key: string, granted: boolean }[] }
+  expect(Object.keys(body).sort()).toEqual(['choices', 'configuration', 'receiptId'])
+  expect(body.choices).toContainEqual(expect.objectContaining({ key: 'test-consent.embed', granted: true }))
   await expect(banner).toBeHidden()
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!)).toMatchObject({ asked: versions, granted: ['test-consent.embed'] })
 
@@ -325,6 +333,8 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
   })
   await page.locator('[data-shade-consent-settings]').click()
   await expect(box).toBeChecked()
+  // The banner's settings show the reference an admin finds the receipts by.
+  await expect(banner.locator('[data-consent-receipt] code')).toHaveText(body.receiptId)
   // Taking it back expires the category's own cookies and reloads the page, so nothing it loaded keeps running.
   await Promise.all([page.waitForEvent('load'), banner.getByRole('button', { name: 'Alleen noodzakelijk' }).click()])
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!).granted).toEqual([])
