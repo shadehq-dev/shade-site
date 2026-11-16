@@ -8,11 +8,20 @@ const SITE = `http://localhost:${process.env.SITE_PORT ?? '4322'}`
 // Every page carries a Content-Security-Policy; nothing a test does on the site may break it. Chromium logs each
 // blocked script, style, image or call as "Refused to …".
 const refused = new WeakMap<object, string[]>()
+/** The test-consent category's version, as the site's banner carries it: a stored choice holds only for it. */
+let embedVersion = ''
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage()
+  await page.goto(`${SITE}/`)
+  const data = JSON.parse((await page.locator('[data-shade-consent-data]').getAttribute('data-shade-consent-data'))!) as { categories: { key: string, version: string }[] }
+  embedVersion = data.categories.find(category => category.key === 'test-consent.embed')!.version
+  await page.close()
+})
 test.beforeEach(async ({ page }, testInfo) => {
   // The test-consent plugin is on, so the consent banner asks on every page. Visitors in the other tests have
   // chosen already, so it covers nothing they click.
   if (!testInfo.title.startsWith('consent banner')) {
-    await page.addInitScript(() => localStorage.setItem('shade-consent', JSON.stringify({ asked: ['test-consent.embed'], granted: [], at: new Date().toISOString() })))
+    await page.addInitScript(version => localStorage.setItem('shade-consent', JSON.stringify({ asked: { 'test-consent.embed': version }, granted: [], at: new Date().toISOString() })), embedVersion)
   }
   const list: string[] = []
   refused.set(page, list)
@@ -232,12 +241,22 @@ test('shows the editable not-found page for unknown paths', async ({ page }) => 
   for (const file of ['/sitemap-nl.xml', '/sitemap-en.xml']) expect(await (await page.request.get(file)).text()).not.toContain('/404')
 })
 
-test('renders the head part of a plugin that is on in every page (decision 0009)', async ({ page }) => {
-  // The test-consent fixture's site part has only a head part; the plugin is on.
+test('consent banner: a plugin\'s head part waits inert until its category is allowed, then runs under the page\'s policy (decisions 0009, 0018)', async ({ page }) => {
+  // The test-consent fixture's site part has only a head part, gated by its category (`consent.head`).
   await page.goto('/')
+  await expect(page.locator('head template[data-shade-consent="test-consent.embed"]')).toHaveCount(1)
+  await expect(page.locator('head meta[name="shade-test-head"]')).toHaveCount(0)
+  expect(await page.evaluate(() => (window as unknown as { shadeTestHead?: boolean }).shadeTestHead)).toBeUndefined()
+
+  // Allowed: cloned into the head, its inline script runs by the page's own hash (afterEach checks nothing was refused).
+  await page.getByRole('region', { name: 'Jouw privacy' }).getByRole('button', { name: 'Alles toestaan' }).click()
   await expect(page.locator('head meta[name="shade-test-head"]')).toHaveAttribute('content', 'nl')
+  expect(await page.evaluate(() => (window as unknown as { shadeTestHead?: boolean }).shadeTestHead)).toBe(true)
+
+  // On the next page it runs at once, in the page's language.
   await page.goto('/en')
   await expect(page.locator('head meta[name="shade-test-head"]')).toHaveAttribute('content', 'en')
+  expect(await page.evaluate(() => (window as unknown as { shadeTestHead?: boolean }).shadeTestHead)).toBe(true)
 })
 
 test('consent banner: asks before anything that needs consent, and keeps the choice in the browser', async ({ page }) => {
@@ -246,6 +265,13 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
   await expect(banner).toBeVisible()
   const box = banner.getByRole('checkbox', { name: /Testinsluitingen/ })
   await expect(box).not.toBeChecked()
+  // The three buttons look the same: none is pushed.
+  const looks = await banner.locator('[data-consent-action]').evaluateAll(buttons => buttons.map(button => {
+    const style = getComputedStyle(button)
+    return `${style.backgroundColor} ${style.color} ${style.borderColor}`
+  }))
+  expect(looks).toHaveLength(3)
+  expect(new Set(looks).size).toBe(1)
   expect(await page.evaluate(() => (window as unknown as { shadeConsent: { has: (key: string) => boolean } }).shadeConsent.has('test-consent.embed'))).toBe(false)
 
   // Allowing it tells the page's scripts at once, and is kept in the browser only.
@@ -254,16 +280,34 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
   await banner.getByRole('button', { name: 'Keuze opslaan' }).click()
   expect(await granted).toEqual(['test-consent.embed'])
   await expect(banner).toBeHidden()
-  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!)).toMatchObject({ asked: ['test-consent.embed'], granted: ['test-consent.embed'] })
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!)).toMatchObject({ asked: { 'test-consent.embed': embedVersion }, granted: ['test-consent.embed'] })
 
-  // The next page does not ask again; Privacy settings reopens it with the choice, and Only necessary takes it back.
+  // The next page does not ask again; the footer's Privacy settings reopens it with the choice (the floating button
+  // stays hidden while the page has that link), and Only necessary takes it back.
   await page.reload()
   await expect(banner).toBeHidden()
   expect(await page.evaluate(() => (window as unknown as { shadeConsent: { has: (key: string) => boolean } }).shadeConsent.has('test-consent.embed'))).toBe(true)
-  await page.getByRole('button', { name: 'Privacy-instellingen' }).click()
+  await expect(page.locator('[data-consent-reopen]')).toBeHidden()
+  // A cookie the site set for the category (declared first-party, `shade_test_embed*`), and one it did not declare.
+  await page.evaluate(() => {
+    document.cookie = 'shade_test_embed_a=1; path=/'
+    document.cookie = 'other_cookie=1; path=/'
+  })
+  await page.locator('[data-shade-consent-settings]').click()
   await expect(box).toBeChecked()
-  await banner.getByRole('button', { name: 'Alleen noodzakelijk' }).click()
+  // Taking it back expires the category's own cookies and reloads the page, so nothing it loaded keeps running.
+  await Promise.all([page.waitForEvent('load'), banner.getByRole('button', { name: 'Alleen noodzakelijk' }).click()])
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!).granted).toEqual([])
+  expect(await page.evaluate(() => document.cookie)).not.toContain('shade_test_embed_a')
+  expect(await page.evaluate(() => document.cookie)).toContain('other_cookie=1')
+  await expect(page.locator('head meta[name="shade-test-head"]')).toHaveCount(0)
+
+  // A page without the footer's link still offers the floating Privacy settings button once the visitor chose.
+  await page.locator('[data-shade-consent-settings]').evaluate(link => link.remove())
+  await page.locator('[data-shade-consent-settings]').waitFor({ state: 'detached' })
+  await page.evaluate(() => (window as unknown as { shadeConsent: { open: () => void } }).shadeConsent.open())
+  await banner.getByRole('button', { name: 'Keuze opslaan' }).click()
+  await expect(page.locator('[data-consent-reopen]')).toBeVisible()
 
   // In English on English pages.
   await page.evaluate(() => localStorage.removeItem('shade-consent'))
