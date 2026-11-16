@@ -8,20 +8,20 @@ const SITE = `http://localhost:${process.env.SITE_PORT ?? '4322'}`
 // Every page carries a Content-Security-Policy; nothing a test does on the site may break it. Chromium logs each
 // blocked script, style, image or call as "Refused to …".
 const refused = new WeakMap<object, string[]>()
-/** The test-consent category's version, as the site's banner carries it: a stored choice holds only for it. */
-let embedVersion = ''
+/** Every consent category's version, as the site's banner carries them: a stored choice holds only for these. */
+let versions: Record<string, string> = {}
 test.beforeAll(async ({ browser }) => {
   const page = await browser.newPage()
   await page.goto(`${SITE}/`)
   const data = JSON.parse((await page.locator('[data-shade-consent-data]').getAttribute('data-shade-consent-data'))!) as { categories: { key: string, version: string }[] }
-  embedVersion = data.categories.find(category => category.key === 'test-consent.embed')!.version
+  versions = Object.fromEntries(data.categories.map(category => [category.key, category.version]))
   await page.close()
 })
 test.beforeEach(async ({ page }, testInfo) => {
   // The test-consent plugin is on, so the consent banner asks on every page. Visitors in the other tests have
   // chosen already, so it covers nothing they click.
   if (!testInfo.title.startsWith('consent banner')) {
-    await page.addInitScript(version => localStorage.setItem('shade-consent', JSON.stringify({ asked: { 'test-consent.embed': version }, granted: [], at: new Date().toISOString() })), embedVersion)
+    await page.addInitScript(asked => localStorage.setItem('shade-consent', JSON.stringify({ asked, granted: [], at: new Date().toISOString() })), versions)
   }
   const list: string[] = []
   refused.set(page, list)
@@ -259,6 +259,36 @@ test('consent banner: a plugin\'s head part waits inert until its category is al
   expect(await page.evaluate(() => (window as unknown as { shadeTestHead?: boolean }).shadeTestHead)).toBe(true)
 })
 
+test('consent banner: an outside video waits behind its notice: load this one, or always allow its provider (decision 0018 point 6)', async ({ page }) => {
+  // The About page holds the website plugin's "Video or map" starter with a Vimeo link; the visitor allows only what is necessary.
+  await page.goto('/over-ons')
+  await page.getByRole('region', { name: 'Jouw privacy' }).getByRole('button', { name: 'Alleen noodzakelijk' }).click()
+  const embed = page.locator('[data-shade-embed="website.vimeo"]')
+  await expect(embed.getByText('Rondleiding door de werkplaats')).toBeVisible()
+  await expect(embed.getByText('Dit laadt van player.vimeo.com, pas als je het toestaat.')).toBeVisible()
+  await expect(embed.getByRole('link', { name: 'Privacyverklaring' })).toHaveAttribute('href', 'https://vimeo.com/privacy')
+  await expect(embed.locator('iframe')).toHaveCount(0)
+
+  // Load this one: the frame, named by the title, from the player's embed address; nothing is kept.
+  await embed.getByRole('button', { name: 'Alleen deze laden' }).click()
+  const frame = embed.locator('iframe')
+  await expect(frame).toHaveAttribute('src', 'https://player.vimeo.com/video/76979871')
+  await expect(frame).toHaveAttribute('title', 'Rondleiding door de werkplaats')
+  await expect(frame).toHaveAttribute('loading', 'lazy')
+  await expect(frame).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!).granted).toEqual([])
+  await page.reload()
+  await expect(embed.locator('iframe')).toHaveCount(0)
+
+  // Always allow: the provider's category is kept in the visitor's choice, so the next page loads it at once.
+  await embed.getByRole('button', { name: /^Altijd toestaan: Vimeo/ }).click()
+  await expect(embed.locator('iframe')).toHaveCount(1)
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!).granted).toEqual(['website.vimeo'])
+  await page.reload()
+  await expect(embed.locator('iframe')).toHaveAttribute('src', 'https://player.vimeo.com/video/76979871')
+  expect(await page.evaluate(() => (window as unknown as { shadeConsent: { has: (key: string) => boolean } }).shadeConsent.has('website.vimeo'))).toBe(true)
+})
+
 test('consent banner: asks before anything that needs consent, and keeps the choice in the browser', async ({ page }) => {
   await page.goto('/')
   const banner = page.getByRole('region', { name: 'Jouw privacy' })
@@ -280,7 +310,7 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
   await banner.getByRole('button', { name: 'Keuze opslaan' }).click()
   expect(await granted).toEqual(['test-consent.embed'])
   await expect(banner).toBeHidden()
-  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!)).toMatchObject({ asked: { 'test-consent.embed': embedVersion }, granted: ['test-consent.embed'] })
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('shade-consent')))!)).toMatchObject({ asked: versions, granted: ['test-consent.embed'] })
 
   // The next page does not ask again; the footer's Privacy settings reopens it with the choice (the floating button
   // stays hidden while the page has that link), and Only necessary takes it back.
