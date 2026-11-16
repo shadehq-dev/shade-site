@@ -127,6 +127,6 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
     {/* The page's, the header's and the footer's interactions, with the runtime: nothing for a page without any. */}
     {interactions && <ShadeTree result={{ nodes: [] }} interactions={interactions} />}
     {/* Only while a switched-on plugin needs consent (decision 0018); never in the editor's preview. */}
-    {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} locale={locale} />}
+    {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} locale={locale} configuration={site.consentConfiguration} userApiUrl={userApiUrl} />}
   </body>
 </html>
