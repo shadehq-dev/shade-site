@@ -20,7 +20,7 @@ In the SHADE workspace (`shade-workspace`, with this repository at `site/` next 
 pnpm dev         # in the workspace: SHADE (API, admin) and this site on :4321, with the plugins from their folders
 pnpm typecheck   # astro check, the runner included
 pnpm lint        # no imports of SHADE's core or database
-pnpm test        # its unit tests (in `test/`): the build's environment, draft media, the pages, the SHADE client, the sitemap, the structured data, the styles file, the middleware, the runner
+pnpm test        # its unit tests (in `test/`): the build's environment, draft media, the pages, the SHADE client, the release, the sitemap, the structured data, the styles file, the middleware, the runner
 pnpm test:e2e    # the built site against SHADE's test instance (build SHADE's admin and API first)
 ```
 
@@ -32,6 +32,13 @@ The site's styles, as SHADE's last publish compiled them, are one file in the bu
 named by their hash (`/styles/<hash>.css`, `src/pages/styles/[hash].css.ts`), so browsers keep it across pages and
 both Caddyfiles cache it for good; the preview and the editor's canvas keep them in the page, where the editor
 replaces them while it edits.
+
+Visitors' browser errors go to SHADE's error log (`src/scripts/errors.ts`, `reportErrors`; never from a preview), each
+with the build's release: `SITE_RELEASE` (a commit or a version; `--build-arg SITE_RELEASE=…` for the images), or else
+the time the build started (`site@20261117.101500`; the runner leaves it unset, so each rebuild has its own). When the
+build is done it tells SHADE its release (`POST /api/plugins/error-forwarding/builds`, with the build token), and the
+error-forwarding plugin, where it is installed, marks the build on the error server (`src/lib/release.ts`). A SHADE
+without the plugin, or one that refuses, never fails the build.
 
 The site reads its settings from `.env` here, else from SHADE's `.env` next to it (`.env.example` lists them). Its
 address is SHADE's Site URL setting (decision 0017); the editors' preview is SHADE's Preview address (decision

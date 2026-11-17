@@ -213,6 +213,22 @@ test('the account pages keep the token of a link off the address bar, and out of
   expect(new URL(page.url()).search).toBe('?token=not-an-email-link')
 })
 
+test('reports a visitor’s browser error to SHADE with the build’s release, and nothing else (error forwarding ER1)', async ({ page }) => {
+  await page.goto('/')
+  const release = await page.locator('meta[name="shade-release"]').getAttribute('content')
+  expect(release).toMatch(/^[A-Za-z0-9][A-Za-z0-9._@+-]{0,99}$/)
+  const reported = page.waitForRequest(request => request.url().endsWith('/api/v1/user/errors') && request.method() === 'POST')
+  await page.evaluate(() => setTimeout(() => {
+    throw new Error('The ER1 test throws on purpose')
+  }))
+  const request = await reported
+  const body = JSON.parse(request.postData() ?? '{}') as Record<string, unknown>
+  expect(body).toMatchObject({ name: 'Error', message: 'The ER1 test throws on purpose', path: '/', release })
+  expect(Object.keys(body).sort()).toEqual(['message', 'name', 'path', 'release', 'stack'])
+  // No cookie goes with it.
+  expect(await request.headerValue('cookie')).toBeNull()
+})
+
 test('sends old addresses on', async ({ page }) => {
   await page.goto('/team')
   await expect(page).toHaveURL(/\/over-ons$/)
