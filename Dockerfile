@@ -31,10 +31,13 @@ ARG SHADE_USER_URL
 # Encrypts the props of personal blocks (server islands, decision 0017). Must be the same for every build and the
 # running Node server: the static site is rebuilt on publish while the server keeps running. `npx astro create-key`.
 ARG ASTRO_KEY
+# The build's release in the site's error reports (a commit, a version); empty: the build's start time (src/lib/release.ts).
+ARG SITE_RELEASE
 ENV SHADE_API_URL=$SHADE_API_URL \
     SHADE_MEDIA_BASE_URL=$SHADE_MEDIA_BASE_URL \
     SHADE_USER_URL=$SHADE_USER_URL \
-    ASTRO_KEY=$ASTRO_KEY
+    ASTRO_KEY=$ASTRO_KEY \
+    SITE_RELEASE=$SITE_RELEASE
 COPY . .
 # Node 26's image has no corepack: pnpm comes from npm, at the version in the workspace's `packageManager`.
 RUN npm install -g --no-audit --no-fund "$(node -p "require('./package.json').packageManager")"  && pnpm install --frozen-lockfile
