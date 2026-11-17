@@ -229,6 +229,16 @@ test('reports a visitor’s browser error to SHADE with the build’s release, a
   expect(await request.headerValue('cookie')).toBeNull()
 })
 
+test('serves the built scripts without their source maps, or any reference to them (error forwarding ER2)', async ({ page, request }) => {
+  await page.goto('/')
+  const scripts = await page.locator('script[src*="/_astro/"]').evaluateAll(elements => elements.map(element => (element as HTMLScriptElement).src))
+  expect(scripts.length).toBeGreaterThan(0)
+  for (const script of scripts) {
+    expect(await (await request.get(script)).text(), script).not.toContain('sourceMappingURL')
+    expect((await request.get(`${script}.map`)).status(), `${script}.map`).toBe(404)
+  }
+})
+
 test('sends old addresses on', async ({ page }) => {
   await page.goto('/team')
   await expect(page).toHaveURL(/\/over-ons$/)

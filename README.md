@@ -40,6 +40,11 @@ build is done it tells SHADE its release (`POST /api/plugins/error-forwarding/bu
 error-forwarding plugin, where it is installed, marks the build on the error server (`src/lib/release.ts`). A SHADE
 without the plugin, or one that refuses, never fails the build.
 
+The build makes hidden source maps (no reference in the scripts). Once the build is marked, it sends each script with its
+map to the same plugin (`builds/source-maps`, `src/lib/source-maps.ts`), and then deletes every map from the build,
+marked or not: the site never serves one, and both Caddyfiles answer 404 to any `.map` address. A map that could not be
+deleted fails the build.
+
 The site reads its settings from `.env` here, else from SHADE's `.env` next to it (`.env.example` lists them). Its
 address is SHADE's Site URL setting (decision 0017); the editors' preview is SHADE's Preview address (decision
 0013).
