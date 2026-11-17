@@ -52,6 +52,10 @@
 	import /app/site/builds/current/client/redirects*.caddy
 	respond /redirects.caddy 404
 
+	# Source maps are the error server's only (error forwarding ER2): the build deletes them, and none is ever served.
+	@sourcemaps path *.map
+	respond @sourcemaps 404
+
 	# Drafts: the site's Node server of the current build (editors only; signed preview links).
 	handle /preview* {
 		reverse_proxy 127.0.0.1:{$SITE_SERVER_PORT:4321}

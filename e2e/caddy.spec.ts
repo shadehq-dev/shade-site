@@ -35,6 +35,14 @@ for (const image of images) {
       }
     })
 
+    test('carries no source map and answers none (error forwarding ER2)', async ({ request }) => {
+      const found = spawnSync('docker', ['run', '--rm', '--user', '0', '--entrypoint', 'sh', `shade-e2e-site-${image.name}`, '-c',
+        'find / -xdev -name "*.map" -path "*_astro*" 2>/dev/null'], { encoding: 'utf8' })
+      expect(found.status).toBe(0)
+      expect(found.stdout.trim()).toBe('')
+      for (const path of ['/_astro/index.js.map', '/any.map']) expect((await get(request, `${image.url}${path}`)).status(), path).toBe(404)
+    })
+
     test('serves pages with the security headers, revalidating, and assets for a year', async ({ request }) => {
       const home = await get(request, `${image.url}/`)
       expect(home.status()).toBe(200)

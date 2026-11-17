@@ -6,6 +6,7 @@ import node from '@astrojs/node'
 import { shade } from '@shadestack/astro/integration'
 import { loadBuildEnv } from './src/lib/build-env.ts'
 import { markBuild, siteRelease } from './src/lib/release.ts'
+import { builtScripts, removeSourceMaps, uploadSourceMaps } from './src/lib/source-maps.ts'
 
 // Local builds read this repository's .env, and the site's settings (never SHADE's secrets) from SHADE's .env next to
 // it in the SHADE workspace. Coolify sets real env vars in production.
@@ -16,17 +17,35 @@ loadBuildEnv(process.env)
 const startedAt = new Date()
 process.env.SITE_RELEASE = siteRelease(process.env, startedAt)
 
+/** The build's folder (client and server), known once Astro's config is done. */
+let outDir = ''
+
 /**
- * When the build is done: SHADE is told its release. Never fails the build.
+ * When the build is done: SHADE is told its release, then gets each script's hidden source map (plan ER2), and every
+ * map is deleted from the build, so the site never serves one. What SHADE answers never fails the build; a map that
+ * could not be deleted does.
  * @type {import('astro').AstroIntegration}
  */
 const releaseMarker = {
   name: 'shade-site-release',
   hooks: {
-    'astro:build:done': async ({ logger }) => {
+    'astro:config:done': ({ config }) => {
+      outDir = fileURLToPath(config.outDir)
+    },
+    'astro:build:done': async ({ dir, logger }) => {
       const release = process.env.SITE_RELEASE ?? ''
-      const result = await markBuild({ apiUrl: process.env.SHADE_API_URL, token: process.env.SHADE_API_TOKEN, release, startedAt, finishedAt: new Date() })
+      const apiUrl = process.env.SHADE_API_URL
+      const token = process.env.SHADE_API_TOKEN
+      const result = await markBuild({ apiUrl, token, release, startedAt, finishedAt: new Date() })
       logger.info(`release ${release}: ${result === 'sent' ? 'marked' : `not marked (${result})`}`)
+      if (result === 'sent' && apiUrl && token) {
+        const scripts = await builtScripts(fileURLToPath(dir))
+        const upload = await uploadSourceMaps({ apiUrl, token, release, scripts })
+        logger.info(`source maps: ${upload.sent} of ${scripts.length} sent`)
+        if (upload.tooLarge.length) logger.warn(`source maps too large to send: ${upload.tooLarge.join(', ')}`)
+        if (upload.refused) logger.warn(`source maps stopped: ${upload.refused}`)
+      }
+      logger.info(`source maps removed from the build: ${await removeSourceMaps(outDir)}`)
     }
   }
 }
@@ -45,5 +64,8 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   // SHADE (decision 0017): its environment, the site parts of server packages, media copied into the build, the
   // search index and a Content-Security-Policy in every page.
-  integrations: [shade({ devPlugins }), releaseMarker]
+  integrations: [shade({ devPlugins }), releaseMarker],
+  // Source maps for the error server only (plan ER2): no reference to them in the scripts, and deleted from the build
+  // once sent (releaseMarker).
+  vite: { build: { sourcemap: 'hidden' } }
 })

@@ -19,7 +19,7 @@ describe('marking the build on SHADE', () => {
     const calls: { url: string, init: RequestInit }[] = []
     const fetch = (async (url: string, init: RequestInit) => {
       calls.push({ url, init })
-      return new Response('{}', { status: 200 })
+      return Response.json({ marked: true, deploy: 'created' })
     }) as typeof globalThis.fetch
     expect(await markBuild({ ...options, fetch })).toBe('sent')
     expect(calls[0]!.url).toBe('https://admin.example.org/api/plugins/error-forwarding/builds')
@@ -29,6 +29,8 @@ describe('marking the build on SHADE', () => {
 
   it('never fails the build: no API or token, a refusal or no answer', async () => {
     expect(await markBuild({ ...options, token: undefined })).toBe('skipped')
+    // SHADE took it, but its settings send nothing to an error server.
+    expect(await markBuild({ ...options, fetch: (async () => Response.json({ marked: false, skipped: 'site-errors-off' })) as typeof globalThis.fetch })).toBe('not marked')
     expect(await markBuild({ ...options, fetch: (async () => new Response(null, { status: 404 })) as typeof globalThis.fetch })).toBe('refused 404')
     expect(await markBuild({ ...options, fetch: (async () => { throw new TypeError('fetch failed') }) as typeof globalThis.fetch })).toBe('unreachable')
   })

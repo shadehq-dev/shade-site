@@ -31,8 +31,11 @@ export interface MarkBuildOptions {
   fetch?: typeof fetch
 }
 
-/** What became of the marker: sent, not tried (no API or token), or refused with SHADE's status. */
-export type MarkBuildResult = 'sent' | 'skipped' | `refused ${number}` | 'unreachable'
+/**
+ * What became of the marker: marked on the error server, taken by SHADE but not passed on (the plugin's settings send
+ * nothing there), not tried (no API or token), or refused with SHADE's status.
+ */
+export type MarkBuildResult = 'sent' | 'not marked' | 'skipped' | `refused ${number}` | 'unreachable'
 
 /** Tells SHADE the build is done, with its release. Never throws: the build is done whatever SHADE answers. */
 export async function markBuild(options: MarkBuildOptions): Promise<MarkBuildResult> {
@@ -44,7 +47,9 @@ export async function markBuild(options: MarkBuildOptions): Promise<MarkBuildRes
       body: JSON.stringify({ release: options.release, startedAt: options.startedAt.toISOString(), finishedAt: options.finishedAt.toISOString() }),
       signal: AbortSignal.timeout(15_000)
     })
-    return response.ok ? 'sent' : `refused ${response.status}`
+    if (!response.ok) return `refused ${response.status}`
+    const answer = await response.json() as { marked?: unknown }
+    return answer.marked === true ? 'sent' : 'not marked'
   } catch {
     return 'unreachable'
   }
