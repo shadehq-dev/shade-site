@@ -3,7 +3,7 @@
  * Page shell: SEO tags, theme CSS variables, the site's styles, the header and footer (trees, as the website plugin
  * gives them: the page's own, or the defaults), the consent banner.
  */
-import { ConsentBanner, ConsentGate, ConsentSettingsLink, siteWords } from '@shadestack/astro/site'
+import { ConsentBanner, ConsentGate, ConsentSettingsLink } from '@shadestack/astro/site'
 import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_ISLAND_URL, SHADE_USER_URL } from 'astro:env/server'
@@ -125,18 +125,18 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#content">{siteWords(locale).skipToContent}</a>
+    <a class="skip-link" href="#content">{site.words.skipLink}</a>
     {header && <ShadeTree result={header.result} userApi={userApi} />}
     <main id="content" tabindex="-1" data-pagefind-body={noindex ? undefined : true}>
       <slot />
     </main>
     {footer && <ShadeTree result={footer.result} userApi={userApi} />}
     {/* Where the visitor changes their consent choice, while a plugin asks for one (decision 0018 point 6). */}
-    {!preview && site.consent.length > 0 && <p class="consent-settings"><ConsentSettingsLink locale={locale} /></p>}
+    {!preview && site.consent.length > 0 && <p class="consent-settings"><ConsentSettingsLink words={site.words.consent} /></p>}
     {/* The page's, the header's and the footer's interactions, with the runtime: nothing for a page without any. */}
     {interactions && <ShadeTree result={{ nodes: [] }} interactions={interactions} />}
     {/* Only while a switched-on plugin needs consent (decision 0018); never in the editor's preview. */}
-    {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} locale={locale} configuration={site.consentConfiguration} userApiUrl={userApiUrl} />}
+    {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} words={site.words.consent} configuration={site.consentConfiguration} userApiUrl={userApiUrl} />}
     {!preview && <script>import '../scripts/errors'</script>}
   </body>
 </html>
