@@ -6,7 +6,7 @@
 import { ConsentBanner, ConsentGate, ConsentSettingsLink, siteWords } from '@shadestack/astro/site'
 import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
-import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
+import { SHADE_API_URL, SHADE_ISLAND_URL, SHADE_USER_URL } from 'astro:env/server'
 import { fontFacesCss, MODE_SCRIPT, mergeInteractions, themeToCss, type PublishedSeo, type SiteData } from '@shadestack/client/render'
 import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
@@ -81,6 +81,8 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Where forms post (the API's public role). -->
     <meta name="shade-user-api" content={userApiUrl} />
+    {/* Where the personal parts are rendered, when not on this origin: the site's Node server on the instance (plan FK1). */}
+    {SHADE_ISLAND_URL && !preview && <meta name="shade-island-url" content={new URL(SHADE_ISLAND_URL).origin} />}
     {/* The visitors' browser errors go to SHADE's error log, with this build's release; never from a preview. */}
     {!preview && <meta name="shade-release" content={release} />}
     {heads.map(({ head: Head, gate }) => gate && !preview

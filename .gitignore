@@ -8,3 +8,6 @@ builds
 !.env.example
 e2e/test-results
 e2e/report
+# Wrangler's local state and secrets for `wrangler dev` (Cloudflare, @shadestack/cloudflare).
+.wrangler
+.dev.vars
