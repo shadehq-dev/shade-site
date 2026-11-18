@@ -1,0 +1,122 @@
+/*
+ * The holding page's styles: the home page's hero, Lights and footer from the canvas design (site-next.css), until
+ * the site itself is built in SHADE's visual editor. Night is the default; [data-lights="day"] on <html> is day.
+ * Geist is self-hosted: the variable font from Geist's own release (v1.9.2, SIL Open Font License 1.1, geist-OFL.txt).
+ */
+
+@font-face {
+  font-family: "Geist";
+  src: url("/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.h {
+  --bg: #0a0a0a; --bg-elevated: #1f1f1f; --hero-bg: #0a0a0a;
+  --border: #2e2e2e; --border-strong: #6b6b6b;
+  --text: #d4d4d4; --text-strong: #fafafa; --text-muted: #a3a3a3;
+  --primary: #fafafa; --on-primary: #0a0a0a;
+  --ghost: rgba(250, 250, 250, 0.08); --lit: rgba(250, 250, 250, 0.5); --glow: rgba(255, 255, 255, 0.07);
+  --scrim: rgba(10, 10, 10, 0.82);
+  --x: 72%; --y: 34%;
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Geist", ui-sans-serif, system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+[data-lights="day"] .h {
+  --bg: #ffffff; --bg-elevated: #f5f5f5; --hero-bg: #f5f5f5;
+  --border: #e5e5e5; --border-strong: #737373;
+  --text: #404040; --text-strong: #171717; --text-muted: #6b6b6b;
+  --primary: #171717; --on-primary: #ffffff;
+  --ghost: rgba(23, 23, 23, 0.07); --lit: rgba(23, 23, 23, 0.45); --glow: rgba(23, 23, 23, 0.07);
+  --scrim: rgba(245, 245, 245, 0.85);
+}
+html { color-scheme: dark; }
+html[data-lights="day"] { color-scheme: light; }
+.h *, .h *::before, .h *::after { box-sizing: border-box; }
+.h h1, .h h2, .h p, .h ul { margin: 0; }
+.h a:focus-visible, .h button:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 3px; }
+.h-wrap { max-width: 1280px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.h-section { padding-top: 56px; padding-bottom: 56px; }
+.h-h2 { font-size: clamp(30px, 4.2vw, 60px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; color: var(--text-strong); }
+.h-lead { font-size: clamp(16px, 1.4vw, 20px); color: var(--text-muted); max-width: 40ch; }
+.h-cta { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 22px; border-radius: 9999px; background: var(--primary); color: var(--on-primary); text-decoration: none; font-size: 15px; font-weight: 500; }
+
+/* Header */
+.h-bar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+.h-logo { display: block; color: var(--text-strong); }
+.h-logo svg { display: block; }
+.h-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; color: var(--text-strong); text-decoration: none; font-size: 15px; }
+.h-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Hero: outlined words, lit where the pointer is (a mouse; on touch the light rests), then the text above both. */
+.h-hero { position: relative; overflow: hidden; background: var(--hero-bg); }
+.h-words { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; font-weight: 600; font-size: 64px; line-height: 0.92; letter-spacing: -0.05em; white-space: nowrap; pointer-events: none; user-select: none; }
+.h-words span { display: block; }
+.h-words span:nth-child(even) { padding-left: 18vw; }
+.h-ghost-words { color: transparent; -webkit-text-stroke: 1px var(--ghost); }
+.h-lit-words { color: transparent; -webkit-text-stroke: 1.5px var(--lit); -webkit-mask-image: radial-gradient(circle 180px at var(--x) var(--y), #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%); mask-image: radial-gradient(circle 180px at var(--x) var(--y), #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%); }
+.h-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle 260px at var(--x) var(--y), var(--glow), transparent 70%); }
+.h-front { position: relative; z-index: 2; isolation: isolate; display: grid; gap: 20px; padding-top: 40px; padding-bottom: 48px; min-height: 560px; align-content: center; }
+.h-front .h-lead, .h-front .h-actions { position: relative; }
+.h-front .h-lead::before { content: ""; position: absolute; inset: -14px -24px; z-index: -1; border-radius: 24px; background: var(--scrim); filter: blur(12px); }
+.h-front .h-lead { color: var(--text); }
+.h-title { font-size: clamp(44px, 7vw, 108px); line-height: 0.95; letter-spacing: -0.05em; font-weight: 600; color: var(--text-strong); max-width: 12ch; }
+.h-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.h-lights { min-height: 48px; display: inline-flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; border-radius: 9999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-strong); font: 500 15px "Geist", ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+.h-knob { width: 38px; height: 38px; border-radius: 9999px; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); }
+.h-moon { display: none; }
+[data-lights="day"] .h-sun { display: none; }
+[data-lights="day"] .h-moon { display: block; }
+/* Windows high contrast: outlines and masks are dropped, so the words would vanish or turn solid; leave them out. */
+@media (forced-colors: active) {
+  .h-words, .h-glow { display: none; }
+}
+
+/* Until the release */
+.h-soon { display: grid; gap: 32px; }
+.h-soon-text { display: grid; gap: 16px; }
+.h-soon .h-lead { max-width: 52ch; }
+.h-facts { padding: 0; list-style: none; display: grid; gap: 12px; }
+.h-facts li { display: grid; gap: 4px; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-elevated); }
+.h-facts b { color: var(--text-strong); font-weight: 600; }
+.h-facts span { color: var(--text-muted); }
+.h-contact { color: var(--text-muted); font-size: 17px; }
+.h-contact a { color: var(--text-strong); text-decoration-color: var(--border-strong); text-underline-offset: 4px; }
+
+/* Footer */
+.h-foot { border-top: 1px solid var(--border); padding-top: 32px; padding-bottom: 32px; }
+.h-legal { font-size: 13px; color: var(--text-muted); }
+
+/* The colours are typed properties, so switching the Lights fades the variables themselves: everything drawn from them
+ * (the gradients of the glow and the lit words, the blurred backdrop behind the lead, the outlines) fades together
+ * with the page, instead of jumping while the rest fades. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #0a0a0a; }
+@property --bg-elevated { syntax: "<color>"; inherits: true; initial-value: #1f1f1f; }
+@property --hero-bg { syntax: "<color>"; inherits: true; initial-value: #0a0a0a; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: #2e2e2e; }
+@property --border-strong { syntax: "<color>"; inherits: true; initial-value: #6b6b6b; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #d4d4d4; }
+@property --text-strong { syntax: "<color>"; inherits: true; initial-value: #fafafa; }
+@property --text-muted { syntax: "<color>"; inherits: true; initial-value: #a3a3a3; }
+@property --primary { syntax: "<color>"; inherits: true; initial-value: #fafafa; }
+@property --on-primary { syntax: "<color>"; inherits: true; initial-value: #0a0a0a; }
+@property --ghost { syntax: "<color>"; inherits: true; initial-value: rgba(250, 250, 250, 0.08); }
+@property --lit { syntax: "<color>"; inherits: true; initial-value: rgba(250, 250, 250, 0.5); }
+@property --glow { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.07); }
+@property --scrim { syntax: "<color>"; inherits: true; initial-value: rgba(10, 10, 10, 0.82); }
+@media (prefers-reduced-motion: no-preference) {
+  .h { transition: --bg 0.5s ease, --bg-elevated 0.5s ease, --hero-bg 0.5s ease, --border 0.5s ease, --border-strong 0.5s ease, --text 0.5s ease, --text-strong 0.5s ease, --text-muted 0.5s ease, --primary 0.5s ease, --on-primary 0.5s ease, --ghost 0.5s ease, --lit 0.5s ease, --glow 0.5s ease, --scrim 0.5s ease; }
+}
+@media (min-width: 768px) {
+  .h-wrap { padding-left: 32px; padding-right: 32px; }
+  .h-section { padding-top: 88px; padding-bottom: 88px; }
+  .h-words { font-size: clamp(96px, 11vw, 176px); }
+  .h-lit-words { -webkit-mask-image: radial-gradient(circle 280px at var(--x) var(--y), #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%); mask-image: radial-gradient(circle 280px at var(--x) var(--y), #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%); }
+  .h-glow { background: radial-gradient(circle 420px at var(--x) var(--y), var(--glow), transparent 70%); }
+  .h-front { min-height: 760px; gap: 28px; padding-top: 48px; padding-bottom: 72px; }
+  .h-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .h-wrap { padding-left: 48px; padding-right: 48px; }
+}
