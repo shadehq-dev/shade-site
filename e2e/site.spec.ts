@@ -4,6 +4,8 @@ import { PREVIEW_FILE } from '@shadestack/e2e/site-paths'
 
 // The site's address in this run: SHADE's site.config.ts sets the port per test slot (4322 in slot 0).
 const SITE = `http://localhost:${process.env.SITE_PORT ?? '4322'}`
+// The site on Cloudflare's runtime (cloudflare.config.ts): its redirects are real ones, from `_redirects`.
+const CLOUDFLARE = process.env.SITE_HOST === 'cloudflare'
 
 // Every page carries a Content-Security-Policy; nothing a test does on the site may break it. Chromium logs each
 // blocked script, style, image or call as "Refused to …".
@@ -243,6 +245,11 @@ test('sends old addresses on', async ({ page }) => {
   await page.goto('/team')
   await expect(page).toHaveURL(/\/over-ons$/)
   await expect(page).toHaveTitle('Over ons · Voorbeeld')
+  if (CLOUDFLARE) {
+    const moved = await page.request.get('/team', { maxRedirects: 0 })
+    expect([moved.status(), moved.headers().location]).toEqual([301, expect.stringMatching(/\/over-ons$/)])
+    return
+  }
   // The build also writes the redirect for Caddy, which answers it with a real 301 (astro preview here has no Caddy).
   const rules = await (await page.request.get('/redirects.caddy')).text()
   const name = /(@redirect\d+) path \/team \/team\//.exec(rules)?.[1]
@@ -253,6 +260,10 @@ test('sends old addresses on', async ({ page }) => {
 test('sends old addresses with unusual characters on', async ({ page }) => {
   await page.goto('/caf%C3%A9')
   await expect(page).toHaveURL(/\/over-ons$/)
+  if (CLOUDFLARE) {
+    expect((await page.request.get('/caf%C3%A9', { maxRedirects: 0 })).status()).toBe(301)
+    return
+  }
   const rules = await (await page.request.get('/redirects.caddy')).text()
   expect(rules).toContain(' path /café /café/')
 })

@@ -1,7 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ShadeApiError } from '@shadestack/core/sdk'
+import { deferredIslands, resolvePage } from '@shadestack/render'
+import { CONFORMANCE_ISLAND_SECRET, DEFERRED_FIXTURES } from '@shadestack/render/conformance'
+import type { PublishedPage } from '@shadestack/client/render'
 
-vi.mock('astro:env/server', () => ({ SHADE_API_URL: 'https://admin.example.org', SHADE_API_TOKEN: 'shd_x' }))
+const env = vi.hoisted(() => ({ SHADE_API_URL: 'https://admin.example.org', SHADE_API_TOKEN: 'shd_x', SHADE_ISLAND_SECRET: '' }))
+vi.mock('astro:env/server', () => env)
+// A page with two per-visitor parts (the conformance suite's deferred fixture), as the client renders it.
+vi.mock('@shadestack/client/render', async original => ({
+  ...await original<typeof import('@shadestack/client/render')>(),
+  renderPublishedPage: async (_page: unknown, _context: unknown, options: { deferIslands?: boolean }) => ({ site: {}, result: resolvePage({ ...DEFERRED_FIXTURES[0]!.input, serverIslands: options.deferIslands ? 'defer' : 'render' }) })
+}))
 
 const layout = vi.fn()
 const data = vi.fn()
@@ -10,7 +19,7 @@ vi.mock('../../../src/lib/shade.ts', () => ({
   getSiteData: vi.fn()
 }))
 
-const { defaultLayout, siteStyles } = await import('../../../src/lib/page.ts')
+const { defaultLayout, renderPage, siteStyles } = await import('../../../src/lib/page.ts')
 
 function answer(status: number, body = ''): typeof fetch {
   return (async () => new Response(body, { status })) as unknown as typeof fetch
@@ -58,5 +67,20 @@ describe('the default header and footer', () => {
     layout.mockRejectedValueOnce(new ShadeApiError(502, 'bad gateway'))
     expect(await defaultLayout('nl', {}, { preview: true })).toMatchObject({ header: null, footer: null })
     expect(data).not.toHaveBeenCalled()
+  })
+})
+
+describe('the per-visitor parts of a page', () => {
+  afterEach(() => {
+    env.SHADE_ISLAND_SECRET = ''
+  })
+
+  it('are sealed for the island route of the site itself with SHADE_ISLAND_SECRET (Cloudflare), else left to server:defer', async () => {
+    const page = {} as PublishedPage
+    expect(deferredIslands((await renderPage(page, { deferIslands: true })).result.nodes)).toEqual([])
+    env.SHADE_ISLAND_SECRET = CONFORMANCE_ISLAND_SECRET
+    expect(deferredIslands((await renderPage(page, { deferIslands: true })).result.nodes)).toHaveLength(2)
+    // Not on a page rendered per request (the preview): its parts are the visitor's already.
+    expect(deferredIslands((await renderPage(page, { preview: true })).result.nodes)).toEqual([])
   })
 })

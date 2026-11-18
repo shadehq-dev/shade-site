@@ -1,6 +1,8 @@
-import { SHADE_API_TOKEN, SHADE_API_URL } from 'astro:env/server'
+import { SHADE_API_TOKEN, SHADE_API_URL, SHADE_ISLAND_SECRET } from 'astro:env/server'
 import { ShadeApiError } from '@shadestack/core/sdk'
+import { deferServerIslands } from '@shadestack/client/islands'
 import { defaultLayout as layoutIn, renderPublishedPage, renderPublishedPart, type Layout, type PageRenderContext, type PageRenderOptions, type PublishedPage, type PublishedPart } from '@shadestack/client/render'
+import type { RenderResult } from '@shadestack/render'
 import { getSiteData, shade } from './shade.ts'
 
 /*
@@ -46,20 +48,32 @@ function contextFor(preview: boolean): PageRenderContext {
 }
 
 /**
+ * A prerendered page's per-visitor parts sealed for the island route (`src/pages/shade-island.ts`) when the build has
+ * `SHADE_ISLAND_SECRET`: on a static host the pages ask the site's Node server on the instance for them, at
+ * `SHADE_ISLAND_URL` (plan FK1), so no visitor's cookie or personal data reaches the host. Without the secret they stay
+ * Astro's `server:defer`, for the site's Node server behind its Caddy.
+ */
+async function sealIslands<T extends { result: RenderResult }>(rendered: T, deferIslands: boolean | undefined): Promise<T> {
+  if (!deferIslands || !SHADE_ISLAND_SECRET) return rendered
+  return { ...rendered, result: await deferServerIslands(rendered.result, { SHADE_ISLAND_SECRET }) }
+}
+
+/**
  * `tree` (the page's own, or the editor's unsaved one) resolved in the page's language. `edit` marks every element for
  * the canvas (decision 0021); `deferIslands` (a prerendered page) leaves its per-visitor parts (server islands) to
  * render per request, for whoever asks (`ShadeTree` with `userApi`); otherwise they render for nobody. A build fails on
  * a data source that could not be read; a preview renders it empty (`strict`).
  */
-export function renderPage(page: PublishedPage, options: PageRenderOptions & ReadOptions = {}) {
+export async function renderPage(page: PublishedPage, options: PageRenderOptions & ReadOptions = {}) {
   const { preview = false, ...render } = options
-  return renderPublishedPage(page, contextFor(preview), { ...render, strict: !preview })
+  return sealIslands(await renderPublishedPage(page, contextFor(preview), { ...render, strict: !preview }), render.deferIslands)
 }
 
 /** A header or footer resolved as the page around it is, or null for none; `deferIslands` as `renderPage`'s. */
-export function renderPart(part: PublishedPart | null | undefined, layout: Layout, options: Pick<PageRenderOptions, 'deferIslands'> & ReadOptions = {}) {
+export async function renderPart(part: PublishedPart | null | undefined, layout: Layout, options: Pick<PageRenderOptions, 'deferIslands'> & ReadOptions = {}) {
   const { preview = false, ...render } = options
-  return renderPublishedPart(part, layout, contextFor(preview), { ...render, strict: !preview })
+  const rendered = await renderPublishedPart(part, layout, contextFor(preview), { ...render, strict: !preview })
+  return rendered && sealIslands(rendered, render.deferIslands)
 }
 
 /**
