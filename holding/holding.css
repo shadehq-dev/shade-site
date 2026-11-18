@@ -1,8 +1,16 @@
 /*
  * The holding page's styles: the home page's hero, Lights and footer from the canvas design (site-next.css), until
  * the site itself is built in SHADE's visual editor. Night is the default; [data-lights="day"] on <html> is day.
- * The fonts are the brand's stacks; Geist shows where it is installed, else the system's sans and mono.
+ * Geist is self-hosted: the variable font from Geist's own release (v1.9.2, SIL Open Font License 1.1, geist-OFL.txt).
  */
+
+@font-face {
+  font-family: "Geist";
+  src: url("/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 .h {
   --bg: #0a0a0a; --bg-elevated: #1f1f1f; --hero-bg: #0a0a0a;

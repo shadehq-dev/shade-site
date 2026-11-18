@@ -7,6 +7,8 @@ the site goes live.
 
 - `index.html`, `holding.css`, `holding.js`: the page. Night by default; the Lights button keeps the visitor's choice
   in `localStorage` (`shade-lights`), as the site does.
+- `geist.woff2`, `geist-OFL.txt`: Geist, self-hosted (the variable font from Geist's release v1.9.2, under the SIL
+  Open Font License 1.1, whose text travels with it).
 - `_headers`: a strict Content-Security-Policy (only this site's own styles and script) and the usual security headers.
 - `404.html`: any other address.
 - `wrangler.jsonc`: static assets only, as the Worker `shade-holding`. Deploy with `npx wrangler deploy` from this
