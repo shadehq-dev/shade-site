@@ -82,7 +82,7 @@ describe('the site\'s Worker on workerd (wrangler dev)', () => {
   })
 
   it('leaves the user API off by default, and renders no personal part (the instance does)', async () => {
-    const api = await fetch(`${address}/api/v1/user/auth/get-session`, { headers: { cookie: 'shade_user.session_token=s' } })
+    const api = await fetch(`${address}/api/v1/user/session`, { headers: { cookie: 'shade_user.session_token=s' } })
     expect([api.status, api.headers.get('x-frame-options')]).toEqual([404, 'SAMEORIGIN'])
     expect((await fetch(`${address}/shade-island?island=x`)).status).toBe(404)
   })

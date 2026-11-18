@@ -202,12 +202,12 @@ test('the account pages keep the token of a link off the address bar, and out of
   await expect.poll(() => new URL(page.url()).hash).toBe('')
   // Nothing the page shows or keeps holds it.
   expect(await page.content()).not.toContain('not-a-real-reset-token')
-  const posted = page.waitForRequest(request => request.url().endsWith('/api/v1/user/auth/reset-password'))
+  const posted = page.waitForRequest(request => request.url().endsWith('/api/v1/user/password-reset/confirm'))
   await page.getByLabel('Nieuw wachtwoord').fill('een-nieuw-wachtwoord')
   await page.getByRole('button', { name: 'Wachtwoord opslaan' }).click()
   const request = await posted
   expect(new URL(request.url()).search).toBe('')
-  expect(request.postDataJSON()).toEqual({ token: 'not-a-real-reset-token', newPassword: 'een-nieuw-wachtwoord' })
+  expect(request.postDataJSON()).toEqual({ token: 'not-a-real-reset-token', password: 'een-nieuw-wachtwoord' })
   await expect(page.getByRole('status').filter({ hasText: 'werkt niet meer' })).toBeVisible()
 
   // A query string is the page's own (a campaign's `?token=`, say): never read as an email link.
