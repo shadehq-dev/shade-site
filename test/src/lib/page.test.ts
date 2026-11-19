@@ -48,6 +48,23 @@ describe('the site\'s styles', () => {
     expect(await fresh()).toBe('')
   })
 
+  it('writes the styles file: the theme\'s fonts and variables once, then the styles (HT1)', async () => {
+    const { stylesFileCss: fresh } = await import('../../../src/lib/page.ts')
+    const { getSiteData } = await import('../../../src/lib/shade.ts')
+    const colors = { primary: '#171717', primaryContrast: '#ffffff', secondary: '#525252', accent: '#737373', background: '#ffffff', surface: '#f5f5f5', text: '#404040', muted: '#666666', border: '#e5e5e5' }
+    const theme = { colors, fonts: { heading: 'serif', body: 'serif', mono: 'monospace' }, typeScale: { base: 16, ratio: 1.25 }, spacingUnit: 4, radius: 8, containerWidth: 1200 }
+    vi.mocked(getSiteData).mockResolvedValue({ theme, fontFaces: [{ family: 'Voorbeeld Sans', url: '/media/sans.woff2', weight: 'variable', style: 'normal' }] } as never)
+    globalThis.fetch = answer(200, '.a{color:var(--color-primary)}')
+    const css = await fresh()
+    expect(css.startsWith('@font-face{font-family:"Voorbeeld Sans";src:url("/media/sans.woff2")')).toBe(true)
+    expect(css.match(/:root\{--color-primary:/g)).toHaveLength(1)
+    expect(css.endsWith('.a{color:var(--color-primary)}')).toBe(true)
+    // Without the website plugin's theme, the styles alone.
+    vi.mocked(getSiteData).mockResolvedValue({} as never)
+    const { stylesFileCss: again } = await import('../../../src/lib/page.ts')
+    expect(await again()).toBe('.a{color:var(--color-primary)}')
+  })
+
   it('reads fresh on a preview, and shows the page without styles when the read fails', async () => {
     globalThis.fetch = answer(200, '.a{color:red}')
     expect(await siteStyles({ preview: true })).toBe('.a{color:red}')

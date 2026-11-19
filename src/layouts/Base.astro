@@ -8,7 +8,7 @@ import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
 import { SHADE_API_URL, SHADE_ISLAND_URL, SHADE_ACCOUNT_URL } from 'astro:env/server'
 import { fontFacesCss, MODE_SCRIPT, mergeInteractions, startingMode, themeToCss, type PublishedSeo, type SiteData } from '@shadestack/client/render'
-import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
+import { defaultLayout, renderPart, siteStyles, stylesFileCss, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
 import { headData } from '@shadestack/astro/tree'
 import { siteStructuredData } from '../lib/structured-data'
@@ -58,8 +58,8 @@ const ogImage = seo.image
 /** Open Graph's locale (`nl_NL`): a region the code names, else the usual one for the language; none for others. */
 const OG_REGIONS: Record<string, string> = { nl: 'nl_NL', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', it: 'it_IT' }
 const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[locale.toLowerCase()]
-// The site's styles (decision 0015): the theme's tokens are their default variables, written after them (below).
-const styles = await siteStyles({ preview })
+// A preview's styles (decision 0015), in the page; a built page links one file with the theme and the styles.
+const styles = preview ? await siteStyles({ preview }) : ''
 // The website and the organisation behind it as structured data (JSON-LD), checked and escaped by `headData`.
 const jsonLd = headData({ title: seo.title, structuredData: siteStructuredData(site.settings, locale) }).jsonLd ?? []
 // The theme's first web font files, fetched before the CSS that names them is read (more would compete with the page).
@@ -68,8 +68,10 @@ const fontPreloads = [...new Set((site.fontFaces ?? []).map(face => face.url))].
 const theme = site.theme
 // The mode the page starts in when the theme names one (night, for SHADE's site); the visitor's choice replaces it.
 const mode = startingMode(theme)
-// One file every page shares and the browser keeps (`pages/styles/[hash].css.ts`); a preview keeps them in the page.
-const stylesFile = styles && !preview ? stylesFilePath(styles) : null
+// One file every page shares and the browser keeps (`pages/styles/[hash].css.ts`): the theme's web fonts and
+// variables once, then the styles, which leave the theme's variables out; a preview keeps both in the page.
+const fileCss = preview ? '' : await stylesFileCss()
+const stylesFile = fileCss ? stylesFilePath(fileCss) : null
 ---
 
 <!doctype html>
@@ -116,12 +118,13 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
     <link rel="sitemap" href="/sitemap.xml" />
     {fontPreloads.map(href => <link rel="preload" as="font" type="font/woff2" crossorigin href={href} />)}
     {/* Compiled and checked by SHADE (no `<`, no at-rule but its queries): written as it is. */}
-    {stylesFile ? <link rel="stylesheet" href={stylesFile} /> : styles && <style is:inline data-shade-styles set:html={styles} />}
+    {stylesFile && <link rel="stylesheet" href={stylesFile} />}
+    {styles && <style is:inline data-shade-styles set:html={styles} />}
     {/*
-      Theme tokens; values are schema-validated by the website plugin (hex colours, font stacks). After the styles: their CSS is the
-      last publish's, so its copy of the theme's variables can be older than the theme; the theme's own come last.
+      A preview's theme tokens, in a block of their own, which the editor's canvas keeps when it replaces the styles;
+      values are schema-validated by the website plugin (hex colours, font stacks). A built page has them in its file.
     */}
-    {theme && <style is:inline set:html={fontFacesCss(site.fontFaces ?? []) + themeToCss(theme)} />}
+    {theme && preview && <style is:inline set:html={fontFacesCss(site.fontFaces ?? []) + themeToCss(theme)} />}
     <slot name="head" />
   </head>
   <body>
