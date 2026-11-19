@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { SHADE_API_URL, SHADE_ISLAND_SECRET, SHADE_USER_URL } from 'astro:env/server'
+import { SHADE_API_URL, SHADE_ISLAND_SECRET, SHADE_ACCOUNT_URL } from 'astro:env/server'
 import { serverIslandRoute } from '@shadestack/client/islands'
 
 /**
@@ -12,4 +12,4 @@ import { serverIslandRoute } from '@shadestack/client/islands'
 export const prerender = false
 
 export const GET: APIRoute = ({ request, site }) =>
-  serverIslandRoute({ SHADE_ISLAND_SECRET, SHADE_API_URL, SHADE_USER_URL }, { siteOrigin: site?.origin })(request)
+  serverIslandRoute({ SHADE_ISLAND_SECRET, SHADE_API_URL, SHADE_ACCOUNT_URL }, { siteOrigin: site?.origin })(request)

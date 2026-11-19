@@ -186,7 +186,7 @@ test('a visitor signs up, signs in and out on the account pages, built from the 
   expect(file.suggestedFilename()).toBe('my-data.json')
   const data = JSON.parse(readFileSync(await file.path(), 'utf8')) as { email: string, kinds: { key: string }[] }
   expect(data.email).toBe(visitor.email.toLowerCase())
-  expect(data.kinds.map(kind => kind.key)).toContain('user-account')
+  expect(data.kinds.map(kind => kind.key)).toContain('account-account')
 
   // Signing out goes back to the account page, which shows signing in again.
   await page.getByRole('button', { name: 'Uitloggen' }).click()
@@ -202,7 +202,7 @@ test('the account pages keep the token of a link off the address bar, and out of
   await expect.poll(() => new URL(page.url()).hash).toBe('')
   // Nothing the page shows or keeps holds it.
   expect(await page.content()).not.toContain('not-a-real-reset-token')
-  const posted = page.waitForRequest(request => request.url().endsWith('/api/v1/user/password-reset/confirm'))
+  const posted = page.waitForRequest(request => request.url().endsWith('/api/v1/account/password-reset/confirm'))
   await page.getByLabel('Nieuw wachtwoord').fill('een-nieuw-wachtwoord')
   await page.getByRole('button', { name: 'Wachtwoord opslaan' }).click()
   const request = await posted
@@ -221,7 +221,7 @@ test('reports a visitor’s browser error to SHADE with the build’s release, a
   await page.goto('/')
   const release = await page.locator('meta[name="shade-release"]').getAttribute('content')
   expect(release).toMatch(/^[A-Za-z0-9][A-Za-z0-9._@+-]{0,99}$/)
-  const reported = page.waitForRequest(request => request.url().endsWith('/api/v1/user/errors') && request.method() === 'POST')
+  const reported = page.waitForRequest(request => request.url().endsWith('/api/v1/account/errors') && request.method() === 'POST')
   await page.evaluate(() => setTimeout(() => {
     throw new Error('The ER1 test throws on purpose')
   }))
@@ -348,7 +348,7 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
   await box.check()
   // Its category needs proof, so the choice is also sent as a receipt (decision 0018 point 6): a random reference, the
   // banner's configuration and the answers, nothing else.
-  const receipt = page.waitForRequest(request => request.url().endsWith('/api/v1/user/account/consent-receipt'))
+  const receipt = page.waitForRequest(request => request.url().endsWith('/api/v1/account/consent-receipt'))
   await banner.getByRole('button', { name: 'Keuze opslaan' }).click()
   expect(await granted).toEqual(['test-consent.embed'])
   const sent = await receipt

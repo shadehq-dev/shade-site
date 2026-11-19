@@ -4,7 +4,7 @@
  * `/en/about` in others (decision 0005). Redirects (decision 0013) become redirect pages at their old paths,
  * unless a page lives there. Its per-visitor parts (server islands) render per request, for whoever is signed in.
  */
-import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
+import { SHADE_API_URL, SHADE_ACCOUNT_URL } from 'astro:env/server'
 import { ShadeTree } from '@shadestack/astro/tree'
 import type { GetStaticPaths } from 'astro'
 import Base from '../layouts/Base.astro'
@@ -37,5 +37,5 @@ const { site, result } = await renderPage(page, { deferIslands: true })
 <Base site={site} seo={page.seo} locale={page.locale} alternates={page.alternates} layout={page} interactions={page.interactions}>
   {/* One h1 per page: a page without its own gets its title here, for screen readers. */}
   {!hasMainHeading(page.tree) && <h1 class="shade-visually-hidden">{page.title}</h1>}
-  <ShadeTree result={result} userApi={{ SHADE_API_URL, ...(SHADE_USER_URL ? { SHADE_USER_URL } : {}) }} />
+  <ShadeTree result={result} accountApi={{ SHADE_API_URL, ...(SHADE_ACCOUNT_URL ? { SHADE_ACCOUNT_URL } : {}) }} />
 </Base>

@@ -56,7 +56,7 @@ a {
   outline-offset: 2px;
 }
 
-/* Skip link: the first thing keyboard users reach; hidden until it has focus. */
+/* Skip link: the first thing keyboard accounts reach; hidden until it has focus. */
 .skip-link {
   position: absolute;
   top: var(--space-2);
