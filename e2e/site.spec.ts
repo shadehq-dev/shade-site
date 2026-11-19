@@ -55,13 +55,20 @@ test('renders the home page from its elements, in Dutch', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-shade-mode', 'dark')
   const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
   expect(primary).toBe('#fafafa')
-  // The styles are one file every page links to, named by what it holds and kept for good (Caddyfile).
+  // The styles are one file every page links to, named by what it holds and kept for good (Caddyfile): the theme's
+  // web fonts and variables once, in it, then the styles, and no style block in the page (HT1).
   const stylesFile = await page.locator('link[rel="stylesheet"][href^="/styles/"]').getAttribute('href')
   expect(stylesFile).toMatch(/^\/styles\/[0-9a-f]{16}\.css$/)
   const styles = await page.request.get(stylesFile!)
   expect(styles.headers()['content-type']).toContain('text/css')
-  expect(await styles.text()).toContain('--color-primary')
-  await expect(page.locator('style[data-shade-styles]')).toHaveCount(0)
+  const css = await styles.text()
+  expect(css.match(/:root\{--color-primary:/g)).toHaveLength(1)
+  await expect(page.locator('head style')).toHaveCount(0)
+  const html = await (await page.request.get('/')).text()
+  expect(html).not.toMatch(/data-astro-cid-|data-shade-style=/)
+  const hooks = [...html.matchAll(/data-s="([0-9a-z]{1,7}):[\w-]+"/g)].map(match => match[0])
+  expect(hooks.length).toBeGreaterThan(0)
+  for (const hook of hooks) expect(css).toContain(`[${hook}]`)
 
   // The image is copied into the build, with its Dutch alt text and responsive sources.
   const image = page.getByRole('img', { name: 'Een blauwe lucht' })
@@ -398,7 +405,8 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
 
 test('serves the web fonts of the theme from the site itself', async ({ page }) => {
   await page.goto('/')
-  const css = await page.evaluate(() => [...document.querySelectorAll('style')].map(style => style.textContent).join(''))
+  // In the styles file, before the styles (HT1).
+  const css = await (await page.request.get((await page.locator('link[rel="stylesheet"][href^="/styles/"]').getAttribute('href'))!)).text()
   const url = /@font-face\{font-family:"Voorbeeld Sans";src:url\("([^"]+)"\) format\("woff2"\);font-weight:100 900/.exec(css)?.[1]
   expect(url).toMatch(/^\/media\/.+\.woff2$/)
   // Preloaded, so the text does not wait for the CSS before the file is fetched.

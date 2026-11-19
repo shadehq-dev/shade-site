@@ -1,7 +1,7 @@
 import { SHADE_API_TOKEN, SHADE_API_URL, SHADE_ISLAND_SECRET } from 'astro:env/server'
 import { ShadeApiError } from '@shadestack/core/sdk'
 import { deferServerIslands } from '@shadestack/client/islands'
-import { defaultLayout as layoutIn, renderPublishedPage, renderPublishedPart, type Layout, type PageRenderContext, type PageRenderOptions, type PublishedPage, type PublishedPart } from '@shadestack/client/render'
+import { defaultLayout as layoutIn, fontFacesCss, renderPublishedPage, renderPublishedPart, type Layout, type PageRenderContext, type PageRenderOptions, type PublishedPage, type PublishedPart, themeToCss } from '@shadestack/client/render'
 import type { RenderResult } from '@shadestack/render'
 import { getSiteData, shade } from './shade.ts'
 
@@ -111,4 +111,14 @@ export function siteStyles(options: ReadOptions = {}): Promise<string> {
     if (styles === kept) styles = undefined
   })
   return kept
+}
+
+/**
+ * The site's styles file (`pages/styles/[hash].css.ts`), one every page links: the theme's web fonts and variables
+ * (written once, here: the compiled styles leave them out), then the styles the last publish compiled. None for a site
+ * without either. Read once per build, as `siteStyles` is.
+ */
+export async function stylesFileCss(): Promise<string> {
+  const [site, styles] = await Promise.all([getSiteData(), siteStyles()])
+  return (site.theme ? fontFacesCss(site.fontFaces ?? []) + themeToCss(site.theme) : '') + styles
 }
