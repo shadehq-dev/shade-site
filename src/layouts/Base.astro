@@ -6,7 +6,7 @@
 import { ConsentBanner, ConsentGate, ConsentSettingsLink } from '@shadestack/astro/site'
 import { ShadeTree } from '@shadestack/astro/tree'
 import '../styles/base.css'
-import { SHADE_API_URL, SHADE_ISLAND_URL, SHADE_USER_URL } from 'astro:env/server'
+import { SHADE_API_URL, SHADE_ISLAND_URL, SHADE_ACCOUNT_URL } from 'astro:env/server'
 import { fontFacesCss, MODE_SCRIPT, mergeInteractions, startingMode, themeToCss, type PublishedSeo, type SiteData } from '@shadestack/client/render'
 import { defaultLayout, renderPart, siteStyles, type Layout } from '../lib/page'
 import { pluginHeads } from '../plugins'
@@ -38,14 +38,14 @@ interface Props {
 const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own } = Astro.props
 const layout = given === undefined ? await defaultLayout(locale, alternates, { preview }) : given
 // A prerendered page leaves the header's and footer's per-visitor parts (server islands) to render per request.
-const userApi = { SHADE_API_URL, ...(SHADE_USER_URL ? { SHADE_USER_URL } : {}) }
+const accountApi = { SHADE_API_URL, ...(SHADE_ACCOUNT_URL ? { SHADE_ACCOUNT_URL } : {}) }
 const header = layout ? await renderPart(layout.header, layout, { deferIslands: !preview, preview }) : null
 const footer = layout ? await renderPart(layout.footer, layout, { deferIslands: !preview, preview }) : null
 const interactions = mergeInteractions(header?.interactions, own, footer?.interactions)
 const absolute = (path: string) => site.settings.siteUrl + (path === '/' ? '' : path)
 const defaultPath = alternates[site.settings.languages.default]
 const noindex = preview || seo.noindex
-const userApiUrl = (SHADE_USER_URL || SHADE_API_URL).replace(/\/+$/, '')
+const accountApiUrl = (SHADE_ACCOUNT_URL || SHADE_API_URL).replace(/\/+$/, '')
 // This build's release (astro.config.mjs): the site's error reports name it (scripts/errors.ts).
 const release = process.env.SITE_RELEASE ?? ''
 // The head parts of the plugins that are on (decision 0009), each with the consent category that gates it, if any
@@ -82,14 +82,14 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
     {Object.keys(site.contentSources).length > 0 && <meta name="shade-content-sources" content={JSON.stringify(site.contentSources)} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Where forms post (the API's public role). -->
-    <meta name="shade-user-api" content={userApiUrl} />
+    <meta name="shade-account-api" content={accountApiUrl} />
     {/* Where the personal parts are rendered, when not on this origin: the site's Node server on the instance (plan FK1). */}
     {SHADE_ISLAND_URL && !preview && <meta name="shade-island-url" content={new URL(SHADE_ISLAND_URL).origin} />}
     {/* The visitors' browser errors go to SHADE's error log, with this build's release; never from a preview. */}
     {!preview && <meta name="shade-release" content={release} />}
     {heads.map(({ head: Head, gate }) => gate && !preview
-      ? <ConsentGate category={gate}><Head userApiUrl={userApiUrl} locale={locale} preview={preview} /></ConsentGate>
-      : <Head userApiUrl={userApiUrl} locale={locale} preview={preview} />)}
+      ? <ConsentGate category={gate}><Head accountApiUrl={accountApiUrl} locale={locale} preview={preview} /></ConsentGate>
+      : <Head accountApiUrl={accountApiUrl} locale={locale} preview={preview} />)}
     <title>{seo.title}</title>
     {seo.description && <meta name="description" content={seo.description} />}
     <link rel="canonical" href={seo.canonical} />
@@ -126,17 +126,17 @@ const stylesFile = styles && !preview ? stylesFilePath(styles) : null
   </head>
   <body>
     <a class="skip-link" href="#content">{site.words.skipLink}</a>
-    {header && <ShadeTree result={header.result} userApi={userApi} />}
+    {header && <ShadeTree result={header.result} accountApi={accountApi} />}
     <main id="content" tabindex="-1" data-pagefind-body={noindex ? undefined : true}>
       <slot />
     </main>
-    {footer && <ShadeTree result={footer.result} userApi={userApi} />}
+    {footer && <ShadeTree result={footer.result} accountApi={accountApi} />}
     {/* Where the visitor changes their consent choice, while a plugin asks for one (decision 0018 point 6). */}
     {!preview && site.consent.length > 0 && <p class="consent-settings"><ConsentSettingsLink words={site.words.consent} /></p>}
     {/* The page's, the header's and the footer's interactions, with the runtime: nothing for a page without any. */}
     {interactions && <ShadeTree result={{ nodes: [] }} interactions={interactions} />}
     {/* Only while a switched-on plugin needs consent (decision 0018); never in the editor's preview. */}
-    {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} words={site.words.consent} configuration={site.consentConfiguration} userApiUrl={userApiUrl} />}
+    {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} words={site.words.consent} configuration={site.consentConfiguration} accountApiUrl={accountApiUrl} />}
     {!preview && <script>import '../scripts/errors'</script>}
   </body>
 </html>

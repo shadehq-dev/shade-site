@@ -61,7 +61,7 @@ async function sealIslands<T extends { result: RenderResult }>(rendered: T, defe
 /**
  * `tree` (the page's own, or the editor's unsaved one) resolved in the page's language. `edit` marks every element for
  * the canvas (decision 0021); `deferIslands` (a prerendered page) leaves its per-visitor parts (server islands) to
- * render per request, for whoever asks (`ShadeTree` with `userApi`); otherwise they render for nobody. A build fails on
+ * render per request, for whoever asks (`ShadeTree` with `accountApi`); otherwise they render for nobody. A build fails on
  * a data source that could not be read; a preview renders it empty (`strict`).
  */
 export async function renderPage(page: PublishedPage, options: PageRenderOptions & ReadOptions = {}) {

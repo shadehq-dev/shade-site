@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'astro:middleware'
-import { SHADE_API_URL, SHADE_USER_URL } from 'astro:env/server'
+import { SHADE_API_URL, SHADE_ACCOUNT_URL } from 'astro:env/server'
 import { previewPolicy } from '@shadestack/astro/content-security'
 
 /** The pages rendered per request: the draft preview and the website editor's canvas (decision 0021). */
@@ -19,7 +19,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const html = await response.text()
   const headers = new Headers(response.headers)
   headers.set('content-security-policy', previewPolicy(html, {
-    userApiUrl: SHADE_USER_URL || SHADE_API_URL,
+    accountApiUrl: SHADE_ACCOUNT_URL || SHADE_API_URL,
     mediaBaseUrl: process.env.SHADE_MEDIA_BASE_URL || `${SHADE_API_URL}/uploads`,
     adminOrigin: SHADE_API_URL
   }))

@@ -6,6 +6,6 @@ import { reportErrors } from '@shadestack/client'
  * development server's errors are the developer's to see.
  */
 const content = (name: string) => document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content ?? ''
-const userUrl = content('shade-user-api')
+const accountUrl = content('shade-account-api')
 const release = content('shade-release')
-if (userUrl) reportErrors({ userUrl, enabled: import.meta.env.PROD, ...(release ? { release } : {}) })
+if (accountUrl) reportErrors({ accountUrl, enabled: import.meta.env.PROD, ...(release ? { release } : {}) })

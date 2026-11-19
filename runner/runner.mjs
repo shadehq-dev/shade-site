@@ -86,8 +86,8 @@ export function healthOf(state, busy, serving = state.builds > 0) {
  * from SHADE and sees `process.env`, so never SITE_REBUILD_TOKEN or whatever else the platform sets on the container.
  */
 export const CHILD_ENV = [
-  'SHADE_API_URL', 'SHADE_API_TOKEN', 'SHADE_MEDIA_BASE_URL', 'SHADE_USER_URL', 'SHADE_DEV_PLUGINS', 'ASTRO_KEY',
-  'SITE_MEDIA_CACHE', 'SITE_OUT_DIR', 'USER_API_URL', 'HOST', 'PORT',
+  'SHADE_API_URL', 'SHADE_API_TOKEN', 'SHADE_MEDIA_BASE_URL', 'SHADE_ACCOUNT_URL', 'SHADE_DEV_PLUGINS', 'ASTRO_KEY',
+  'SITE_MEDIA_CACHE', 'SITE_OUT_DIR', 'ACCOUNT_API_URL', 'HOST', 'PORT',
   'PATH', 'HOME', 'NODE_ENV', 'NODE_OPTIONS', 'NODE_EXTRA_CA_CERTS', 'TZ', 'LANG', 'TMPDIR', 'TEMP', 'TMP', 'SYSTEMROOT',
   'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'no_proxy'
 ]

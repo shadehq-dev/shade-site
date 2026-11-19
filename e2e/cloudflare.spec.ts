@@ -51,7 +51,7 @@ test('fills a per-visitor part from the instance, never from the static host: fo
 
 test('leaves the user API off by default and serves pages with the site\'s headers', async ({ request }) => {
   // Forwarding is off and the Worker renders nothing: the site's own domain has no user API and no island route.
-  for (const path of ['/api/v1/user/session', '/_server-islands/ShadeServerIsland', '/shade-island?island=x']) {
+  for (const path of ['/api/v1/account/session', '/_server-islands/ShadeServerIsland', '/shade-island?island=x']) {
     expect((await request.get(`${SITE}${path}`)).status(), path).toBe(404)
   }
   const page = await request.get(`${SITE}/over-ons`)

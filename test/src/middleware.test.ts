@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // The middleware's virtual modules, as Astro gives them.
 vi.mock('astro:middleware', () => ({ defineMiddleware: (handler: unknown) => handler }))
-vi.mock('astro:env/server', () => ({ SHADE_API_URL: 'https://admin.example.org', SHADE_USER_URL: '' }))
+vi.mock('astro:env/server', () => ({ SHADE_API_URL: 'https://admin.example.org', SHADE_ACCOUNT_URL: '' }))
 
 type Handler = (context: { url: URL }, next: () => Promise<Response>) => Promise<Response>
 const { onRequest } = await import('../../src/middleware.ts') as unknown as { onRequest: Handler }
