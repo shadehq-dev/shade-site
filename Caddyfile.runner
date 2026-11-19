@@ -67,7 +67,7 @@
 		reverse_proxy 127.0.0.1:{$SITE_SERVER_PORT:4321}
 	}
 
-	# The user API under the site's own domain, so the user's session cookie belongs to the site.
+	# The account API under the site's own domain, so the user's session cookie belongs to the site.
 	# Every route of it (decision 0004), sign-in included.
 	@user path /api/v1/account/*
 	handle @user {

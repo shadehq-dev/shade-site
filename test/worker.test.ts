@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 /*
  * The site's Worker (worker.ts, wrangler.jsonc) on Cloudflare's runtime, workerd, as `wrangler dev` runs it locally
- * (plan FK1): static files, the user API off by default, and nothing personal (the islands are the instance's). No
+ * (plan FK1): static files, the account API off by default, and nothing personal (the islands are the instance's). No
  * Cloudflare account: everything stays on this machine.
  */
 
@@ -81,7 +81,7 @@ describe('the site\'s Worker on workerd (wrangler dev)', () => {
     expect([missing.status, await missing.text()]).toEqual([404, '<p>Niet gevonden</p>'])
   })
 
-  it('leaves the user API off by default, and renders no personal part (the instance does)', async () => {
+  it('leaves the account API off by default, and renders no personal part (the instance does)', async () => {
     const api = await fetch(`${address}/api/v1/account/session`, { headers: { cookie: 'shade_account.session_token=s' } })
     expect([api.status, api.headers.get('x-frame-options')]).toEqual([404, 'SAMEORIGIN'])
     expect((await fetch(`${address}/shade-island?island=x`)).status).toBe(404)

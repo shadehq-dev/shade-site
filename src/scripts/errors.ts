@@ -2,7 +2,7 @@ import { reportErrors } from '@shadestack/client'
 
 /*
  * The visitors' browser errors to SHADE's error log (decision 0019), each naming this build's release (plan ER1): the
- * user API's address and the release are in the page's head (layouts/Base.astro). Only in a built site: the
+ * account API's address and the release are in the page's head (layouts/Base.astro). Only in a built site: the
  * development server's errors are the developer's to see.
  */
 const content = (name: string) => document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content ?? ''

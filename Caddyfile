@@ -61,7 +61,7 @@
 		reverse_proxy {$SITE_SERVER_URL:http://shade-preview:4321}
 	}
 
-	# The user API under the site's own domain, so the user's session cookie belongs to the site.
+	# The account API under the site's own domain, so the user's session cookie belongs to the site.
 	# Every route of it (decision 0004), sign-in included.
 	@user path /api/v1/account/*
 	handle @user {

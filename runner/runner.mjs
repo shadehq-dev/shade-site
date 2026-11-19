@@ -5,7 +5,7 @@
  * - On start, and on every `POST /rebuild` (SHADE's build hook), it runs the Astro build into a fresh folder,
  *   then switches `current` to it in one step: visitors never see a half-built site. Builds run one at a time; a
  *   rebuild asked for during a build runs once after it, however often it was asked.
- * - Caddy serves `current/client` (pages, assets, media) and passes islands and the user API on (Caddyfile.runner).
+ * - Caddy serves `current/client` (pages, assets, media) and passes islands and the account API on (Caddyfile.runner).
  * - The site's Node server of the current build (islands, /preview) starts at once with the previous build when the
  *   volume has one, and is restarted after each switch and after an unexpected exit (backoff, with a limit).
  * - `GET /health` reports the last build and the server. Its status is 503 only while no build was ever served: a

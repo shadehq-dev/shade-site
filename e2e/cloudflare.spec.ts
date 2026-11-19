@@ -4,7 +4,7 @@ import { PREVIEW_FILE } from '@shadestack/e2e/site-paths'
 
 // The site on Cloudflare's runtime (plan FK1, cloudflare.config.ts): its Worker on workerd serves the files, the
 // per-visitor parts the build sealed come from the site's Node server at its own address (as on the instance), and the
-// user API stays at SHADE's own address (forwarding off).
+// account API stays at SHADE's own address (forwarding off).
 const SITE = `http://localhost:${process.env.SITE_PORT ?? '4322'}`
 
 // Visitors here have chosen already, so the consent banner (the site's own tests cover it) covers nothing they click.
@@ -49,8 +49,8 @@ test('fills a per-visitor part from the instance, never from the static host: fo
   await expect(page.getByRole('link', { name: 'Log in voor je eigen overzicht' })).toBeHidden()
 })
 
-test('leaves the user API off by default and serves pages with the site\'s headers', async ({ request }) => {
-  // Forwarding is off and the Worker renders nothing: the site's own domain has no user API and no island route.
+test('leaves the account API off by default and serves pages with the site\'s headers', async ({ request }) => {
+  // Forwarding is off and the Worker renders nothing: the site's own domain has no account API and no island route.
   for (const path of ['/api/v1/account/session', '/_server-islands/ShadeServerIsland', '/shade-island?island=x']) {
     expect((await request.get(`${SITE}${path}`)).status(), path).toBe(404)
   }
