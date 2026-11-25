@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ShadeApiError } from '@shadestack/core/sdk'
-import { deferredIslands, resolvePage } from '@shadestack/render'
+import { resolvePage } from '@shadestack/render'
+import { deferredIslands } from '@shadestack/render/testing'
 import { CONFORMANCE_ISLAND_SECRET, DEFERRED_FIXTURES } from '@shadestack/render/conformance'
 import type { PublishedPage } from '@shadestack/client/render'
 
