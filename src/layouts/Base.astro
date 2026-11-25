@@ -60,8 +60,8 @@ const OG_REGIONS: Record<string, string> = { nl: 'nl_NL', en: 'en_GB', de: 'de_D
 const ogLocale = locale.includes('-') ? locale.replace('-', '_') : OG_REGIONS[locale.toLowerCase()]
 // A preview's styles (decision 0015), in the page; a built page links one file with the theme and the styles.
 const styles = preview ? await siteStyles({ preview }) : ''
-// The website and the organisation behind it as structured data (JSON-LD), checked and escaped by `headData`.
-const jsonLd = headData({ title: seo.title, structuredData: siteStructuredData(site.settings, locale) }).jsonLd ?? []
+// The website and the organisation behind it, then the page's own (the website plugin's presets), as structured data (JSON-LD), checked and escaped by `headData`.
+const jsonLd = headData({ title: seo.title, structuredData: [...siteStructuredData(site.settings, locale), ...(seo.structuredData ?? [])] }).jsonLd ?? []
 // The theme's first web font files, fetched before the CSS that names them is read (more would compete with the page).
 const fontPreloads = [...new Set((site.fontFaces ?? []).map(face => face.url))].slice(0, 3)
 // The website plugin's theme; without the plugin there is none, and the site's own base styles stand alone.
