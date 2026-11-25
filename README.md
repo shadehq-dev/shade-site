@@ -84,4 +84,4 @@ Setting up an instance with it is in SHADE's docs (*Setting up an instance*).
 
 Apache-2.0, like SHADE: see `LICENSE` and `NOTICE`.
 
-The name SHADE and its logo belong to RG Digital and are not covered by the licence: see [TRADEMARKS.md](https://github.com/shadehq-dev/shade/blob/main/TRADEMARKS.md).
+RG Digital made the name SHADE and its logo. See [BRAND.md](https://github.com/shadehq-dev/shade/blob/main/BRAND.md).
