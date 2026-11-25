@@ -67,4 +67,4 @@ Never report a vulnerability in a public issue. Follow [SECURITY.md](SECURITY.md
 ## The name
 
 The code is Apache-2.0; the name SHADE, its logo and the brand files in `public/brand/` stay RG Digital's. See
-[TRADEMARKS.md](https://github.com/shadehq-dev/shade/blob/main/TRADEMARKS.md).
+[BRAND.md](https://github.com/shadehq-dev/shade/blob/main/BRAND.md).
