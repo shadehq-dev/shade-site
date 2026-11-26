@@ -1,6 +1,6 @@
 ---
 /**
- * The website editor's canvas (decision 0021): a page's draft rendered with `@shadestack/render` in edit mode, every
+ * The website editor's canvas (decision website:0002): a page's draft rendered with `@shadestack/render` in edit mode, every
  * element marked with its node, inside the admin's iframe. The admin links here with a signed preview token
  * (`/preview/canvas?token=…`); the canvas script (src/scripts/canvas.ts) then takes the editor's unsaved tree and has
  * `/preview/canvas/render` render it. Never cached or indexed; only the admin may frame it.

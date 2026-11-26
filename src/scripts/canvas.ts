@@ -1,5 +1,5 @@
 /**
- * The website editor's canvas on this site (decision 0021), loaded only by /preview/canvas. The framework-free part
+ * The website editor's canvas on this site (decision website:0002), loaded only by /preview/canvas. The framework-free part
  * (the editor's tree and patches, outlines, selection, the colour mode) is `connectCanvas` from
  * `@shadestack/client/canvas` (which runs zod jitless, so it never probes `new Function` under the canvas's policy);
  * what is this site's own is rendering a draft: `POST /preview/canvas/render`.

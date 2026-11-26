@@ -1,5 +1,5 @@
 # SHADE's site (`shade-site`). Built with the SHADE workspace as context: SHADE's packages (`shade/`) next to this site
-# (`site/`), until they are published (decision 0020). From the workspace root:
+# (`site/`), until they are published (decision 0005). From the workspace root:
 #
 #   static  — the public website: Caddy serving the generated files (pages, assets, copied media).
 #             docker build -f site/Dockerfile --target static \
@@ -9,7 +9,7 @@
 #   preview — editors only: the Node server for /preview (drafts). Needs SHADE_API_URL and
 #             SHADE_API_TOKEN at runtime.  … --target preview -t shade-preview .
 #
-#   runner  — one image for every client (decision 0002): the code without content. On start and on every publish
+#   runner  — one image for every client (decision 0004): the code without content. On start and on every publish
 #             (SHADE's build hook → POST :8081/rebuild?token=…) it builds the site from the client's SHADE instance
 #             and serves it with Caddy on :8080, the site's Node server (islands, /preview) next to it.
 #             Runtime variables: SHADE_API_URL, SHADE_API_TOKEN, SHADE_ACCOUNT_URL, ASTRO_KEY,
@@ -17,9 +17,9 @@
 #             restarts.   … --target runner -t shade-site-runner .
 #
 # The static and preview builds fetch every published page from SHADE, so it must be reachable from the builder.
-# The site's address comes from there too: the Site URL setting (decision 0017).
+# The site's address comes from there too: the Site URL setting (decision 0016).
 #
-# Base images are pinned to digests, so every build of a version is the same image (decision 0002). To take their
+# Base images are pinned to digests, so every build of a version is the same image (decision 0004). To take their
 # patches, look up each tag's digest (`docker buildx imagetools inspect node:26-alpine`, `caddy:2-alpine`) and update
 # the FROM lines.
 
@@ -28,7 +28,7 @@ WORKDIR /repo
 ARG SHADE_API_URL
 ARG SHADE_MEDIA_BASE_URL
 ARG SHADE_ACCOUNT_URL
-# Encrypts the props of personal blocks (server islands, decision 0017). Must be the same for every build and the
+# Encrypts the props of personal blocks (server islands, decision 0016). Must be the same for every build and the
 # running Node server: the static site is rebuilt on publish while the server keeps running. `npx astro create-key`.
 ARG ASTRO_KEY
 # The build's release in the site's error reports (a commit, a version); empty: the build's start time (src/lib/release.ts).
@@ -69,7 +69,7 @@ WORKDIR /app
 COPY --from=caddy:2-alpine@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9 /usr/bin/caddy /usr/bin/caddy
 ENV NODE_ENV=production     NODE_OPTIONS=--max-old-space-size=384     SITE_DIR=/app/site
 # The workspace's sources (the plugin SDK still reaches into SHADE's own files, so the site cannot be copied out on
-# its own until the packages are published, decision 0020), but only the dependencies the site builds with: its own
+# its own until the packages are published, decision 0005), but only the dependencies the site builds with: its own
 # and those of the SHADE packages it uses (with theirs: @shadestack/astro builds with Astro), not the admin's, the API's
 # or the plugins'.
 COPY . .

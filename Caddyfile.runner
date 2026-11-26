@@ -2,7 +2,7 @@
 # it serves the runner's current build and the site's Node server runs next to it in the same container.
 #
 # Static site. Pages, assets and media are plain files. Two paths go elsewhere
-# (decision 0017), so visitors only ever talk to the site's own domain and its cookies:
+# (decision 0016), so visitors only ever talk to the site's own domain and its cookies:
 # - /_server-islands/* — personal blocks, rendered by the site's Node server (`SITE_SERVER_URL`);
 # - /api/v1/account/* — forms, bookings, accounts: the API's public role (`ACCOUNT_API_URL`).
 {
@@ -68,7 +68,7 @@
 	}
 
 	# The account API under the site's own domain, so the user's session cookie belongs to the site.
-	# Every route of it (decision 0004), sign-in included.
+	# Every route of it (decision 0003), sign-in included.
 	@user path /api/v1/account/*
 	handle @user {
 		reverse_proxy {$ACCOUNT_API_URL:http://shade-api:4000} {

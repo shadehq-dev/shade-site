@@ -52,7 +52,7 @@ test('renders the home page from its elements, in Dutch', async ({ page }) => {
 
   // Theme variables reach the page, and the site's styles as the last publish compiled them (decision 0015).
   // The theme starts at night (its default mode, as on SHADE's site): the dark primary, SHADE's ink on dark (#fafafa),
-  // read as a computed colour since the theme's colours are registered as typed colours (decision 0015 point 5).
+  // read as a computed colour since the theme's colours are registered as typed colours (decision 0015 point 20).
   await expect(page.locator('html')).toHaveAttribute('data-shade-mode', 'dark')
   const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
   expect(primary).toBe('rgb(250, 250, 250)')
@@ -109,7 +109,7 @@ test('serves every language at its own path', async ({ page }) => {
   // The English title template (settings per language).
   await expect(page).toHaveTitle('About us · Example')
 
-  // One sitemap per language, with the translations as alternates (decision 0005).
+  // One sitemap per language, with the translations as alternates (decision 0008).
   const index = await (await page.request.get('/sitemap.xml')).text()
   expect(index).toContain(`<loc>${SITE}/sitemap-nl.xml</loc>`)
   expect(index).toContain(`<loc>${SITE}/sitemap-en.xml</loc>`)
@@ -202,7 +202,7 @@ test('a visitor signs up, signs in and out on the account pages, built from the 
   await expect(page.getByText('Ingelogd als')).toBeHidden()
 })
 
-test('the account pages keep the token of a link off the address bar, and out of the page (SHADE decision 0006)', async ({ page }) => {
+test('the account pages keep the token of a link off the address bar, and out of the page (SHADE decision 0010)', async ({ page }) => {
   // A reset link carries its token in the fragment: the page shows the form, takes the token off the address bar and
   // posts it in the body. This one is not a real token, so the API refuses it.
   await page.goto('/reset-password#reset=not-a-real-reset-token')
@@ -288,7 +288,7 @@ test('shows the editable not-found page for unknown paths', async ({ page }) => 
   for (const file of ['/sitemap-nl.xml', '/sitemap-en.xml']) expect(await (await page.request.get(file)).text()).not.toContain('/404')
 })
 
-test('consent banner: a plugin\'s head part waits inert until its category is allowed, then runs under the page\'s policy (decisions 0009, 0018)', async ({ page }) => {
+test('consent banner: a plugin\'s head part waits inert until its category is allowed, then runs under the page\'s policy (decisions 0012, 0017)', async ({ page }) => {
   // The test-consent fixture's site part has only a head part, gated by its category (`consent.head`).
   await page.goto('/')
   await expect(page.locator('head template[data-shade-consent="test-consent.embed"]')).toHaveCount(1)
@@ -306,7 +306,7 @@ test('consent banner: a plugin\'s head part waits inert until its category is al
   expect(await page.evaluate(() => (window as unknown as { shadeTestHead?: boolean }).shadeTestHead)).toBe(true)
 })
 
-test('consent banner: an outside video waits behind its notice: load this one, or always allow its provider (decision 0018 point 6)', async ({ page }) => {
+test('consent banner: an outside video waits behind its notice: load this one, or always allow its provider (decision 0017 point 6)', async ({ page }) => {
   // The About page holds the website plugin's "Video or map" starter with a Vimeo link; the visitor allows only what is necessary.
   await page.goto('/over-ons')
   await page.getByRole('region', { name: 'Jouw privacy' }).getByRole('button', { name: 'Alleen noodzakelijk' }).click()
@@ -354,7 +354,7 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
   // Allowing it tells the page's scripts at once, and is kept in the browser only.
   const granted = page.evaluate(() => new Promise<string[]>(resolve => document.addEventListener('shade:consent', event => resolve((event as CustomEvent<{ granted: string[] }>).detail.granted), { once: true })))
   await box.check()
-  // Its category needs proof, so the choice is also sent as a receipt (decision 0018 point 6): a random reference, the
+  // Its category needs proof, so the choice is also sent as a receipt (decision 0017 point 6): a random reference, the
   // banner's configuration and the answers, nothing else.
   const receipt = page.waitForRequest(request => request.url().endsWith('/api/v1/account/consent-receipt'))
   await banner.getByRole('button', { name: 'Keuze opslaan' }).click()

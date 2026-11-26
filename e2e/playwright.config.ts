@@ -1,7 +1,7 @@
 import { siteE2eConfig } from '@shadestack/e2e/plugin-config'
 
 // This site, built against SHADE's test instance with its generic content (SHADE's e2e/plugin-config.ts): its pages,
-// navigation, footer, theme and redirects are the website plugin's (decision 0013), installed from the SHADE
+// navigation, footer, theme and redirects are the website plugin's (decision 0012), installed from the SHADE
 // workspace's plugins/website with its e2e/site-seed.ts. SITE_IMAGES=1 also builds this repository's Docker images and
 // checks their Caddy (caddy.spec.ts).
 // cloudflare.spec.ts runs only against the Worker (cloudflare.config.ts, `pnpm test:e2e:cloudflare`).

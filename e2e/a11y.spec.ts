@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { expectAccessible } from '@shadestack/e2e/a11y'
 
-// Every kind of page the site has (decision 0016: visitor pages target WCAG 2.1 AA).
+// Every kind of page the site has (decision 0015: visitor pages target WCAG 2.1 AA).
 // The consent banner is open on each of them (the test-consent plugin is on and nothing was chosen yet).
 const paths = ['/', '/over-ons', '/en', '/nieuws', '/zoeken', '/account', '/en/account', '/sign-up', '/reset-password', '/bestaat-niet', '/en/404']
 
@@ -36,7 +36,7 @@ test('the header dropdown, opened, meets WCAG 2.1 AA', async ({ page }) => {
   await expectAccessible(page)
 })
 
-// Colours are chosen per mode (decision 0016): the dark mode's are checked too.
+// Colours are chosen per mode (decision 0015): the dark mode's are checked too.
 test('the home and a content page, in dark mode, meet WCAG 2.1 AA', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   for (const path of ['/', '/over-ons']) {

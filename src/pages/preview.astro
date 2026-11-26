@@ -2,7 +2,7 @@
 /**
  * Server-rendered draft preview. The admin links here with a signed, 10-minute token:
  * `/preview?token=…`. The site forwards the token to SHADE, which verifies it and returns the draft.
- * The website editor's canvas is its own route (/preview/canvas, decision 0021); this one shows a saved draft.
+ * The website editor's canvas is its own route (/preview/canvas, decision website:0002); this one shows a saved draft.
  */
 import { SHADE_API_URL } from 'astro:env/server'
 import { ShadeTree } from '@shadestack/astro/tree'
