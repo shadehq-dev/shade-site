@@ -96,7 +96,7 @@ a {
   }
 }
 
-/* The footer's link to the consent choice (decision 0018 point 6), below the footer. */
+/* The footer's link to the consent choice (decision 0017 point 6), below the footer. */
 .consent-settings {
   margin: 0;
   padding: var(--space-4) var(--space-6);

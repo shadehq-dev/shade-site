@@ -2,7 +2,7 @@ import { defineMiddleware } from 'astro:middleware'
 import { SHADE_API_URL, SHADE_ACCOUNT_URL } from 'astro:env/server'
 import { previewPolicy } from '@shadestack/astro/content-security'
 
-/** The pages rendered per request: the draft preview and the website editor's canvas (decision 0021). */
+/** The pages rendered per request: the draft preview and the website editor's canvas (decision website:0002). */
 const RENDERED = new Set(['/preview', '/preview/canvas'])
 
 /**

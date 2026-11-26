@@ -36,5 +36,5 @@
     "vitest": "^5.1.0",
     "wrangler": "^4.160.0"
   },
-  "description": "SHADE's own website: an Astro frontend of SHADE, with its build runner and Docker images (decision 0017)."
+  "description": "SHADE's own website: an Astro frontend of SHADE, with its build runner and Docker images (decision 0016)."
 }

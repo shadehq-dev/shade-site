@@ -3,7 +3,7 @@ import { getSiteData, notFoundPages, shade } from '../lib/shade.ts'
 import { languageSitemap } from '../lib/sitemap.ts'
 
 /**
- * One language's sitemap (decision 0005): its published, indexable pages, with `hreflang` alternates to the same
+ * One language's sitemap (decision 0008): its published, indexable pages, with `hreflang` alternates to the same
  * pages in the other languages. The not-found page is never in it. Prerendered.
  */
 export const getStaticPaths = (async () => {

@@ -5,5 +5,5 @@
  */
 import { pluginSites } from 'virtual:shade/plugin-sites'
 
-/** The plugins' head parts (decision 0009): rendered in every page's `<head>` by the layout, for the plugins that are on. */
+/** The plugins' head parts (decision 0012): rendered in every page's `<head>` by the layout, for the plugins that are on. */
 export const pluginHeads = pluginSites.flatMap(site => (site.head ? [{ name: site.name, head: site.head }] : []))

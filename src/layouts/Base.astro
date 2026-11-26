@@ -48,8 +48,8 @@ const noindex = preview || seo.noindex
 const accountApiUrl = (SHADE_ACCOUNT_URL || SHADE_API_URL).replace(/\/+$/, '')
 // This build's release (astro.config.mjs): the site's error reports name it (scripts/errors.ts).
 const release = process.env.SITE_RELEASE ?? ''
-// The head parts of the plugins that are on (decision 0009), each with the consent category that gates it, if any
-// (`consent.head`, decision 0018 point 6): such a part waits inert until the visitor allows it.
+// The head parts of the plugins that are on (decision 0012), each with the consent category that gates it, if any
+// (`consent.head`, decision 0017 point 6): such a part waits inert until the visitor allows it.
 const heads = pluginHeads.filter(part => site.plugins.includes(part.name)).map(part => ({
   ...part,
   gate: site.consent.find(category => category.head && category.key.startsWith(`${part.name}.`))?.key
@@ -134,11 +134,11 @@ const stylesFile = fileCss ? stylesFilePath(fileCss) : null
       <slot />
     </main>
     {footer && <ShadeTree result={footer.result} accountApi={accountApi} />}
-    {/* Where the visitor changes their consent choice, while a plugin asks for one (decision 0018 point 6). */}
+    {/* Where the visitor changes their consent choice, while a plugin asks for one (decision 0017 point 6). */}
     {!preview && site.consent.length > 0 && <p class="consent-settings"><ConsentSettingsLink words={site.words.consent} /></p>}
     {/* The page's, the header's and the footer's interactions, with the runtime: nothing for a page without any. */}
     {interactions && <ShadeTree result={{ nodes: [] }} interactions={interactions} />}
-    {/* Only while a switched-on plugin needs consent (decision 0018); never in the editor's preview. */}
+    {/* Only while a switched-on plugin needs consent (decision 0017); never in the editor's preview. */}
     {!preview && site.consent.length > 0 && <ConsentBanner categories={site.consent} words={site.words.consent} configuration={site.consentConfiguration} accountApiUrl={accountApiUrl} />}
     {!preview && <script>import '../scripts/errors'</script>}
   </body>
