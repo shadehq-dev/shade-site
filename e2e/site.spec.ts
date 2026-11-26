@@ -51,10 +51,11 @@ test('renders the home page from its elements, in Dutch', async ({ page }) => {
   await expect(page.locator('main h1')).toHaveCount(1)
 
   // Theme variables reach the page, and the site's styles as the last publish compiled them (decision 0015).
-  // The theme starts at night (its default mode, as on SHADE's site): the dark primary, SHADE's ink on dark.
+  // The theme starts at night (its default mode, as on SHADE's site): the dark primary, SHADE's ink on dark (#fafafa),
+  // read as a computed colour since the theme's colours are registered as typed colours (decision 0015 point 5).
   await expect(page.locator('html')).toHaveAttribute('data-shade-mode', 'dark')
   const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
-  expect(primary).toBe('#fafafa')
+  expect(primary).toBe('rgb(250, 250, 250)')
   // The styles are one file every page links to, named by what it holds and kept for good (Caddyfile): the theme's
   // web fonts and variables once, in it, then the styles, and no style block in the page (HT1).
   const stylesFile = await page.locator('link[rel="stylesheet"][href^="/styles/"]').getAttribute('href')
