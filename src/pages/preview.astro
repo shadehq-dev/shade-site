@@ -8,7 +8,8 @@ import { SHADE_API_URL } from 'astro:env/server'
 import { ShadeTree } from '@shadestack/astro/tree'
 import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../layouts/Base.astro'
-import { hasMainHeading } from '@shadestack/client/render'
+import { PREVIEW_MESSAGES, previewTheme, readContentPreview } from '@shadestack/client/preview'
+import { hasMainHeading, type PublishedTheme } from '@shadestack/client/render'
 import { renderPage } from '../lib/page'
 import { shade } from '../lib/shade'
 
@@ -28,16 +29,22 @@ for (const [name, value] of Object.entries(headers)) Astro.response.headers.set(
 const token = Astro.url.searchParams.get('token')
 if (!token) return new Response('Missing preview token', { status: 400, headers })
 
+// A page's draft comes with the website plugin's token. Any other link is core's (a release, or an entry's draft, on this
+// same route): when it holds the theme, the home page shows in that theme. Without one, the link is no use here.
 let page
+let theme: PublishedTheme | undefined
 try {
   page = await shade.preview(token)
 } catch (error) {
-  if (error instanceof ShadeApiError && (error.status === 401 || error.status === 404)) {
-    return new Response('This preview link has expired. Open the preview again from the editor.', { status: error.status, headers })
-  }
-  throw error
+  if (!(error instanceof ShadeApiError && (error.status === 401 || error.status === 404))) throw error
+  const read = await readContentPreview(shade, token)
+  theme = 'preview' in read ? previewTheme(read.preview) : undefined
+  if (!theme) return new Response(PREVIEW_MESSAGES.expired, { status: 'status' in read ? read.status : 404, headers })
+  page = await shade.page('', 'preview' in read ? read.preview.locale ?? undefined : undefined)
 }
-const { site, result } = await renderPage(page, { preview: true })
+const rendered = await renderPage(page, { preview: true })
+const { result } = rendered
+const site = theme ? { ...rendered.site, ...theme } : rendered.site
 ---
 
 <Base site={site} seo={page.seo} locale={page.locale} alternates={{}} layout={page} interactions={page.interactions} preview>
