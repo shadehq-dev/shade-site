@@ -28,7 +28,7 @@ test('a draft is never cached or indexed, and only the admin may frame it, with 
   }
 })
 
-test('the preview link of a theme draft shows the home page in the draft colours, while the site keeps its own', async ({ page }) => {
+test('the preview link of a theme draft shows the home page in the draft colours, and publishes nothing', async ({ page }) => {
   const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
   const primary = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
   await signIn(page, admin.email, admin.password, { at: api })
@@ -37,7 +37,8 @@ test('the preview link of a theme draft shows the home page in the draft colours
   // A draft of the website plugin's theme, with another primary colour by day and at night: nothing is published.
   const theme = await page.request.get(`${api}/api/collections/website-theme/1`)
   expect(theme.ok(), await theme.text()).toBe(true)
-  const current = await theme.json() as { data: { tokens: Record<string, Record<string, unknown>> }, meta: { latestVersionId: string } }
+  const current = await theme.json() as { data: { tokens: Record<string, Record<string, unknown>> }, meta: { latestVersionId: string, publishedVersionId: string | null } }
+  expect(current.meta.publishedVersionId).not.toBeNull()
   const { tokens } = current.data
   const draft = { ...tokens, colors: { ...tokens.colors, primary: '#123456' }, darkColors: { ...tokens.darkColors, primary: '#123456' } }
   const saved = await page.request.put(`${api}/api/collections/website-theme/1`, { headers, data: { data: { ...current.data, tokens: draft }, baseVersionId: current.meta.latestVersionId } })
@@ -52,7 +53,10 @@ test('the preview link of a theme draft shows the home page in the draft colours
   await page.goto(url)
   await expect(page.getByRole('heading', { level: 1, name: 'Welkom bij Voorbeeld' })).toBeVisible()
   expect(await primary()).toBe('rgb(18, 52, 86)')
-  // The site itself still shows the published theme.
-  await page.goto(`${SITE}/`)
-  expect(await primary()).toBe('rgb(250, 250, 250)')
+  // Previewing published nothing: the theme's published version is the one before the draft, and the draft is its latest.
+  const after = await page.request.get(`${api}/api/collections/website-theme/1`)
+  expect(after.ok(), await after.text()).toBe(true)
+  const { meta } = await after.json() as { meta: { latestVersionId: string, publishedVersionId: string | null } }
+  expect(meta.publishedVersionId).toBe(current.meta.publishedVersionId)
+  expect(meta.latestVersionId).not.toBe(current.meta.publishedVersionId)
 })
