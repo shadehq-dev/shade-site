@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { signIn } from '@shadestack/e2e/helpers'
+import { PREVIEW_FILE } from '@shadestack/e2e/site-paths'
 
-// The site's own draft route (src/pages/preview.astro) and the policy its middleware gives it, on the built site.
-// A valid draft needs a signed preview token of an entry; these checks are the route's answers without one.
+// The site's own draft route (src/pages/preview.astro) and the policy its middleware gives it, on the built site:
+// its answers without a token, and a theme draft shown on it with a preview link the admin makes (SHADE's site seed
+// registers this site as a frontend with its preview route).
 
 const SITE = `http://localhost:${process.env.SITE_PORT ?? '4322'}`
 
@@ -22,4 +26,33 @@ test('a draft is never cached or indexed, and only the admin may frame it, with 
     expect(response.headers()['x-robots-tag'], path).toBe('noindex, nofollow')
     expect(response.headers()['content-security-policy'], path).toMatch(/frame-ancestors 'self' https?:\/\/[^ ;]+/)
   }
+})
+
+test('the preview link of a theme draft shows the home page in the draft colours, while the site keeps its own', async ({ page }) => {
+  const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
+  const primary = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
+  await signIn(page, admin.email, admin.password, { at: api })
+  const headers = { origin: new URL(api).origin }
+
+  // A draft of the website plugin's theme, with another primary colour by day and at night: nothing is published.
+  const theme = await page.request.get(`${api}/api/collections/website-theme/1`)
+  expect(theme.ok(), await theme.text()).toBe(true)
+  const current = await theme.json() as { data: { tokens: Record<string, Record<string, unknown>> }, meta: { latestVersionId: string } }
+  const { tokens } = current.data
+  const draft = { ...tokens, colors: { ...tokens.colors, primary: '#123456' }, darkColors: { ...tokens.darkColors, primary: '#123456' } }
+  const saved = await page.request.put(`${api}/api/collections/website-theme/1`, { headers, data: { data: { ...current.data, tokens: draft }, baseVersionId: current.meta.latestVersionId } })
+  expect(saved.ok(), await saved.text()).toBe(true)
+
+  // The Preview button's link: on this site's /preview, with a signed token.
+  const made = await page.request.post(`${api}/api/collections/website-theme/1/preview`, { headers, data: {} })
+  expect(made.status(), await made.text()).toBe(201)
+  const { url } = await made.json() as { url: string }
+  expect(new URL(url).pathname).toBe('/preview')
+
+  await page.goto(url)
+  await expect(page.getByRole('heading', { level: 1, name: 'Welkom bij Voorbeeld' })).toBeVisible()
+  expect(await primary()).toBe('rgb(18, 52, 86)')
+  // The site itself still shows the published theme.
+  await page.goto(`${SITE}/`)
+  expect(await primary()).toBe('rgb(250, 250, 250)')
 })
