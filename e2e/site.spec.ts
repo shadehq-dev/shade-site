@@ -57,7 +57,7 @@ test('renders the home page from its elements, in Dutch', async ({ page }) => {
   const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
   expect(primary).toBe('rgb(250, 250, 250)')
   // The styles are one file every page links to, named by what it holds and kept for good (Caddyfile): the theme's
-  // web fonts and variables once, in it, then the styles, and no style block in the page (HT1).
+  // web fonts and variables once, in it, then the styles, and no style block in the page.
   const stylesFile = await page.locator('link[rel="stylesheet"][href^="/styles/"]').getAttribute('href')
   expect(stylesFile).toMatch(/^\/styles\/[0-9a-f]{16}\.css$/)
   const styles = await page.request.get(stylesFile!)
@@ -406,7 +406,7 @@ test('consent banner: asks before anything that needs consent, and keeps the cho
 
 test('serves the web fonts of the theme from the site itself', async ({ page }) => {
   await page.goto('/')
-  // In the styles file, before the styles (HT1).
+  // In the styles file, before the styles.
   const css = await (await page.request.get((await page.locator('link[rel="stylesheet"][href^="/styles/"]').getAttribute('href'))!)).text()
   const url = /@font-face\{font-family:"Voorbeeld Sans";src:url\("([^"]+)"\) format\("woff2"\);font-weight:100 900/.exec(css)?.[1]
   expect(url).toMatch(/^\/media\/.+\.woff2$/)
