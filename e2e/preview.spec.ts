@@ -127,9 +127,7 @@ test('the preview of a release holding a theme draft shows the draft colour and 
   const saved = await page.request.put(`${api}/api/collections/website-theme/1`, { headers, data: { data: { ...current.data, tokens: draft }, baseVersionId: current.meta.latestVersionId } })
   expect(saved.ok(), await saved.text()).toBe(true)
 
-  // The theme goes into a release, and the release's preview link opens on this site's /preview.
-  const plugin = await page.request.put(`${api}/api/plugins/catalog/editorial/enabled`, { headers, data: { enabled: true } })
-  expect(plugin.ok(), await plugin.text()).toBe(true)
+  // The theme goes into a release (the editorial plugin is installed switched on), and the release's preview link opens on this site's /preview.
   const release = await page.request.post(`${api}/api/plugins/editorial/releases`, { headers, data: { name: `Nieuwe huisstijl ${Date.now()}` } })
   expect(release.ok(), await release.text()).toBe(true)
   const { id } = await release.json() as { id: string }
