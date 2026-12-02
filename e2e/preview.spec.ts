@@ -100,3 +100,62 @@ test('a draft theme\'s web font reaches the preview, and the live site keeps the
   expect(meta.publishedVersionId).toBe(current.meta.publishedVersionId)
   expect(await (await page.request.get(`${SITE}/`)).text()).not.toContain('Voorbeeld Preview')
 })
+
+test('the preview of a release holding a theme draft shows the draft colour and font, and the live site keeps the published theme', async ({ page }) => {
+  const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
+  const primary = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
+  await signIn(page, admin.email, admin.password, { at: api })
+  const headers = { origin: new URL(api).origin }
+
+  const uploaded = await page.request.post(`${api}/api/media`, {
+    multipart: { file: { name: 'release-font.woff2', mimeType: 'font/woff2', buffer: readFileSync(new URL('fixtures/test-font.woff2', import.meta.url)) } }
+  })
+  expect(uploaded.ok(), await uploaded.text()).toBe(true)
+  const [font] = await uploaded.json() as { id: string }[]
+
+  // A theme draft with another primary colour and a web font: nothing is published.
+  const theme = await page.request.get(`${api}/api/collections/website-theme/1`)
+  expect(theme.ok(), await theme.text()).toBe(true)
+  const current = await theme.json() as { data: { tokens: Record<string, Record<string, unknown>> }, meta: { latestVersionId: string, publishedVersionId: string | null } }
+  const { tokens } = current.data
+  const draft = {
+    ...tokens,
+    colors: { ...tokens.colors, primary: '#654321' },
+    darkColors: { ...tokens.darkColors, primary: '#654321' },
+    webFonts: [{ family: 'Voorbeeld Release', mediaId: font!.id, weight: 'variable', style: 'normal' }]
+  }
+  const saved = await page.request.put(`${api}/api/collections/website-theme/1`, { headers, data: { data: { ...current.data, tokens: draft }, baseVersionId: current.meta.latestVersionId } })
+  expect(saved.ok(), await saved.text()).toBe(true)
+
+  // The theme goes into a release, and the release's preview link opens on this site's /preview.
+  const plugin = await page.request.put(`${api}/api/plugins/catalog/editorial/enabled`, { headers, data: { enabled: true } })
+  expect(plugin.ok(), await plugin.text()).toBe(true)
+  const release = await page.request.post(`${api}/api/plugins/editorial/releases`, { headers, data: { name: `Nieuwe huisstijl ${Date.now()}` } })
+  expect(release.ok(), await release.text()).toBe(true)
+  const { id } = await release.json() as { id: string }
+  const added = await page.request.post(`${api}/api/plugins/editorial/releases/${id}/items`, { headers, data: { collection: 'website-theme', id: '1', action: 'publish' } })
+  expect(added.ok(), await added.text()).toBe(true)
+  const made = await page.request.post(`${api}/api/plugins/editorial/releases/${id}/preview`, { headers, data: {} })
+  expect(made.ok(), await made.text()).toBe(true)
+  const { url } = await made.json() as { url: string }
+  expect(new URL(url).pathname).toBe('/preview')
+
+  await page.goto(url)
+  await expect(page.getByRole('heading', { level: 1, name: 'Welkom bij Voorbeeld' })).toBeVisible()
+  expect(await primary()).toBe('rgb(101, 67, 33)')
+  const css = await page.evaluate(() => [...document.querySelectorAll('style')].map(style => style.textContent).join('\n'))
+  const face = /@font-face\s*\{[^}]*Voorbeeld Release[^}]*url\(["']?([^)"']+)["']?\)/.exec(css)
+  expect(face, 'the release theme\'s @font-face').not.toBeNull()
+  const file = await page.request.get(new URL(face![1]!, page.url()).toString())
+  expect(file.ok()).toBe(true)
+  expect(file.headers()['content-type']).toContain('font/woff2')
+
+  // The release is open and the theme unpublished: the published theme is the version it was, and the built site has no trace of the draft.
+  const after = await page.request.get(`${api}/api/collections/website-theme/1`)
+  expect(after.ok(), await after.text()).toBe(true)
+  const { meta } = await after.json() as { meta: { publishedVersionId: string | null } }
+  expect(meta.publishedVersionId).toBe(current.meta.publishedVersionId)
+  const live = await (await page.request.get(`${SITE}/`)).text()
+  expect(live).not.toContain('Voorbeeld Release')
+  expect(live).not.toContain('#654321')
+})
