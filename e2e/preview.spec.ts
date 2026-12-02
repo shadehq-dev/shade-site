@@ -60,3 +60,44 @@ test('the preview link of a theme draft shows the home page in the draft colours
   expect(meta.publishedVersionId).toBe(current.meta.publishedVersionId)
   expect(meta.latestVersionId).not.toBe(current.meta.publishedVersionId)
 })
+
+test('a draft theme\'s web font reaches the preview, and the live site keeps the published theme', async ({ page }) => {
+  const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
+  await signIn(page, admin.email, admin.password, { at: api })
+  const headers = { origin: new URL(api).origin }
+  const live = async () => (await page.request.get(`${SITE}/`)).text()
+  const publishedHome = await live()
+
+  const uploaded = await page.request.post(`${api}/api/media`, {
+    multipart: { file: { name: 'preview-font.woff2', mimeType: 'font/woff2', buffer: readFileSync(new URL('fixtures/test-font.woff2', import.meta.url)) } }
+  })
+  expect(uploaded.ok(), await uploaded.text()).toBe(true)
+  const [font] = await uploaded.json() as { id: string }[]
+
+  // A draft with another primary colour and a web font of the media library: nothing is published.
+  const theme = await page.request.get(`${api}/api/collections/website-theme/1`)
+  expect(theme.ok(), await theme.text()).toBe(true)
+  const current = await theme.json() as { data: { tokens: Record<string, unknown> }, meta: { latestVersionId: string } }
+  const tokens = { ...current.data.tokens, webFonts: [{ family: 'Voorbeeld Preview', mediaId: font!.id, weight: 'variable', style: 'normal' }] }
+  const saved = await page.request.put(`${api}/api/collections/website-theme/1`, { headers, data: { data: { ...current.data, tokens }, baseVersionId: current.meta.latestVersionId } })
+  expect(saved.ok(), await saved.text()).toBe(true)
+
+  const made = await page.request.post(`${api}/api/collections/website-theme/1/preview`, { headers, data: {} })
+  expect(made.status(), await made.text()).toBe(201)
+  const { url } = await made.json() as { url: string }
+
+  // The preview declares the face with the file of the entry's media, and that file is served as a font.
+  await page.goto(url)
+  await expect(page.getByRole('heading', { level: 1, name: 'Welkom bij Voorbeeld' })).toBeVisible()
+  const css = await page.evaluate(() => [...document.querySelectorAll('style')].map(style => style.textContent).join('\n'))
+  const face = /@font-face\s*\{[^}]*Voorbeeld Preview[^}]*url\(["']?([^)"']+)["']?\)/.exec(css)
+  expect(face, 'the draft theme\'s @font-face').not.toBeNull()
+  const file = await page.request.get(new URL(face![1]!, api).toString())
+  expect(file.ok()).toBe(true)
+  expect(file.headers()['content-type']).toContain('font/woff2')
+
+  // The published site neither shows nor loads the draft's font.
+  const after = await live()
+  expect(after).not.toContain('Voorbeeld Preview')
+  expect(after).toBe(publishedHome)
+})
