@@ -65,8 +65,6 @@ test('a draft theme\'s web font reaches the preview, and the live site keeps the
   const { api, admin } = JSON.parse(readFileSync(PREVIEW_FILE, 'utf8')) as { api: string, admin: { email: string, password: string } }
   await signIn(page, admin.email, admin.password, { at: api })
   const headers = { origin: new URL(api).origin }
-  const live = async () => (await page.request.get(`${SITE}/`)).text()
-  const publishedHome = await live()
 
   const uploaded = await page.request.post(`${api}/api/media`, {
     multipart: { file: { name: 'preview-font.woff2', mimeType: 'font/woff2', buffer: readFileSync(new URL('fixtures/test-font.woff2', import.meta.url)) } }
@@ -74,10 +72,10 @@ test('a draft theme\'s web font reaches the preview, and the live site keeps the
   expect(uploaded.ok(), await uploaded.text()).toBe(true)
   const [font] = await uploaded.json() as { id: string }[]
 
-  // A draft with another primary colour and a web font of the media library: nothing is published.
+  // A draft with a web font of the media library: nothing is published.
   const theme = await page.request.get(`${api}/api/collections/website-theme/1`)
   expect(theme.ok(), await theme.text()).toBe(true)
-  const current = await theme.json() as { data: { tokens: Record<string, unknown> }, meta: { latestVersionId: string } }
+  const current = await theme.json() as { data: { tokens: Record<string, unknown> }, meta: { latestVersionId: string, publishedVersionId: string | null } }
   const tokens = { ...current.data.tokens, webFonts: [{ family: 'Voorbeeld Preview', mediaId: font!.id, weight: 'variable', style: 'normal' }] }
   const saved = await page.request.put(`${api}/api/collections/website-theme/1`, { headers, data: { data: { ...current.data, tokens }, baseVersionId: current.meta.latestVersionId } })
   expect(saved.ok(), await saved.text()).toBe(true)
@@ -92,12 +90,13 @@ test('a draft theme\'s web font reaches the preview, and the live site keeps the
   const css = await page.evaluate(() => [...document.querySelectorAll('style')].map(style => style.textContent).join('\n'))
   const face = /@font-face\s*\{[^}]*Voorbeeld Preview[^}]*url\(["']?([^)"']+)["']?\)/.exec(css)
   expect(face, 'the draft theme\'s @font-face').not.toBeNull()
-  const file = await page.request.get(new URL(face![1]!, api).toString())
+  const file = await page.request.get(new URL(face![1]!, page.url()).toString())
   expect(file.ok()).toBe(true)
   expect(file.headers()['content-type']).toContain('font/woff2')
 
-  // The published site neither shows nor loads the draft's font.
-  const after = await live()
-  expect(after).not.toContain('Voorbeeld Preview')
-  expect(after).toBe(publishedHome)
+  // The published theme is the version it was; the site's home page is the build's, with no trace of the draft's font.
+  const after = await page.request.get(`${api}/api/collections/website-theme/1`)
+  const { meta } = await after.json() as { meta: { publishedVersionId: string | null } }
+  expect(meta.publishedVersionId).toBe(current.meta.publishedVersionId)
+  expect(await (await page.request.get(`${SITE}/`)).text()).not.toContain('Voorbeeld Preview')
 })
