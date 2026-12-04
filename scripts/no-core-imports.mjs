@@ -1,5 +1,5 @@
 // The site reads content through the sdk over HTTP, never SHADE's core or its database (SHADE's AGENTS.md, decision
-// 0016): no import of `@shadestack/core/services`, `/db`, `/mcp` or `/plugins`, drizzle, postgres, sharp or the MCP SDK,
+// 0016): no import of `@shadestack/core/services`, `/db`, `/mcp` or `/modules`, drizzle, postgres, sharp or the MCP SDK,
 // in any source file (.astro included). `pnpm lint`.
 import { readdirSync, readFileSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'

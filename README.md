@@ -50,7 +50,7 @@ address is SHADE's Site URL setting (decision 0016); the editors' preview is SHA
 0012).
 
 The site imports nothing from `@shadestack/module-sdk` itself, but needs it as a dependency: the plugins' site parts
-are fetched from SHADE into `.shade/plugins/` and compiled with the site, and they import it
+are fetched from SHADE into `.shade/modules/` and compiled with the site, and they import it
 (`@shadestack/module-sdk/site`, for example), so it must resolve from here.
 
 The browser tests use SHADE's test instance (`@shadestack/e2e`, `siteE2eConfig`): a fresh database with content in two

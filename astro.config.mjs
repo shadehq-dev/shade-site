@@ -53,7 +53,7 @@ const releaseMarker = {
 // Plugin folders in development mode (SHADE_DEV_MODULES: comma-separated, relative to SHADE's repository as SHADE
 // reads them, decision 0011); in the SHADE workspace SHADE is `shade/` next to this site.
 const repository = fileURLToPath(new URL('../shade/', import.meta.url))
-const devPlugins = (process.env.SHADE_DEV_MODULES ?? '').split(',').map(part => part.trim()).filter(Boolean).map(part => resolve(repository, part))
+const devModules = (process.env.SHADE_DEV_MODULES ?? '').split(',').map(part => part.trim()).filter(Boolean).map(part => resolve(repository, part))
 
 export default defineConfig({
   // No `site`: the shade() integration takes it from SHADE's Site URL setting (decision 0016).
@@ -64,7 +64,7 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   // SHADE (decision 0016): its environment, the site parts of server packages, media copied into the build, the
   // search index and a Content-Security-Policy in every page.
-  integrations: [shade({ devPlugins }), releaseMarker],
+  integrations: [shade({ devModules }), releaseMarker],
   // Source maps for the error server only (plan ER2): no reference to them in the scripts, and deleted from the build
   // once sent (releaseMarker).
   vite: { build: { sourcemap: 'hidden' } }
