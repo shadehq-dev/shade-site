@@ -5,4 +5,4 @@ import { siteE2eConfig } from '@shadestack/e2e/module-config'
 // workspace's modules/website with its e2e/site-seed.ts, and so is the editorial plugin (preview.spec.ts previews a
 // release). SITE_IMAGES=1 also builds this repository's Docker images and checks their Caddy (caddy.spec.ts).
 // cloudflare.spec.ts runs only against the Worker (cloudflare.config.ts, `pnpm test:e2e:cloudflare`).
-export default { ...siteE2eConfig(new URL('..', import.meta.url), { plugins: [new URL('../../modules/website', import.meta.url), new URL('../../modules/editorial', import.meta.url)] }), testIgnore: ['cloudflare.spec.ts'] }
+export default { ...siteE2eConfig(new URL('..', import.meta.url), { modules: [new URL('../../modules/website', import.meta.url), new URL('../../modules/editorial', import.meta.url)] }), testIgnore: ['cloudflare.spec.ts'] }
