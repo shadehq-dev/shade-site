@@ -1,6 +1,6 @@
-import { siteE2eConfig } from '@shadestack/e2e/plugin-config'
+import { siteE2eConfig } from '@shadestack/e2e/module-config'
 
-// This site, built against SHADE's test instance with its generic content (SHADE's e2e/plugin-config.ts): its pages,
+// This site, built against SHADE's test instance with its generic content (SHADE's e2e/module-config.ts): its pages,
 // navigation, footer, theme and redirects are the website plugin's (decision 0012), installed from the SHADE
 // workspace's plugins/website with its e2e/site-seed.ts, and so is the editorial plugin (preview.spec.ts previews a
 // release). SITE_IMAGES=1 also builds this repository's Docker images and checks their Caddy (caddy.spec.ts).

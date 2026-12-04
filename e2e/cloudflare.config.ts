@@ -1,4 +1,4 @@
-import { siteE2eConfig } from '@shadestack/e2e/plugin-config'
+import { siteE2eConfig } from '@shadestack/e2e/module-config'
 
 // The site as it runs on Cloudflare (plan FK1): built for Cloudflare, its islands sealed and served by its Node server
 // at its own address, the rest by its Worker on workerd (`wrangler dev`, no Cloudflare account). The site's own tests,
