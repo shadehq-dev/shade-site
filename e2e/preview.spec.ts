@@ -128,12 +128,12 @@ test('the preview of a release holding a theme draft shows the draft colour and 
   expect(saved.ok(), await saved.text()).toBe(true)
 
   // The theme goes into a release (the editorial plugin is installed switched on), and the release's preview link opens on this site's /preview.
-  const release = await page.request.post(`${api}/api/plugins/editorial/releases`, { headers, data: { name: `Nieuwe huisstijl ${Date.now()}` } })
+  const release = await page.request.post(`${api}/api/packages/editorial/releases`, { headers, data: { name: `Nieuwe huisstijl ${Date.now()}` } })
   expect(release.ok(), await release.text()).toBe(true)
   const { id } = await release.json() as { id: string }
-  const added = await page.request.post(`${api}/api/plugins/editorial/releases/${id}/items`, { headers, data: { collection: 'website-theme', id: '1', action: 'publish' } })
+  const added = await page.request.post(`${api}/api/packages/editorial/releases/${id}/items`, { headers, data: { collection: 'website-theme', id: '1', action: 'publish' } })
   expect(added.ok(), await added.text()).toBe(true)
-  const made = await page.request.post(`${api}/api/plugins/editorial/releases/${id}/preview`, { headers, data: {} })
+  const made = await page.request.post(`${api}/api/packages/editorial/releases/${id}/preview`, { headers, data: {} })
   expect(made.ok(), await made.text()).toBe(true)
   const { url } = await made.json() as { url: string }
   expect(new URL(url).pathname).toBe('/preview')

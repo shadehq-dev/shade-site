@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 /**
  * The site's source maps (error-forwarding plan ER2). The build makes hidden ones (Vite's `sourcemap: 'hidden'`: no
  * reference to them in the scripts), sends each script with its map to SHADE once the build is marked
- * (`POST /api/plugins/error-forwarding/builds/source-maps`, with the build token), and then deletes every map from the
+ * (`POST /api/packages/error-forwarding/builds/source-maps`, with the build token), and then deletes every map from the
  * build, so the site never serves one: an error's stack reads as the source on the error server, not on the site.
  */
 
@@ -52,7 +52,7 @@ export interface UploadResult {
 /** Sends each script with its map, one a request. Stops at SHADE's first refusal. Never throws. */
 export async function uploadSourceMaps(options: UploadOptions): Promise<UploadResult> {
   const result: UploadResult = { sent: 0, tooLarge: [], refused: null }
-  const url = `${options.apiUrl.replace(/\/+$/, '')}/api/plugins/error-forwarding/builds/source-maps`
+  const url = `${options.apiUrl.replace(/\/+$/, '')}/api/packages/error-forwarding/builds/source-maps`
   for (const built of options.scripts) {
     const [source, map] = await Promise.all([readFile(built.script), readFile(built.map)])
     const encoded = { source: gzipSync(source).toString('base64'), map: gzipSync(map).toString('base64') }

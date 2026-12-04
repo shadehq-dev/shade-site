@@ -50,7 +50,7 @@ const accountApiUrl = (SHADE_ACCOUNT_URL || SHADE_API_URL).replace(/\/+$/, '')
 const release = process.env.SITE_RELEASE ?? ''
 // The head parts of the plugins that are on (decision 0012), each with the consent category that gates it, if any
 // (`consent.head`, decision 0017 point 6): such a part waits inert until the visitor allows it.
-const heads = pluginHeads.filter(part => site.plugins.includes(part.name)).map(part => ({
+const heads = pluginHeads.filter(part => site.modules.includes(part.name)).map(part => ({
   ...part,
   gate: site.consent.find(category => category.head && category.key.startsWith(`${part.name}.`))?.key
 }))

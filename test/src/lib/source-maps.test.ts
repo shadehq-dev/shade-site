@@ -32,7 +32,7 @@ describe('the build’s source maps (plan ER2)', () => {
   it('sends each script with its map, gzipped, with the build token', async () => {
     const bodies: Record<string, string>[] = []
     const fetch = (async (url: string, init: RequestInit) => {
-      expect(url).toBe('https://admin.example.org/api/plugins/error-forwarding/builds/source-maps')
+      expect(url).toBe('https://admin.example.org/api/packages/error-forwarding/builds/source-maps')
       expect(init.headers).toMatchObject({ authorization: 'Bearer shd_build' })
       bodies.push(JSON.parse(String(init.body)) as Record<string, string>)
       return Response.json({ uploaded: true })
