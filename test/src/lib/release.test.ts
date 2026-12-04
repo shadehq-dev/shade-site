@@ -22,7 +22,7 @@ describe('marking the build on SHADE', () => {
       return Response.json({ marked: true, deploy: 'created' })
     }) as typeof globalThis.fetch
     expect(await markBuild({ ...options, fetch })).toBe('sent')
-    expect(calls[0]!.url).toBe('https://admin.example.org/api/plugins/error-forwarding/builds')
+    expect(calls[0]!.url).toBe('https://admin.example.org/api/packages/error-forwarding/builds')
     expect(calls[0]!.init).toMatchObject({ method: 'POST', headers: { authorization: 'Bearer shd_build' } })
     expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ release: 'site@20261117.101500', startedAt: '2026-11-17T10:15:00.250Z', finishedAt: '2026-11-17T10:17:00.000Z' })
   })

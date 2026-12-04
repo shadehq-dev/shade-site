@@ -3,7 +3,7 @@
  * marked on the error server when the build is done, so an error points at the build that caused it.
  * - `SITE_RELEASE` names it (a commit, a version); left unset, each build makes its own from the time it started, so
  *   the site runner's rebuilds each get one.
- * - When the build is done, `markBuild` tells SHADE (`POST /api/plugins/error-forwarding/builds`, with the site's build
+ * - When the build is done, `markBuild` tells SHADE (`POST /api/packages/error-forwarding/builds`, with the site's build
  *   token); the error-forwarding plugin passes it on to the error server site errors go to. A SHADE without the plugin,
  *   or one that refuses, never fails the build.
  */
@@ -41,7 +41,7 @@ export type MarkBuildResult = 'sent' | 'not marked' | 'skipped' | `refused ${num
 export async function markBuild(options: MarkBuildOptions): Promise<MarkBuildResult> {
   if (!options.apiUrl || !options.token) return 'skipped'
   try {
-    const response = await (options.fetch ?? fetch)(`${options.apiUrl.replace(/\/+$/, '')}/api/plugins/error-forwarding/builds`, {
+    const response = await (options.fetch ?? fetch)(`${options.apiUrl.replace(/\/+$/, '')}/api/packages/error-forwarding/builds`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${options.token}` },
       body: JSON.stringify({ release: options.release, startedAt: options.startedAt.toISOString(), finishedAt: options.finishedAt.toISOString() }),

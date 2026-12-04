@@ -36,7 +36,7 @@ replaces them while it edits.
 Visitors' browser errors go to SHADE's error log (`src/scripts/errors.ts`, `reportErrors`; never from a preview), each
 with the build's release: `SITE_RELEASE` (a commit or a version; `--build-arg SITE_RELEASE=…` for the images), or else
 the time the build started (`site@20261117.101500`; the runner leaves it unset, so each rebuild has its own). When the
-build is done it tells SHADE its release (`POST /api/plugins/error-forwarding/builds`, with the build token), and the
+build is done it tells SHADE its release (`POST /api/packages/error-forwarding/builds`, with the build token), and the
 error-forwarding plugin, where it is installed, marks the build on the error server (`src/lib/release.ts`). A SHADE
 without the plugin, or one that refuses, never fails the build.
 

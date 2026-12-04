@@ -12,7 +12,7 @@
  *   failed build after a good one keeps serving the last good build, so the container stays healthy (the proxy drops
  *   an unhealthy one) and the failure shows in the body (`ok: false`, `lastError`), the log and the report to SHADE.
  *   The control port is internal; `/rebuild` needs SITE_REBUILD_TOKEN.
- * - After each build it reports the outcome to SHADE (`POST /api/plugins/website/builds/report`, with the site's build
+ * - After each build it reports the outcome to SHADE (`POST /api/packages/website/builds/report`, with the site's build
  *   token), so the admin only says "Site up to date" once the new build is live.
  * Plain Node, no dependencies, so the image needs nothing extra.
  */
@@ -86,7 +86,7 @@ export function healthOf(state, busy, serving = state.builds > 0) {
  * from SHADE and sees `process.env`, so never SITE_REBUILD_TOKEN or whatever else the platform sets on the container.
  */
 export const CHILD_ENV = [
-  'SHADE_API_URL', 'SHADE_API_TOKEN', 'SHADE_MEDIA_BASE_URL', 'SHADE_ACCOUNT_URL', 'SHADE_DEV_PLUGINS', 'ASTRO_KEY',
+  'SHADE_API_URL', 'SHADE_API_TOKEN', 'SHADE_MEDIA_BASE_URL', 'SHADE_ACCOUNT_URL', 'SHADE_DEV_MODULES', 'ASTRO_KEY',
   'SITE_MEDIA_CACHE', 'SITE_OUT_DIR', 'ACCOUNT_API_URL', 'HOST', 'PORT',
   'PATH', 'HOME', 'NODE_ENV', 'NODE_OPTIONS', 'NODE_EXTRA_CA_CERTS', 'TZ', 'LANG', 'TMPDIR', 'TEMP', 'TMP', 'SYSTEMROOT',
   'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'no_proxy'
@@ -233,7 +233,7 @@ export function createServerSupervisor(options) {
 export async function reportBuild(options, report) {
   if (!options.apiUrl || !options.token) return false
   try {
-    const response = await (options.fetch ?? fetch)(`${options.apiUrl.replace(/\/+$/, '')}/api/plugins/website/builds/report`, {
+    const response = await (options.fetch ?? fetch)(`${options.apiUrl.replace(/\/+$/, '')}/api/packages/website/builds/report`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'authorization': `Bearer ${options.token}` },
       body: JSON.stringify(report.error ? { ...report, error: report.error.slice(0, 2000) } : report),

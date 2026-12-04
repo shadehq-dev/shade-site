@@ -6,7 +6,7 @@ import { parseEnv } from 'node:util'
  * Never SHADE's secrets (APP_SECRET, DATABASE_URL, the storage keys, a plugin signing key): the build runs plugin site
  * code fetched from SHADE, and that code sees `process.env`.
  */
-export const FROM_SHADE_ENV = ['SHADE_API_URL', 'SHADE_API_TOKEN', 'SHADE_MEDIA_BASE_URL', 'SHADE_ACCOUNT_URL', 'SHADE_DEV_PLUGINS', 'ASTRO_KEY'] as const
+export const FROM_SHADE_ENV = ['SHADE_API_URL', 'SHADE_API_TOKEN', 'SHADE_MEDIA_BASE_URL', 'SHADE_ACCOUNT_URL', 'SHADE_DEV_MODULES', 'ASTRO_KEY'] as const
 
 /**
  * Fills `env` for a local build: this repository's `.env` (all of it: it is the site's own), then the site's
