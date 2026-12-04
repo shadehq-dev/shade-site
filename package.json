@@ -21,7 +21,7 @@
     "@shadestack/cloudflare": "workspace:*",
     "@shadestack/core": "workspace:*",
     "@shadestack/interactions": "workspace:*",
-    "@shadestack/plugin-sdk": "workspace:*",
+    "@shadestack/module-sdk": "workspace:*",
     "@shadestack/render": "workspace:*",
     "@shadestack/tree": "workspace:*",
     "astro": "^7.4.6",
