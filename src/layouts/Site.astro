@@ -19,19 +19,23 @@ interface Props {
 const { locale, page, title, description } = Astro.props
 const site = await getSiteData(locale)
 const origin = site.settings.siteUrl.replace(/\/+$/, '')
+const path = page ? href(locale, page) : ''
 const seo = {
   title: `${title} · ${site.settings.siteName}`,
   description,
-  canonical: page ? origin + href(locale, page) : '',
+  canonical: page ? origin + path : '',
   noindex: page === null,
   image: null,
   structuredData: []
 }
+// Base absolutizes the alternates' paths against the site's URL itself.
 const alternates = page
-  ? Object.fromEntries((['en', 'nl'] as const).map(l => [l, origin + href(l, page)]))
+  ? Object.fromEntries((['en', 'nl'] as const).map(l => [l, href(l, page)]))
   : {}
 ---
-<Base site={site} seo={seo} locale={locale} alternates={alternates} layout={null} htmlClass="r" mainId="main">
+<Base site={site} seo={seo} locale={locale} alternates={alternates} layout={null} htmlClass="r" mainId="main" skipLink={false}>
+  <link slot="head" rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link slot="head" rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <script slot="head" is:inline>
     (function () {
       var d = document.documentElement, m = null
