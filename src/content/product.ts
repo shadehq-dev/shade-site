@@ -24,7 +24,7 @@ const en = {
       ] },
       { title: 'What the business keeps', items: [
         ['Anything you need to track', 'Products, projects, events, locations: set up what your business keeps, with drafts and earlier versions to go back to.'],
-        ['The rules already right', 'EU VAT and the One-Stop-Shop, invoice numbers without gaps, records kept seven years, and no time or item sold twice.'],
+        ['The rules already built in', 'EU VAT and the One-Stop-Shop, invoice numbers without gaps, records kept seven years.'],
         ['Emails that arrive', 'Confirmations and reminders through your own mail provider, with bounces noticed and handled.'],
       ] },
       { title: 'Kept safe', items: [
@@ -43,7 +43,7 @@ const en = {
     next: 'next',
     big: [
       { key: 'shop', name: 'Shop', status: 'built', what: 'Sell online, with the EU rules handled for you.', items: ["Pay with iDEAL, a card or Mollie's other methods", 'VAT for every EU country, business customers and exports', "Stock held while someone pays, released if they don't", 'A PDF invoice for every order, credit invoices for refunds', 'Shipping by flat rate or weight, with a tracking email'], next: 'Stripe, discount codes, gift cards' },
-      { key: 'bookings', name: 'Bookings', status: 'built', what: 'Let people book a time on your site, and run the day from the admin.', items: ['A time is held only once the visitor confirms by email', 'Reminders a day ahead, or as many hours as you choose', 'Opening hours and a schedule per location', 'Customers see and cancel their own appointments', 'The appointment arrives ready for any calendar app'], next: 'Deposits, group bookings, calendar sync' },
+      { key: 'bookings', name: 'Bookings', status: 'built', what: 'Let people book a time on your site, and run the day from the admin.', items: ['A time is held only once the visitor confirms by email', 'No double bookings, no oversold stock', 'Reminders a day ahead, or as many hours as you choose', 'Opening hours and a schedule per location', 'Customers see and cancel their own appointments', 'The appointment arrives ready for any calendar app'], next: 'Deposits, group bookings, calendar sync' },
       { key: 'website', name: 'Website', status: 'built', what: 'Edit pages where you see them, or leave it off and use your own frontend.', items: ['Change text, layout and styles on the page itself', 'Every page checked for accessibility before it goes live', 'Pages built on publish, so they load fast anywhere', 'Preview drafts on the real site', 'Old addresses forward when a page moves'], next: 'Copying pages' },
     ] as Mod[],
     small: [
@@ -101,7 +101,7 @@ export const product: Copy<typeof en> = {
         ] },
         { title: 'Wat het bedrijf bijhoudt', items: [
           ['Alles wat je wilt bijhouden', 'Producten, projecten, evenementen, locaties: richt in wat je bedrijf bijhoudt, met concepten en eerdere versies om naar terug te gaan.'],
-          ['De regels op orde', 'EU-btw en de One-Stop-Shop, factuurnummers zonder gaten, gegevens zeven jaar bewaard, en nooit een tijdslot of artikel twee keer verkocht.'],
+          ['De regels al ingebouwd', 'EU-btw en de One-Stop-Shop, factuurnummers zonder gaten, gegevens zeven jaar bewaard.'],
           ['E-mails die aankomen', 'Bevestigingen en herinneringen via je eigen mailprovider, en bounces worden opgemerkt en afgehandeld.'],
         ] },
         { title: 'Veilig bewaard', items: [
@@ -120,7 +120,7 @@ export const product: Copy<typeof en> = {
       next: 'hierna',
       big: [
         { key: 'shop', name: 'Winkel', status: 'gebouwd', what: 'Online verkopen, met de EU-regels voor je geregeld.', items: ['Betalen met iDEAL, een kaart of de andere methoden van Mollie', 'Btw voor elk EU-land, zakelijke klanten en export', 'Voorraad gereserveerd terwijl iemand betaalt, en vrijgegeven als de betaling uitblijft', 'Een pdf-factuur bij elke bestelling, creditfacturen bij terugbetalingen', 'Verzending per vast tarief of gewicht, met een track-and-trace-mail'], next: 'Stripe, kortingscodes, cadeaubonnen' },
-        { key: 'bookings', name: 'Afspraken', status: 'gebouwd', what: 'Laat mensen een tijd boeken op je site, en regel de dag vanuit de admin.', items: ['Een tijdslot wordt pas vastgezet als de bezoeker per e-mail bevestigt', 'Herinneringen een dag vooraf, of zoveel uur als je kiest', 'Openingstijden en een rooster per locatie', 'Klanten zien en annuleren hun eigen afspraken', 'De afspraak is toe te voegen aan elke agenda-app'], next: 'Aanbetalingen, groepsafspraken, agendakoppeling' },
+        { key: 'bookings', name: 'Afspraken', status: 'gebouwd', what: 'Laat mensen een tijd boeken op je site, en regel de dag vanuit de admin.', items: ['Een tijdslot wordt pas vastgezet als de bezoeker per e-mail bevestigt', 'Nooit een dubbele afspraak of een uitverkocht artikel', 'Herinneringen een dag vooraf, of zoveel uur als je kiest', 'Openingstijden en een rooster per locatie', 'Klanten zien en annuleren hun eigen afspraken', 'De afspraak is toe te voegen aan elke agenda-app'], next: 'Aanbetalingen, groepsafspraken, agendakoppeling' },
         { key: 'website', name: 'Website', status: 'gebouwd', what: "Bewerk pagina's waar je ze ziet, of laat dit uit en gebruik je eigen frontend.", items: ['Verander tekst, indeling en stijlen op de pagina zelf', 'Elke pagina gecontroleerd op toegankelijkheid voordat hij live gaat', "Pagina's gebouwd bij publiceren, dus overal snel", 'Concepten bekijken op de echte site', 'Oude adressen sturen door als een pagina verhuist'], next: "Pagina's kopiëren" },
       ],
       small: [

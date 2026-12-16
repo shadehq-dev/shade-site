@@ -9,12 +9,12 @@ const en = {
     tiles: ['voorbeeld.nl', 'Shop front', 'Your app', 'AI-built tool', 'Internal tool', 'Booking page'],
     reads: ['reads pages', 'reads stock', 'reads accounts', 'with permission', 'reads orders', 'reads calendar'],
     core: 'your data',
-    title: 'Everything reads from <em>one place.</em>',
+    title: '<em>One base</em> for your business.',
     who: 'Who is reading',
-    biz: { button: 'I run a business', lead: 'Your website, bookings and customers in one place, and yours to take with you.', cta: 'Find someone to set it up' },
+    biz: { button: 'I run a business', lead: 'One base that belongs to your business — customers, orders, bookings and content in one place you host, with the rules built in.', cta: 'Find someone to set it up' },
     dev: { button: 'I build for one', lead: 'Sign-in, permissions, privacy and the business rules built in. You write only what is yours.', cta: 'Read the docs' },
     // What the rings mean, in the order data, modules, what you build.
-    legendTitle: 'SHADE is one open-source base for your business, in three rings.',
+    legendTitle: 'The same base, in three rings.',
     flowTitle: 'SHADE is one open-source base for your business.',
     legend: [
       { label: 'Your data', text: 'Customers, orders, bookings and pages in one database, on a server you choose. Take it with you whenever you like.' },
@@ -30,7 +30,7 @@ const en = {
     logDay: 'today',
     log: [
       ['10:30', 'website', 'new page published'],
-      ['10:31', 'bookings', 'Sat 10:30 booked, reminder planned'],
+      ['10:31', 'bookings', 'tomorrow 10:30 booked, reminder planned'],
       ['10:31', 'shop', 'order 2026-0142, VAT 21%, invoice numbered'],
       ['10:32', 'your app', 'stock count updated'],
     ],
@@ -72,15 +72,6 @@ const en = {
       ['Anyone may host it', 'A developer, an agency, a host, or you. No partnership or permission needed.'],
     ],
   },
-  alternatives: {
-    title: 'A fair look at the usual alternatives.',
-    cards: [
-      { title: 'WordPress with a pile of plugins', text: 'In SHADE the shop, bookings and website come from one project, built to work together, and all free.', when: 'Stay with WordPress when', whenText: 'you need something very specific. It has thousands of plugins; SHADE has ten official ones.' },
-      { title: 'A custom build only one developer understands', text: 'The same fit through modules and your own frontend, on an open, documented base any competent developer can pick up.', when: 'Build custom when', whenText: 'your needs are truly unusual.' },
-      { title: 'A stack of SaaS subscriptions', text: 'One place, your customers in one list instead of three, and no monthly fee per tool.', when: 'Keep SaaS when', whenText: 'you want nobody to set up or run anything.' },
-    ],
-    link: 'The full comparison',
-  },
   young: {
     eyebrow: 'Where it stands',
     title: 'SHADE is <em>young.</em>',
@@ -96,7 +87,7 @@ const en = {
     ],
   },
   end: {
-    title: 'One place, <em>yours to keep.</em>',
+    title: 'One base, <em>yours to keep.</em>',
     start: 'Get started',
     code: 'See the code',
     sponsors: 'Supported by',
@@ -114,11 +105,11 @@ export const home: Copy<typeof en> = {
       tiles: ['voorbeeld.nl', 'Winkelpagina', 'Je app', 'Tool gebouwd met AI', 'Interne tool', 'Afsprakenpagina'],
       reads: ['leest pagina’s', 'leest voorraad', 'leest accounts', 'met toestemming', 'leest bestellingen', 'leest agenda'],
       core: 'je gegevens',
-      title: 'Alles leest uit <em>één plek.</em>',
+      title: '<em>Eén basis</em> voor je bedrijf.',
       who: 'Wie leest er',
-      biz: { button: 'Ik heb een bedrijf', lead: 'Je website, afspraken en klanten op één plek, en mee te nemen waar je wilt.', cta: 'Vind iemand die het opzet' },
+      biz: { button: 'Ik heb een bedrijf', lead: 'Eén basis die van je bedrijf is — klanten, bestellingen, afspraken en content op één plek die je zelf host, met de regels ingebouwd.', cta: 'Vind iemand die het opzet' },
       dev: { button: 'Ik bouw voor een bedrijf', lead: 'Inloggen, rechten, privacy en de bedrijfsregels zitten erin. Jij schrijft alleen wat van jou is.', cta: 'Lees de documentatie' },
-      legendTitle: 'SHADE is één open-source basis voor je bedrijf, in drie ringen.',
+      legendTitle: 'Dezelfde basis, in drie ringen.',
       flowTitle: 'SHADE is één open-source basis voor je bedrijf.',
       legend: [
         { label: 'Je gegevens', text: 'Klanten, bestellingen, afspraken en pagina’s in één database, op een server die jij kiest. Neem het mee wanneer je wilt.' },
@@ -134,7 +125,7 @@ export const home: Copy<typeof en> = {
       logDay: 'vandaag',
       log: [
         ['10:30', 'website', 'nieuwe pagina gepubliceerd'],
-        ['10:31', 'afspraken', 'za 10:30 geboekt, herinnering gepland'],
+        ['10:31', 'afspraken', 'morgen 10:30 geboekt, herinnering gepland'],
         ['10:31', 'winkel', 'bestelling 2026-0142, btw 21%, factuur genummerd'],
         ['10:32', 'je app', 'voorraad bijgewerkt'],
       ],
@@ -176,15 +167,6 @@ export const home: Copy<typeof en> = {
         ['Iedereen mag het hosten', 'Een ontwikkelaar, een bureau, een host, of jij. Geen partnerschap of toestemming nodig.'],
       ],
     },
-    alternatives: {
-      title: 'Een eerlijke blik op de gangbare alternatieven.',
-      cards: [
-        { title: 'WordPress met een stapel plugins', text: 'In SHADE komen de winkel, afspraken en website uit één project, gebouwd om samen te werken, en allemaal gratis.', when: 'Blijf bij WordPress als', whenText: 'je iets heel specifieks nodig hebt. Het heeft duizenden plugins; SHADE heeft er tien officiële.' },
-        { title: 'Maatwerk dat maar één ontwikkelaar begrijpt', text: 'Net zo op maat, via modules en je eigen frontend, op een open, gedocumenteerde basis die elke goede ontwikkelaar kan oppakken.', when: 'Kies maatwerk als', whenText: 'je behoeften echt ongewoon zijn.' },
-        { title: 'Een stapel SaaS-abonnementen', text: 'Eén plek, je klanten in één lijst in plaats van drie, en geen maandbedrag per tool.', when: 'Houd SaaS als', whenText: 'je wilt dat niemand iets hoeft in te richten of te draaien.' },
-      ],
-      link: 'De hele vergelijking',
-    },
     young: {
       eyebrow: 'Waar het staat',
       title: 'SHADE is <em>jong.</em>',
@@ -200,7 +182,7 @@ export const home: Copy<typeof en> = {
       ],
     },
     end: {
-      title: 'Eén plek, <em>die van jou blijft.</em>',
+      title: 'Eén basis, <em>die van jou blijft.</em>',
       start: 'Aan de slag',
       code: 'Bekijk de code',
       sponsors: 'Gesteund door',

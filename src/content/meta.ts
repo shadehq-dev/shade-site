@@ -5,7 +5,7 @@ type Meta = { title: string; description: string };
 // <title> and meta description per page (from the stored SEO fields, plugin → module).
 export const meta: Copy<Record<PageKey | 'notFound', Meta>> = {
   en: {
-    home: { title: 'Your website, shop and bookings on one base', description: 'SHADE brings your website, shop and bookings together on one open base you can take anywhere. Ten official modules, all free.' },
+    home: { title: 'One base that belongs to your business', description: 'SHADE keeps your customers, orders, bookings and content in one place you host, with sign-in, permissions and privacy built in. Ten official modules, all free.' },
     product: { title: "What's in SHADE: the base and the official modules", description: 'The base every setup shares, and the official modules you switch on: a shop, bookings, a website, analytics and more. All free and open source.' },
     compare: { title: 'SHADE compared with WordPress, a custom build, SaaS and developer back ends', description: 'A fair look at where SHADE fits and where WordPress, a custom build, SaaS tools or a developer back end is the better choice.' },
     approach: { title: 'Our approach: what the name SHADE stands for', description: 'Self-Hosted Adaptive Data Engine: one system instead of many, yours to take with you, free and open source, built in Europe, honest about how it is made.' },
@@ -18,7 +18,7 @@ export const meta: Copy<Record<PageKey | 'notFound', Meta>> = {
     notFound: { title: 'Page not found', description: 'This page does not exist, or has moved.' },
   },
   nl: {
-    home: { title: 'Je website, winkel en afspraken op één basis', description: 'SHADE brengt je website, winkel en afspraken samen op één open basis die je overal mee naartoe neemt. Tien officiële modules, allemaal gratis.' },
+    home: { title: 'Eén basis die van je bedrijf is', description: 'SHADE bewaart je klanten, bestellingen, afspraken en content op één plek die je zelf host, met inloggen, rechten en privacy ingebouwd. Tien officiële modules, allemaal gratis.' },
     product: { title: 'Wat er in SHADE zit: de basis en de officiële modules', description: 'De basis die elke installatie deelt, en de officiële modules die je aanzet: een winkel, afspraken, een website, statistieken en meer. Alles gratis en open source.' },
     compare: { title: 'SHADE vergeleken met WordPress, maatwerk, SaaS en back-ends voor ontwikkelaars', description: 'Een eerlijke blik op waar SHADE past en waar WordPress, maatwerk, SaaS-tools of een back-end voor ontwikkelaars de betere keuze is.' },
     approach: { title: 'Onze aanpak: waar de naam SHADE voor staat', description: 'Self-Hosted Adaptive Data Engine: één systeem in plaats van vele, mee te nemen, gratis en open source, gebouwd in Europa, eerlijk over hoe het gemaakt is.' },
