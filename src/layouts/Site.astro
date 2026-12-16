@@ -40,9 +40,11 @@ const alternates = page
 <Base site={site} seo={seo} locale={locale} alternates={alternates} layout={null} htmlClass="r" mainId="main" skipLink={false} withStylesFile={false}>
   <link slot="head" rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link slot="head" rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <meta slot="head" name="color-scheme" content="dark light" />
   <script slot="head" is:inline>
     (function () {
       var d = document.documentElement, m = null
+      d.classList.add('js')
       try { m = localStorage.getItem('shade-site-mode') } catch (e) { m = null }
       var day = m === 'day' || (m !== 'night' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches)
       if (day) d.classList.add('is-day')
