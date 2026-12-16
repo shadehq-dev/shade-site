@@ -1,0 +1,20 @@
+---
+// A split section: heading left, paragraphs right (pitch and AI).
+interface Props { id: string; title: string; paras: string[]; band?: boolean }
+const { id, title, paras, band } = Astro.props;
+---
+{band ? (
+  <section class="r-band" aria-labelledby={id}>
+    <div class="r-wrap r-section r-split">
+      <h2 id={id} class="r-h2">{title}</h2>
+      <div class="r-prose">{paras.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+) : (
+  <section class="r-wrap r-section" aria-labelledby={id}>
+    <div class="r-split">
+      <h2 id={id} class="r-h2">{title}</h2>
+      <div class="r-prose">{paras.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+)}

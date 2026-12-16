@@ -1,0 +1,14 @@
+---
+// The closing call, with sponsors once there are any.
+import { home, sponsors } from '../../../content/home';
+import { links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = home[Astro.props.locale].end;
+---
+<section class="r-wrap vh-end" aria-labelledby="vh-end">
+  <h2 id="vh-end" set:html={t.title} />
+  <div class="r-actions"><a class="r-btn r-btn-primary" href={links.docs}>{t.start}</a><a class="r-btn r-btn-ghost" href={links.github}>{t.code}</a></div>
+  {sponsors.length > 0 && (
+    <div class="vh-sponsors"><p class="r-eyebrow">{t.sponsors}</p><ul class="r-chips" aria-label={t.sponsorsLabel}>{sponsors.map((s) => <li>{s}</li>)}</ul></div>
+  )}
+</section>

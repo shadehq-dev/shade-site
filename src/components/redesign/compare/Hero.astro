@@ -1,0 +1,15 @@
+---
+// Compare hero.
+import { compare } from '../../../content/compare';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = compare[Astro.props.locale].hero;
+---
+<section class="rx-hero r-dots" aria-labelledby="compare-title">
+  <div class="r-wrap rx-hero-in">
+    <div class="r-stack-y r-gap-5">
+      <h1 id="compare-title" class="rx-title rx-title-page" set:html={t.title} />
+      <p class="r-lead">{t.lead}</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+---
+// Home hero: the three rings, with a switch between the business and the developer view.
+// Chips and tiles get their ring position as --x/--y. Phones get the same idea as a top-to-bottom
+// flow instead (modules, your data, what reads from it) with the legend's texts in it; the rings
+// are hidden there. Wider screens explain the rings in the legend under the hero.
+import { home } from '../../../content/home';
+import { href, links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = home[locale].hero;
+const chipPos = [[705, 165], [853, 313], [853, 523], [705, 671], [495, 671], [347, 523], [347, 313], [495, 165]];
+const tilePos = [[953, 230], [1000, 418], [953, 606], [247, 606], [200, 418], [247, 230]];
+const sides = [
+  { key: 'biz', ...t.biz, url: href(locale, 'help') },
+  { key: 'dev', ...t.dev, url: links.docs },
+];
+---
+<section class="rd" aria-labelledby="rd-title">
+  <div class="rd-floor" aria-hidden="true"></div>
+  <div class="rd-stage">
+    <div class="rd-orbit" aria-hidden="true">
+    <div class="rd-ring rd-outer" aria-hidden="true"><span class="rd-ring-label rd-mono">{t.ringOuter}</span></div>
+    <div class="rd-ring rd-mid" aria-hidden="true"><span class="rd-ring-label rd-mono">{t.ringMid}</span></div>
+    <div class="rd-chips" aria-hidden="true">
+      {t.chips.map((c, i) => <span class={i === 7 ? 'rd-chip is-own' : 'rd-chip'} style={`--x: ${chipPos[i]![0]}px; --y: ${chipPos[i]![1]}px`}>{c}</span>)}
+    </div>
+    <div class="rd-tiles" aria-hidden="true">
+      {t.tiles.map((name, i) => <div class={i === 3 ? 'rd-tile is-ai' : 'rd-tile'} style={`--x: ${tilePos[i]![0]}px; --y: ${tilePos[i]![1]}px`}><b>{name}</b><span class="rd-mono">{t.reads[i]!}</span></div>)}
+    </div>
+    </div>
+    <div class="rd-flow">
+      <p class="rd-flow-intro">{t.flowTitle}</p>
+      <p class="rd-flow-label rd-mono">{t.legend[1]!.label}</p>
+      <p class="rd-flow-text">{t.legend[1]!.text}</p>
+      <ul class="rd-flow-chips">
+        {t.chips.map((c, i) => <li class={i === 7 ? 'rd-chip is-own' : 'rd-chip'}>{c}</li>)}
+      </ul>
+      <span class="rd-flow-line" aria-hidden="true"></span>
+      <p class="rd-flow-core rd-mono">{t.legend[0]!.label}</p>
+      <p class="rd-flow-text">{t.legend[0]!.text}</p>
+      <span class="rd-flow-line" aria-hidden="true"></span>
+      <p class="rd-flow-label rd-mono">{t.legend[2]!.label}</p>
+      <p class="rd-flow-text">{t.legend[2]!.text}</p>
+      <ul class="rd-flow-tiles">
+        {t.tiles.map((name, i) => <li class={i === 3 ? 'rd-tile is-ai' : 'rd-tile'}><b>{name}</b><span class="rd-mono">{t.reads[i]!}</span></li>)}
+      </ul>
+    </div>
+    <div class="rd-core">
+      <span class="rd-mono">{t.core}</span>
+      <h1 id="rd-title" set:html={t.title} />
+      <div aria-live="polite">
+        {sides.map((s, i) => <p data-show={`side:${s.key}`} hidden={i > 0}>{s.lead}</p>)}
+      </div>
+    </div>
+  </div>
+  <div class="rd-bar">
+    <div class="rd-side" role="group" aria-label={t.who} data-picker="side">
+      {sides.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pick={s.key}>{s.button}</button>)}
+    </div>
+    <div class="rd-cta">
+      {sides.map((s, i) => <a class="r-btn r-btn-primary" href={s.url} data-show={`side:${s.key}`} hidden={i > 0}>{s.cta}</a>)}
+    </div>
+  </div>
+</section>
+<div class="r-wrap rd-legend">
+  <p class="rd-legend-title">{t.legendTitle}</p>
+  <ol>
+    {t.legend.map((l, i) => <li><span class="rd-legend-ring" data-ring={i} aria-hidden="true"></span><b>{l.label}</b><p>{l.text}</p></li>)}
+  </ol>
+</div>
+<script>
+  import { initPickers } from '../../../scripts/picker';
+  initPickers();
+</script>

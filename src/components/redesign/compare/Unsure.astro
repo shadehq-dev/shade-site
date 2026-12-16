@@ -1,0 +1,17 @@
+---
+// "Not sure which fits?"
+import { compare } from '../../../content/compare';
+import { href, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = compare[locale].unsure;
+---
+<section class="r-wrap r-section" aria-labelledby="unsure-title">
+  <div class="r-split">
+    <div class="r-stack-y"><h2 id="unsure-title" class="rx-status-title" set:html={t.title} /></div>
+    <div class="r-stack-y r-gap-5">
+      <p class="r-lead">{t.lead}</p>
+      <div class="r-actions"><a class="r-btn r-btn-primary" href={href(locale, 'help')}>{t.ask}</a><a class="r-btn r-btn-ghost" href={href(locale, 'product')}>{t.see}</a></div>
+    </div>
+  </div>
+</section>

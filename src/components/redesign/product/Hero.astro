@@ -1,0 +1,24 @@
+---
+// Product hero: title, jump links and the three rings.
+import { product } from '../../../content/product';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = product[Astro.props.locale].hero;
+const anchors = ['pr-data', 'pr-mods', 'pr-build'];
+const chipPos = [[325, 115], [325, 325], [115, 325], [115, 115]];
+const tilePos = [[440, 220], [0, 220]];
+---
+<section class="r-wrap pr-hero" aria-labelledby="pr-title">
+  <div class="r-stack-y r-gap-5">
+    <h1 id="pr-title" class="rx-title rx-title-page" set:html={t.title} />
+    <p class="r-lead">{t.lead}</p>
+    <nav class="pr-jump" aria-label={t.jumpLabel}>{t.jump.map((j, i) => <a href={`#${anchors[i]}`}>{j}</a>)}</nav>
+  </div>
+  <div class="pr-rings" aria-hidden="true">
+    <div class="pr-ring pr-r3"><span class="pr-lbl pr-mono">{t.rings.outer}</span></div>
+    <div class="pr-ring pr-r2"><span class="pr-lbl pr-mono">{t.rings.mid}</span></div>
+    <div class="pr-core"><span class="pr-mono">{t.rings.core}</span></div>
+    {t.chips.map((c, i) => <span class={i === 3 ? 'pr-chip is-own' : 'pr-chip'} style={`left: ${chipPos[i]![0]}px; top: ${chipPos[i]![1]}px`}>{c}</span>)}
+    {t.tiles.map((c, i) => <span class="pr-tile" style={`left: ${tilePos[i]![0]}px; top: ${tilePos[i]![1]}px`}>{c}</span>)}
+  </div>
+</section>

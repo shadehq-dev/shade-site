@@ -1,0 +1,23 @@
+---
+// "The rules come with it": a day's log at a sample business.
+import { home } from '../../../content/home';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = home[Astro.props.locale].rules;
+---
+<section class="r-wrap r-section" aria-labelledby="vh-rules">
+  <div class="vh-rules">
+    <div class="r-stack-y r-gap-5">
+      <p class="r-eyebrow">{t.eyebrow}</p>
+      <h2 id="vh-rules" class="r-h2">{t.title}</h2>
+      <p class="r-lead">{t.lead}</p>
+    </div>
+    <div class="vh-log-card">
+      <div class="vh-log-bar"><b>{t.logName}</b><span>{t.logDay}</span></div>
+      <ol class="vh-log">
+        {t.log.map(([time, who, what]) => <li><span>{time}</span><b>{who}</b><span>{what}</span></li>)}
+        <li class="is-no"><span>{t.refusedTime}</span><b>{t.refusedWho}</b><span>{t.refusedWhat} <em>{t.refused}</em></span></li>
+      </ol>
+    </div>
+  </div>
+</section>

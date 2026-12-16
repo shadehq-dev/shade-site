@@ -28,6 +28,10 @@ interface Props {
    * for the site's defaults (the built-in not-found message).
    */
   layout?: Layout | null | undefined
+  /** A class for `<html>` (the redesign's `r` scopes its tokens to it). */
+  htmlClass?: string
+  /** The `main`'s id, which the skip link targets (the redesign's is `main`). */
+  mainId?: string
   /**
    * The page's interactions as published: written once with the header's and footer's, since a page has one
    * interactions script (the page's own tree is rendered without them).
@@ -35,7 +39,7 @@ interface Props {
   interactions?: unknown
 }
 
-const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own } = Astro.props
+const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own, htmlClass, mainId = 'content' } = Astro.props
 const layout = given === undefined ? await defaultLayout(locale, alternates, { preview }) : given
 // A prerendered page leaves the header's and footer's per-visitor parts (server islands) to render per request.
 const accountApi = { SHADE_API_URL, ...(SHADE_ACCOUNT_URL ? { SHADE_ACCOUNT_URL } : {}) }
@@ -75,7 +79,7 @@ const stylesFile = fileCss ? stylesFilePath(fileCss) : null
 ---
 
 <!doctype html>
-<html lang={locale} data-shade-mode={mode}>
+<html lang={locale} class={htmlClass} data-shade-mode={mode}>
   <head>
     <meta charset="utf-8" />
     {/* With dark colours: the visitor's chosen mode before the page draws (allowed by its hash in the page's policy). */}
@@ -128,9 +132,9 @@ const stylesFile = fileCss ? stylesFilePath(fileCss) : null
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#content">{site.words.skipLink}</a>
+    <a class="skip-link" href={`#${mainId}`}>{site.words.skipLink}</a>
     {header && <ShadeTree result={header.result} accountApi={accountApi} />}
-    <main id="content" tabindex="-1" data-pagefind-body={noindex ? undefined : true}>
+    <main id={mainId} tabindex="-1" data-pagefind-body={noindex ? undefined : true}>
       <slot />
     </main>
     {footer && <ShadeTree result={footer.result} accountApi={accountApi} />}

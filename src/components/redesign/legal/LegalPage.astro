@@ -1,0 +1,42 @@
+---
+// Security, Licence and Privacy share this layout: hero, contents, "in short", numbered sections.
+import Site from '../../../layouts/Site.astro';
+import { changed, legal, type LegalDoc } from '../../../content/legal';
+import { meta } from '../../../content/meta';
+import { href, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale; page: 'security' | 'licence' | 'privacy'; doc: LegalDoc }
+const { locale, page, doc } = Astro.props;
+const t = legal[locale];
+const m = meta[locale][page];
+---
+<Site locale={locale} page={page} title={m.title} description={m.description}>
+  <section class="lg-hero r-dots" aria-labelledby={`${page}-title`}>
+    <div class="r-wrap">
+      <p class="r-eyebrow">{t.eyebrow}</p>
+      <h1 id={`${page}-title`} class="rx-title rx-title-page" set:html={doc.title} />
+      <p class="r-lead">{doc.lead}</p>
+      <p class="lg-meta">{t.lastChanged} <time datetime={changed[page].iso}>{changed[page][locale]}</time></p>
+    </div>
+  </section>
+  <div class="r-wrap lg-layout">
+    <nav class="lg-toc" aria-label={t.toc}>
+      <p class="r-eyebrow" aria-hidden="true">{t.toc}</p>
+      <ol>{doc.sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ol>
+    </nav>
+    <article class="lg-doc">
+      <aside class="lg-short" aria-label={t.short}>
+        <p class="r-eyebrow" aria-hidden="true">{t.short}</p>
+        <p set:html={doc.short} />
+      </aside>
+      {doc.sections.map((s, i) => (
+        <section id={s.id} class="lg-sec" aria-labelledby={`${s.id}-h`}>
+          <h2 id={`${s.id}-h`}><span class="lg-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{s.title}</h2>
+          <Fragment set:html={s.html} />
+        </section>
+      ))}
+      <nav class="lg-others" aria-label={t.others}>
+        {doc.others.map((o) => <a class="lg-other" href={href(locale, o)}><span>{t.names[o]}</span><i aria-hidden="true">&rarr;</i></a>)}
+      </nav>
+    </article>
+  </div>
+</Site>

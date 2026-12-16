@@ -1,0 +1,18 @@
+---
+// "Start with what you run": three first doors.
+import Arrow from '../Arrow.astro';
+import { home } from '../../../content/home';
+import { href, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = home[locale].start;
+---
+<section class="r-band" aria-labelledby="vh-start">
+  <div class="r-wrap r-section">
+    <div class="r-stack-y r-gap-3 r-mb-7"><h2 id="vh-start" class="r-h2">{t.title}</h2><p class="r-lead r-measure">{t.lead}</p></div>
+    <div class="r-grid-3">
+      {t.doors.map((d) => <article class="r-card vh-door"><h3 class="r-h3">{d.title}</h3><p>{d.text}</p><ul class="r-chips vh-door-mods" aria-label={t.modulesLabel}>{d.mods.map((m) => <li>{m}</li>)}</ul></article>)}
+    </div>
+    <p class="r-mt-5 r-small">{t.more} <a class="r-link" href={href(locale, 'product')}>{t.moreLink} <Arrow /></a></p>
+  </div>
+</section>

@@ -1,0 +1,21 @@
+---
+// 03 · what you build: frontends, apps and AI, on the same rules.
+import { product } from '../../../content/product';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = product[Astro.props.locale].build;
+---
+<section class="r-band" aria-labelledby="pr-build">
+  <div class="r-wrap r-section">
+    <div class="r-stack-y r-gap-3 r-mb-7"><p class="pr-mono">{t.eyebrow}</p><h2 id="pr-build" class="r-h2">{t.title}</h2><p class="r-lead r-measure">{t.lead}</p></div>
+    <div class="pr-builds">
+      {t.cards.map((c) => <article class="pr-build"><p class="pr-mono">{c.tag}</p><h3>{c.title}</h3><p>{c.text}</p></article>)}
+      <article class="pr-build is-ai"><p class="pr-mono">{t.ai.tag}</p><h3>{t.ai.title}</h3><p>{t.ai.text}</p>
+        <ul class="pr-rules">
+          {t.ai.rules.map(([a, b]) => <li><span>{a}</span><em>{b}</em></li>)}
+          <li><span>{t.ai.never[0]}</span><em class="is-no">{t.ai.never[1]}</em></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>

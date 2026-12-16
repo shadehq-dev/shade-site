@@ -1,0 +1,18 @@
+---
+// "Open to sponsors"; the list shows once there are sponsors.
+import { approach } from '../../../content/approach';
+import { sponsors } from '../../../content/home';
+import { links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = approach[Astro.props.locale].sponsors;
+---
+<section class="r-wrap r-section" aria-labelledby="sponsors-title">
+  <div class="r-split">
+    <h2 id="sponsors-title" class="r-h2">{t.title}</h2>
+    <div class="r-stack-y r-gap-5">
+      <p class="r-lead">{t.lead}</p>
+      {sponsors.length > 0 && <ul class="r-chips" aria-label={t.listLabel}>{sponsors.map((s) => <li>{s}</li>)}</ul>}
+      <div class="r-actions"><a class="r-btn r-btn-ghost" href={links.github}>{t.contact}</a></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,43 @@
+---
+// "What do you need?": one answer at a time, picked with pressed buttons.
+import { help } from '../../../content/help';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = help[Astro.props.locale].need;
+---
+<section id="need" class="r-wrap r-section" aria-labelledby="need-title">
+  <div class="r-stack-y r-gap-4 r-mb-6">
+    <h2 id="need-title" class="rx-status-title" set:html={t.title} />
+  </div>
+  <div class="rx-tabs" role="group" aria-label={t.groupLabel} data-picker="need">
+    {t.list.map((n, i) => <button type="button" class="rx-tab" aria-pressed={i === 0 ? 'true' : 'false'} data-pick={n.key}>{n.label}</button>)}
+  </div>
+  <div aria-live="polite">
+    {t.list.map((n, i) => (
+      <div class="rx-vs" data-show={`need:${n.key}`} hidden={i > 0}>
+        <div class="rx-stage">
+          <div class="rx-stage-back" aria-hidden="true"></div>
+          <div class="rx-stage-front">
+            <div class="rx-stage-top"><span>{t.top}</span><span>{n.where}</span></div>
+            <div class="rx-need">
+              <h3 class="rx-need-title">{n.title}</h3>
+              <p class="rx-vs-text r-p-0">{n.text}</p>
+              {n.href && <a class="r-btn r-btn-primary" href={n.href}>{n.where}</a>}
+              {!n.href && n.placeholder && <p><span class="r-placeholder">{n.placeholder}</span></p>}
+            </div>
+          </div>
+        </div>
+        {n.bring.length > 0 && (
+          <div class="rx-vs-other">
+            <p class="r-eyebrow">{t.bring}</p>
+            <ol class="rx-bring">{n.bring.map((b) => <li>{b}</li>)}</ol>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+</section>
+<script>
+  import { initPickers } from '../../../scripts/picker';
+  initPickers();
+</script>

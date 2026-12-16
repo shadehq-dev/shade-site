@@ -1,0 +1,23 @@
+---
+// Product, in either language.
+import Site from '../../../layouts/Site.astro';
+// After Site, so these rules come after redesign.css.
+import '../../../styles/product.css';
+import Hero from './Hero.astro';
+import YourData from './YourData.astro';
+import Modules from './Modules.astro';
+import Build from './Build.astro';
+import Fit from './Fit.astro';
+import { meta } from '../../../content/meta';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = meta[locale].product;
+---
+<Site locale={locale} page="product" title={m.title} description={m.description}>
+  <Hero locale={locale} />
+  <YourData locale={locale} />
+  <Modules locale={locale} />
+  <Build locale={locale} />
+  <Fit locale={locale} />
+</Site>

@@ -1,0 +1,18 @@
+---
+// "Any framework, or none."
+import Stage from '../Stage.astro';
+import { developers } from '../../../content/developers';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = developers[Astro.props.locale].front;
+---
+<section class="r-band" aria-labelledby="front-title">
+  <div class="r-wrap r-section r-split">
+    <div class="r-stack-y">
+      <h2 id="front-title" class="r-h2">{t.title}</h2>
+      <p class="r-lead">{t.lead}</p>
+      <ul class="r-chips">{t.packages.map((p) => <li>{p}</li>)}</ul>
+    </div>
+    <Stage top={t.top} label={t.label} code={t.code} />
+  </div>
+</section>

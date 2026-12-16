@@ -1,0 +1,15 @@
+---
+// Approach hero: the name spelt out.
+import { approach } from '../../../content/approach';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = approach[Astro.props.locale].hero;
+---
+<section class="rx-hero r-dots" aria-labelledby="approach-title">
+  <div class="r-wrap rx-hero-in">
+    <div class="r-stack-y r-gap-5">
+      <h1 id="approach-title" class="rx-title rx-title-page"><span class="rx-acro">{t.acronym.map(([l, rest]) => <Fragment>{l}<em>{rest}</em></Fragment>)}</span></h1>
+      <p class="r-lead">{t.lead}</p>
+    </div>
+  </div>
+</section>

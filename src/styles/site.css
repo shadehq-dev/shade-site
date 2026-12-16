@@ -1,0 +1,90 @@
+/* Additions to the design's CSS for the real pages (not in the artboards). */
+body { margin: 0; }
+.r [hidden] { display: none !important; }
+#main:focus { outline: none; }
+
+/* Two-state icons, swapped by the state the scripts set. */
+.r-i-day { display: none; }
+.r.is-day .r-i-night { display: none; }
+.r.is-day .r-i-day { display: block; }
+.r-i-open { display: none; }
+[aria-expanded="true"] > .r-i-open { display: block; }
+[aria-expanded="true"] > .r-i-closed { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.r { scroll-behavior: smooth; }
+}
+
+
+/* Anchored headings clear the sticky header. */
+.r [id] { scroll-margin-top: 88px; }
+
+/* Footer: the rule above the legal line spans the full width; the text keeps the design's 96ch measure. */
+.r-foot-legal { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+.r-foot-legal .r-legal { margin-top: 0; padding-top: 0; border-top: 0; max-width: none; }
+
+/* Home hero: both calls to action share one grid cell, and the inactive one keeps its space
+   (invisible, so not focusable or read), so the bar keeps its width when the side switches. */
+.rd-cta { display: grid; }
+.rd-cta > * { grid-area: 1 / 1; }
+.r .rd-cta > [hidden] { display: inline-flex !important; visibility: hidden; }
+
+/* Outlined words (transparent fill + stroke) vanish when selected; give them a solid fill in the selection. */
+.r h1 em::selection, .r h2 em::selection, .rx-vs-title em::selection, .rx-num::selection, .vh-card > span::selection {
+  color: var(--text-highlighted); -webkit-text-fill-color: var(--text-highlighted);
+}
+
+/* Touch targets: at least 44px (the design has 40px here). */
+.r-foot li a, .r-nav a, .r-lp-btn, .r-head-cta { min-height: 44px; }
+.rx-mail { display: inline-flex; align-items: center; min-height: 44px; }
+/* The product hero ring is wider than the page between the breakpoints; clip it. */
+.pr-hero { overflow-x: clip; }
+.lg-toc a, .lg-others a { display: inline-flex; align-items: center; min-height: 44px; }
+.r .pr-mod-toggle { min-height: 44px; }
+
+/* Main nav, from 1100px: a Product menu (Overview, Compare, Approach, each with a hint) and three plain links. */
+.r-nav-group { position: relative; display: flex; }
+.r-nav-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--s-3) 0 var(--s-4); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text); font: 500 var(--fs-small)/1 var(--font-sans); cursor: pointer; }
+.r-nav-btn:hover, .r-nav-btn[aria-expanded="true"], .r-nav-btn.is-current { color: var(--text-highlighted); background: var(--bg-elevated); }
+.r-nav-btn > svg { transition: transform 0.15s; }
+.r-nav-btn[aria-expanded="true"] > svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .r-nav-btn > svg { transition: none; } }
+.r-nav-panel { position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; width: 300px; list-style: none; margin: 0; padding: var(--s-2); display: grid; gap: 2px; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--bg-elevated); box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }
+.r .r-nav-panel a { display: grid; gap: 2px; justify-items: start; align-content: center; min-height: 56px; padding: var(--s-2) var(--s-3); border-radius: calc(var(--radius) - 4px); }
+/* Hover is a light wash; the current page gets the drawer's dot after its name, so the two never look alike. */
+.r .r-nav-panel a:hover { background: color-mix(in srgb, var(--text-highlighted) 7%, transparent); }
+.r-nav-panel b, .r-drawer b { font-weight: 500; color: var(--text-highlighted); }
+.r-nav-panel span, .r-drawer li span { font-size: var(--fs-xs); line-height: var(--lh-xs); color: var(--text-muted); }
+
+/* The menu below 1100px: the same two groups under small headings, then the language switch and the button. */
+.r-drawer { display: grid; gap: var(--s-5); padding-block: var(--s-4) var(--s-5); border-top: 1px solid var(--rule); }
+.r-drawer-group { display: grid; gap: var(--s-2); }
+.r-drawer ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.r-drawer-group a { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 52px; padding-block: var(--s-2); border-bottom: 1px solid var(--rule); text-decoration: none; }
+.r-drawer-group li:first-child a { border-top: 1px solid var(--rule); }
+.r-drawer-group b { font-size: var(--fs-prose); }
+.r-drawer-group li span { text-align: right; }
+.r-drawer-group a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.r-nav-panel a[aria-current="page"] b::after, .r-drawer-group a[aria-current="page"] b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: var(--s-3); vertical-align: middle; border-radius: var(--radius-pill); background: var(--text-highlighted); }
+.r-drawer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.r-drawer-foot .r-btn { flex: 1 1 180px; }
+.r-drawer .r-seg { display: inline-flex; padding: 2px; border: 1px solid var(--rule); border-radius: var(--radius-pill); }
+.r-seg a { display: inline-grid; place-items: center; min-width: 52px; min-height: 44px; border-radius: var(--radius-pill); color: var(--text-muted); font: 500 var(--fs-xs)/1 var(--font-mono); letter-spacing: 0.04em; text-decoration: none; }
+.r-seg a:hover { color: var(--text-highlighted); }
+.r-seg a[aria-current="true"] { background: var(--bg-elevated); color: var(--text-highlighted); }
+@media (min-width: 1100px) { .r-drawer { display: none; } }
+
+/* Without JavaScript (no .js on <html>): the menu, drawer and mode buttons cannot work, so they are hidden.
+   Below 1100px the drawer shows open under the header; above it a plain link switches language. */
+.r:not(.js) [data-popup-btn], .r:not(.js) [data-navgroup-btn], .r:not(.js) [data-drawer-btn], .r:not(.js) [data-mode-btn] { display: none !important; }
+.r.js .r-nojs { display: none !important; }
+@media (max-width: 1099.98px) {
+  .r:not(.js) .r-drawer[hidden] { display: grid !important; }
+}
+
+/* Geist, self-hosted (SIL Open Font License, public/fonts/OFL.txt). */
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+/* A command in a note, such as the SDK quick start. */
+.r-note code { display: block; font-family: var(--font-mono); color: var(--text-highlighted); overflow-x: auto; white-space: nowrap; }

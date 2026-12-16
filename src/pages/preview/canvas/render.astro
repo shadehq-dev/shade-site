@@ -8,9 +8,9 @@ import { SHADE_API_URL } from 'astro:env/server'
 import { ShadeNodes } from '@shadestack/astro/tree'
 import { canvasHeaders, readCanvasRequest } from '@shadestack/client/canvas'
 import { ShadeApiError } from '@shadestack/core/sdk'
-import { draftMediaIds } from '../../../lib/draft-media'
-import { renderPage } from '../../../lib/page'
-import { shade } from '../../../lib/shade'
+import { draftMediaIds } from '../../../lib/draft-media.ts'
+import { renderPage } from '../../../lib/page.ts'
+import { shade } from '../../../lib/shade.ts'
 
 export const prerender = false
 

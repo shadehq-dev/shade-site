@@ -1,0 +1,17 @@
+---
+// 02 · modules: the official modules and your own.
+import ModuleCard from './ModuleCard.astro';
+import { product } from '../../../content/product';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = product[Astro.props.locale].mods;
+---
+<section class="r-wrap r-section" aria-labelledby="pr-mods">
+  <div class="r-stack-y r-gap-3 r-mb-7"><p class="pr-mono">{t.eyebrow}</p><h2 id="pr-mods" class="r-h2">{t.title}</h2><p class="r-lead r-measure">{t.lead}</p></div>
+  <div class="pr-mods-big">{t.big.map((m) => <ModuleCard mod={m} big nextLabel={t.next} />)}</div>
+  <div class="pr-mods-small">{t.small.map((m) => <ModuleCard mod={m} nextLabel={t.next} />)}</div>
+</section>
+<script>
+  import { initModuleCards } from '../../../scripts/product';
+  initModuleCards();
+</script>

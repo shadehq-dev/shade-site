@@ -1,0 +1,18 @@
+---
+// "Boring where it should be": the stack in six cards.
+import { developers } from '../../../content/developers';
+import { links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = developers[Astro.props.locale].parts;
+---
+<section class="r-band" aria-labelledby="parts-title">
+  <div class="r-wrap r-section">
+    <div class="r-stack-y r-mb-6">
+      <h2 id="parts-title" class="r-h2">{t.title}</h2>
+      <p class="r-lead r-measure">{t.leadBefore}<a class="r-link" href={links.docs}>{t.leadLink}</a>{t.leadAfter}</p>
+    </div>
+    <div class="r-grid-3">
+      {t.cards.map((c, i) => <article class="r-card"><span class="rx-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3 class="r-h3">{c.title}</h3><p>{c.text}</p></article>)}
+    </div>
+  </div>
+</section>

@@ -10,8 +10,8 @@ import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../layouts/Base.astro'
 import { PREVIEW_MESSAGES, previewTheme, readContentPreview } from '@shadestack/client/preview'
 import { hasMainHeading, type PublishedTheme } from '@shadestack/client/render'
-import { renderPage } from '../lib/page'
-import { shade } from '../lib/shade'
+import { renderPage } from '../lib/page.ts'
+import { shade } from '../lib/shade.ts'
 
 export const prerender = false
 

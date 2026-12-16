@@ -9,8 +9,8 @@ import { ShadeTree } from '@shadestack/astro/tree'
 import type { GetStaticPaths } from 'astro'
 import Base from '../layouts/Base.astro'
 import { hasMainHeading } from '@shadestack/client/render'
-import { renderPage } from '../lib/page'
-import { notFoundPages, shade } from '../lib/shade'
+import { renderPage } from '../lib/page.ts'
+import { notFoundPages, shade } from '../lib/shade.ts'
 
 export const getStaticPaths = (async () => {
   const [pages, redirects, notFound] = await Promise.all([shade.pages(), shade.redirects(), notFoundPages()])

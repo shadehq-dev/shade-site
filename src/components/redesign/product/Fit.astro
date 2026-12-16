@@ -1,0 +1,12 @@
+---
+// "See whether it fits."
+import { product } from '../../../content/product';
+import { href, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = product[locale].fit;
+---
+<section class="r-wrap r-section pr-fit" aria-labelledby="pr-fit">
+  <h2 id="pr-fit" class="r-h2">{t.title}</h2>
+  <div class="r-actions"><a class="r-btn r-btn-primary" href={href(locale, 'compare')}>{t.compare}</a><a class="r-btn r-btn-ghost" href={href(locale, 'help')}>{t.ask}</a></div>
+</section>

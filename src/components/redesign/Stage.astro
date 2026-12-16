@@ -1,0 +1,13 @@
+---
+// The design's "stage": a card with a small top bar and a code block.
+// `code` may hold the design's <b>/<i> highlighting, so it is set as HTML.
+interface Props { top: string[]; label: string; code: string }
+const { top, label, code } = Astro.props;
+---
+<div class="rx-stage">
+  <div class="rx-stage-back" aria-hidden="true"></div>
+  <div class="rx-stage-front">
+    <div class="rx-stage-top"><span>{top[0]}</span><span>{top[1]}</span></div>
+    <pre class="rx-term" aria-label={label} set:html={code} />
+  </div>
+</div>

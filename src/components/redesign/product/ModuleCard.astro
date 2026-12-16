@@ -1,0 +1,18 @@
+---
+// One module card. On a phone (with JavaScript) its heading becomes a button that opens the body.
+interface Props { mod: { key: string; name: string; status: string; what: string; items: string[]; next?: string }; big?: boolean; nextLabel: string }
+const { mod, big = false, nextLabel } = Astro.props;
+const cls = ['pr-mod', big && 'is-big', mod.key === 'own' && 'is-own'].filter(Boolean).join(' ');
+const id = `pr-m-${mod.key}`;
+---
+<article class={cls}>
+  <h3 class="pr-mod-h">
+    <button type="button" class="pr-mod-toggle" aria-expanded="false" aria-controls={id} data-mod-toggle><span class="pr-mod-name">{mod.name}</span><span class="pr-mono">{mod.status}</span><svg class="pr-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></button>
+    <span class="pr-mod-static"><span class="pr-mod-name">{mod.name}</span><span class="pr-mono">{mod.status}</span></span>
+  </h3>
+  <div class="pr-mod-body" id={id}>
+    <p class="pr-what">{mod.what}</p>
+    <ul>{mod.items.map((i) => <li>{i}</li>)}</ul>
+    {mod.next && <p class="pr-next"><span class="pr-mono">{nextLabel}</span> {mod.next}</p>}
+  </div>
+</article>

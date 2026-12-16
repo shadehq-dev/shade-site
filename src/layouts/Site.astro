@@ -1,0 +1,46 @@
+---
+// The redesign's page shell (from shade-site-static), rendered inside SHADE's Base.astro: Base brings the SEO
+// tags, hreflang, the consent banner and the CSP; with layout={null} its own header and footer stay off, and the
+// redesign's Header and Footer below are the page's chrome. `class="r"` on <html> scopes the redesign's tokens;
+// the inline mode script sets `is-day` before paint (Base's own mode script sets data-shade-mode, which the
+// redesign's CSS does not read).
+import Base from './Base.astro'
+import Header from '../components/redesign/Header.astro'
+import Footer from '../components/redesign/Footer.astro'
+import { getSiteData } from '../lib/shade.ts'
+import { href, type Locale, type PageKey } from '../lib/i18n.ts'
+
+interface Props {
+  locale: Locale
+  page: PageKey | null // null for the 404
+  title: string
+  description: string
+}
+const { locale, page, title, description } = Astro.props
+const site = await getSiteData(locale)
+const origin = site.settings.siteUrl.replace(/\/+$/, '')
+const seo = {
+  title: `${title} · ${site.settings.siteName}`,
+  description,
+  canonical: page ? origin + href(locale, page) : '',
+  noindex: page === null,
+  image: null,
+  structuredData: []
+}
+const alternates = page
+  ? Object.fromEntries((['en', 'nl'] as const).map(l => [l, origin + href(l, page)]))
+  : {}
+---
+<Base site={site} seo={seo} locale={locale} alternates={alternates} layout={null} htmlClass="r" mainId="main">
+  <script slot="head" is:inline>
+    (function () {
+      var d = document.documentElement, m = null
+      try { m = localStorage.getItem('shade-site-mode') } catch (e) { m = null }
+      var day = m === 'day' || (m !== 'night' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches)
+      if (day) d.classList.add('is-day')
+    })()
+  </script>
+  <Header locale={locale} page={page} />
+  <slot />
+  <Footer locale={locale} page={page} />
+</Base>

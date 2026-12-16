@@ -1,0 +1,16 @@
+---
+// "Your data, on a server you choose."
+import { home } from '../../../content/home';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = home[Astro.props.locale].data;
+---
+<section class="r-band" aria-labelledby="vh-yours">
+  <div class="r-wrap r-section r-split">
+    <div class="r-stack-y"><h2 id="vh-yours" class="r-h2">{t.title}</h2></div>
+    <div class="r-stack-y r-gap-6">
+      <div class="r-prose"><p>{t.text}</p></div>
+      <ul class="r-list">{t.list.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ul>
+    </div>
+  </div>
+</section>
