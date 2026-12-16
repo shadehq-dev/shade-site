@@ -9,6 +9,10 @@ import Header from '../components/redesign/Header.astro'
 import Footer from '../components/redesign/Footer.astro'
 import { getSiteData } from '../lib/shade.ts'
 import { href, type Locale, type PageKey } from '../lib/i18n.ts'
+// The redesign's styles, in the order the static repo's shell loads them.
+import '../styles/redesign.css'
+import '../styles/redesign-loud.css'
+import '../styles/site.css'
 
 interface Props {
   locale: Locale
