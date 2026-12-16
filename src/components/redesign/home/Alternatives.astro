@@ -1,0 +1,16 @@
+---
+// "A fair look at the usual alternatives."
+import Arrow from '../Arrow.astro';
+import { home } from '../../../content/home';
+import { href, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = home[locale].alternatives;
+---
+<section class="r-wrap r-section" aria-labelledby="vh-replaces">
+  <div class="r-stack-y r-mb-7"><h2 id="vh-replaces" class="r-h2">{t.title}</h2></div>
+  <div class="r-grid-3">
+    {t.cards.map((c) => <article class="r-card"><h3 class="r-h3">{c.title}</h3><p>{c.text}</p><p class="r-wins"><b>{c.when}</b>{c.whenText}</p></article>)}
+  </div>
+  <div class="r-mt-5"><a class="r-link" href={href(locale, 'compare')}>{t.link} <Arrow /></a></div>
+</section>

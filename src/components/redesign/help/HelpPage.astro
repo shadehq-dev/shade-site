@@ -1,0 +1,15 @@
+---
+// Help, in either language.
+import Site from '../../../layouts/Site.astro';
+import Hero from './Hero.astro';
+import Need from './Need.astro';
+import { meta } from '../../../content/meta';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = meta[locale].help;
+---
+<Site locale={locale} page="help" title={m.title} description={m.description}>
+  <Hero locale={locale} />
+  <Need locale={locale} />
+</Site>

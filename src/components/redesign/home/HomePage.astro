@@ -1,0 +1,29 @@
+---
+// Home, in either language.
+import Site from '../../../layouts/Site.astro';
+// After Site, so these rules come after redesign.css and win over its generic ones.
+import '../../../styles/home-next.css';
+import Hero from './Hero.astro';
+import Rules from './Rules.astro';
+import Start from './Start.astro';
+import YourCode from './YourCode.astro';
+import YourData from './YourData.astro';
+import Alternatives from './Alternatives.astro';
+import Young from './Young.astro';
+import End from './End.astro';
+import { meta } from '../../../content/meta';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = meta[locale].home;
+---
+<Site locale={locale} page="home" title={m.title} description={m.description}>
+  <Hero locale={locale} />
+  <Rules locale={locale} />
+  <Start locale={locale} />
+  <YourCode locale={locale} />
+  <YourData locale={locale} />
+  <Alternatives locale={locale} />
+  <Young locale={locale} />
+  <End locale={locale} />
+</Site>

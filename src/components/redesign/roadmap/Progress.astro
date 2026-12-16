@@ -1,0 +1,21 @@
+---
+// Progress to 0.1.0, counted from the items.
+import { roadmap, progress } from '../../../content/roadmap';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = roadmap[Astro.props.locale].progress;
+const p = progress();
+---
+<section class="r-band" aria-labelledby="progress-title">
+  <div class="r-wrap r-section r-split">
+    <div class="r-stack-y">
+      <h2 id="progress-title" class="r-h2">{t.title}</h2>
+      <p class="r-lead">{t.lead}</p>
+    </div>
+    <div class="rx-meter" role="group" aria-label={t.label}>
+      <p class="rx-meter-count"><b>{p.done}</b> <em>{t.of} {p.total} {t.done}</em></p>
+      <div class="rx-meter-bar" aria-hidden="true"><i style={`width: ${p.percent}%`}></i></div>
+      <p class="r-note">{t.note}</p>
+    </div>
+  </div>
+</section>

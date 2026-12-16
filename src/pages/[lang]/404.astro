@@ -2,7 +2,7 @@
 /** The not-found page in each visible other language, at `/<language>/404.html` (known issue 3.7). */
 import type { GetStaticPaths } from 'astro'
 import NotFoundPage from '../../components/NotFoundPage.astro'
-import { getSiteData } from '../../lib/shade'
+import { getSiteData } from '../../lib/shade.ts'
 
 export const getStaticPaths = (async () => {
   const site = await getSiteData()

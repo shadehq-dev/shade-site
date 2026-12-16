@@ -1,0 +1,24 @@
+---
+// "Write only what's yours": the core and your module, side by side.
+import { home } from '../../../content/home';
+import { href, links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = home[locale].code;
+---
+<section class="r-wrap r-section" aria-labelledby="vh-yours-code">
+  <div class="vh-rules">
+    <div class="r-stack-y r-gap-5">
+      <p class="r-eyebrow">{t.eyebrow}</p>
+      <h2 id="vh-yours-code" class="r-h2">{t.title}</h2>
+      <p class="r-lead">{t.lead}</p>
+      <ul class="r-chips" aria-label={t.chipsLabel}>{t.chips.map((c) => <li>{c}</li>)}</ul>
+      <div class="r-actions"><a class="r-btn r-btn-primary" href={links.docs}>{t.docs}</a><a class="r-btn r-btn-ghost" href={href(locale, 'developers')}>{t.devs}</a></div>
+    </div>
+    <div class="vh-beside" aria-hidden="true">
+      <div><span class="rd-mono">{t.core.tag}</span><b>{t.core.title}</b><p>{t.core.text}</p></div>
+      <div class="vh-beside-sdk"><i></i><span class="rd-mono">{t.sdk}</span><i></i></div>
+      <div class="is-yours"><span class="rd-mono">{t.yours.tag}</span><b>{t.yours.title}</b><p>{t.yours.text}</p></div>
+    </div>
+  </div>
+</section>

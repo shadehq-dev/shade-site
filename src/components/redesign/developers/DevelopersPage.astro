@@ -1,0 +1,26 @@
+---
+// Developers, in either language.
+import Site from '../../../layouts/Site.astro';
+import Hero from './Hero.astro';
+import Prose from './Prose.astro';
+import Module from './Module.astro';
+import Frontend from './Frontend.astro';
+import Parts from './Parts.astro';
+import Young from './Young.astro';
+import { developers } from '../../../content/developers';
+import { meta } from '../../../content/meta';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = meta[locale].developers;
+const t = developers[locale];
+---
+<Site locale={locale} page="developers" title={m.title} description={m.description}>
+  <Hero locale={locale} />
+  <Prose id="pitch-title" title={t.pitch.title} paras={t.pitch.paras} band />
+  <Prose id="ai-title" title={t.ai.title} paras={t.ai.paras} />
+  <Module locale={locale} />
+  <Frontend locale={locale} />
+  <Parts locale={locale} />
+  <Young locale={locale} />
+</Site>

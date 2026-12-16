@@ -1,0 +1,213 @@
+import type { Copy } from '../lib/i18n.ts';
+
+// Home. Strings with markup (<em>) are rendered as HTML.
+const en = {
+  hero: {
+    ringOuter: 'what you build',
+    ringMid: 'modules',
+    chips: ['Bookings', 'Shop', 'Website', 'Payments', 'Forms', 'Analytics', 'Editorial', 'Your module'],
+    tiles: ['voorbeeld.nl', 'Shop front', 'Your app', 'AI-built tool', 'Internal tool', 'Booking page'],
+    reads: ['reads pages', 'reads stock', 'reads accounts', 'with permission', 'reads orders', 'reads calendar'],
+    core: 'your data',
+    title: 'Everything reads from <em>one place.</em>',
+    who: 'Who is reading',
+    biz: { button: 'I run a business', lead: 'Your website, bookings and customers in one place, and yours to take with you.', cta: 'Find someone to set it up' },
+    dev: { button: 'I build for one', lead: 'Sign-in, permissions, privacy and the business rules built in. You write only what is yours.', cta: 'Read the docs' },
+    // What the rings mean, in the order data, modules, what you build.
+    legendTitle: 'SHADE is one open-source base for your business, in three rings.',
+    flowTitle: 'SHADE is one open-source base for your business.',
+    legend: [
+      { label: 'Your data', text: 'Customers, orders, bookings and pages in one database, on a server you choose. Take it with you whenever you like.' },
+      { label: 'Modules', text: 'Switch on what you need: a shop, bookings, a website, forms and more. Every official module is free.' },
+      { label: 'What you build', text: 'Your site, an app or a tool an AI wrote all read from the same data, and only what they are allowed to.' },
+    ],
+  },
+  rules: {
+    eyebrow: 'A day at Voorbeeld Studio',
+    title: 'The rules come with it.',
+    lead: 'Everything that reads or changes the business goes through the same checks: who may do what, what gets logged, how long records are kept. That holds for your own code too, and for code an AI wrote.',
+    logName: 'voorbeeld studio',
+    logDay: 'today',
+    log: [
+      ['10:30', 'website', 'new page published'],
+      ['10:31', 'bookings', 'Sat 10:30 booked, reminder planned'],
+      ['10:31', 'shop', 'order 2026-0142, VAT 21%, invoice numbered'],
+      ['10:32', 'your app', 'stock count updated'],
+    ],
+    refusedTime: '10:33',
+    refusedWho: 'tool an AI wrote',
+    refused: 'refused, no permission',
+    refusedWhat: 'tried to read the customer list:',
+  },
+  start: {
+    title: 'Start with what you run.',
+    lead: 'Start with one part. Everything you add later uses the same customers, orders and records.',
+    modulesLabel: 'Modules',
+    doors: [
+      { title: 'A shop', text: 'Products, stock and orders, with invoices numbered the way the tax office expects.', mods: ['Shop', 'Payments'] },
+      { title: 'Bookings', text: 'Appointments, opening hours and reminders, without double bookings.', mods: ['Bookings', 'Payments'] },
+      { title: 'A website', text: 'Pages from the visual editor or any frontend, with forms and an inbox.', mods: ['Website', 'Forms'] },
+    ],
+    more: 'Ten official modules, all free, and room for your own.',
+    moreLink: 'Everything in it',
+  },
+  code: {
+    eyebrow: 'For developers',
+    title: "Write only what's yours.",
+    lead: 'Your code is a module beside the core, on the same public SDK the official modules use. SHADE updates without touching it, and the next developer takes over only your part.',
+    chipsLabel: 'Already there when you start',
+    chips: ['Sign-in and accounts', 'Permissions', 'Audit log', 'Privacy tools', 'Tested backups', 'VAT and invoice numbers'],
+    docs: 'Read the docs',
+    devs: 'For developers',
+    core: { tag: 'shade', title: 'The core', text: 'The same image everywhere. It updates on its own schedule, and the rules come with each update.' },
+    sdk: 'public SDK',
+    yours: { tag: 'yours', title: 'Your module', text: "Only what's particular to the business, written by you or an AI." },
+  },
+  data: {
+    title: 'Your data, on a server you choose.',
+    text: 'Nothing in your setup calls an outside service until you switch that on. If your developer moves on, the next one picks up where they left off. If you change host, everything moves with you: the database, your media, the exact version you run and the modules you use.',
+    list: [
+      ['No licence keys', 'Nothing stops working if a subscription lapses.'],
+      ['Every official module is free', 'All ten, under Apache-2.0.'],
+      ['Anyone may host it', 'A developer, an agency, a host, or you. No partnership or permission needed.'],
+    ],
+  },
+  alternatives: {
+    title: 'A fair look at the usual alternatives.',
+    cards: [
+      { title: 'WordPress with a pile of plugins', text: 'In SHADE the shop, bookings and website come from one project, built to work together, and all free.', when: 'Stay with WordPress when', whenText: 'you need something very specific. It has thousands of plugins; SHADE has ten official ones.' },
+      { title: 'A custom build only one developer understands', text: 'The same fit through modules and your own frontend, on an open, documented base any competent developer can pick up.', when: 'Build custom when', whenText: 'your needs are truly unusual.' },
+      { title: 'A stack of SaaS subscriptions', text: 'One place, your customers in one list instead of three, and no monthly fee per tool.', when: 'Keep SaaS when', whenText: 'you want nobody to set up or run anything.' },
+    ],
+    link: 'The full comparison',
+  },
+  young: {
+    eyebrow: 'Where it stands',
+    title: 'SHADE is <em>young.</em>',
+    lead: "No setup has a long track record in production yet. If you start now, you're early, and we'd rather you knew that up front. Work is paused for now, so these steps have no dates yet.",
+    small: 'Most owners never install it themselves: a developer, an agency or a host sets it up.',
+    smallLink: 'For developers and hosts',
+    top: ['shade · 0.1.0', 'not released yet'],
+    steps: [
+      { cls: 'is-done', title: 'Ten official modules', text: 'From the shop to Dutch services.', when: 'Built' },
+      { cls: 'is-next', title: 'A first real setup', text: 'On a real server that stays running, where the security tests can run.', when: 'Next' },
+      { cls: '', title: 'Outside penetration test', text: 'By an independent tester, on that setup.', when: 'Then' },
+      { cls: '', title: 'Version 0.1.0', text: 'The first stable release. Until then, pre-releases on npm under the next tag.', when: 'After that' },
+    ],
+  },
+  end: {
+    title: 'One place, <em>yours to keep.</em>',
+    start: 'Get started',
+    code: 'See the code',
+    sponsors: 'Supported by',
+    sponsorsLabel: 'Sponsors',
+  },
+};
+
+export const home: Copy<typeof en> = {
+  en,
+  nl: {
+    hero: {
+      ringOuter: 'wat je bouwt',
+      ringMid: 'modules',
+      chips: ['Afspraken', 'Winkel', 'Website', 'Betalingen', 'Formulieren', 'Statistieken', 'Redactie', 'Je eigen module'],
+      tiles: ['voorbeeld.nl', 'Winkelpagina', 'Je app', 'Tool gebouwd met AI', 'Interne tool', 'Afsprakenpagina'],
+      reads: ['leest pagina’s', 'leest voorraad', 'leest accounts', 'met toestemming', 'leest bestellingen', 'leest agenda'],
+      core: 'je gegevens',
+      title: 'Alles leest uit <em>één plek.</em>',
+      who: 'Wie leest er',
+      biz: { button: 'Ik heb een bedrijf', lead: 'Je website, afspraken en klanten op één plek, en mee te nemen waar je wilt.', cta: 'Vind iemand die het opzet' },
+      dev: { button: 'Ik bouw voor een bedrijf', lead: 'Inloggen, rechten, privacy en de bedrijfsregels zitten erin. Jij schrijft alleen wat van jou is.', cta: 'Lees de documentatie' },
+      legendTitle: 'SHADE is één open-source basis voor je bedrijf, in drie ringen.',
+      flowTitle: 'SHADE is één open-source basis voor je bedrijf.',
+      legend: [
+        { label: 'Je gegevens', text: 'Klanten, bestellingen, afspraken en pagina’s in één database, op een server die jij kiest. Neem het mee wanneer je wilt.' },
+        { label: 'Modules', text: 'Zet aan wat je nodig hebt: een winkel, afspraken, een website, formulieren en meer. Elke officiële module is gratis.' },
+        { label: 'Wat je bouwt', text: 'Je site, een app of een tool die een AI schreef: ze lezen allemaal dezelfde gegevens, en alleen wat ze mogen zien.' },
+      ],
+    },
+    rules: {
+      eyebrow: 'Een dag bij Voorbeeld Studio',
+      title: 'De regels komen mee.',
+      lead: 'Alles wat het bedrijf leest of wijzigt gaat door dezelfde controles: wie wat mag, wat er wordt vastgelegd, hoe lang gegevens bewaard blijven. Dat geldt ook voor je eigen code, en voor code die een AI schreef.',
+      logName: 'voorbeeld studio',
+      logDay: 'vandaag',
+      log: [
+        ['10:30', 'website', 'nieuwe pagina gepubliceerd'],
+        ['10:31', 'afspraken', 'za 10:30 geboekt, herinnering gepland'],
+        ['10:31', 'winkel', 'bestelling 2026-0142, btw 21%, factuur genummerd'],
+        ['10:32', 'je app', 'voorraad bijgewerkt'],
+      ],
+      refusedTime: '10:33',
+      refusedWho: 'tool gebouwd met AI',
+      refused: 'geweigerd, geen toegang',
+      refusedWhat: 'wilde de klantenlijst lezen:',
+    },
+    start: {
+      title: 'Begin bij wat je doet.',
+      lead: 'Kies eerst één onderdeel. Alles wat je later toevoegt gebruikt dezelfde klanten, bestellingen en gegevens.',
+      modulesLabel: 'Modules',
+      doors: [
+        { title: 'Een winkel', text: 'Producten, voorraad en bestellingen, met facturen genummerd zoals de Belastingdienst verwacht.', mods: ['Winkel', 'Betalingen'] },
+        { title: 'Afspraken', text: 'Afspraken, openingstijden en herinneringen, zonder dubbele boekingen.', mods: ['Afspraken', 'Betalingen'] },
+        { title: 'Een website', text: "Pagina's uit de visuele editor of elke frontend, met formulieren en een inbox.", mods: ['Website', 'Formulieren'] },
+      ],
+      more: 'Tien officiële modules, allemaal gratis, en ruimte voor je eigen modules.',
+      moreLink: 'Alles wat erin zit',
+    },
+    code: {
+      eyebrow: 'Voor ontwikkelaars',
+      title: 'Schrijf alleen wat van jou is.',
+      lead: 'Je code is een module naast de kern, op dezelfde openbare SDK die de officiële modules gebruiken. SHADE werkt zichzelf bij zonder jouw code aan te raken, en de volgende ontwikkelaar neemt alleen jouw deel over.',
+      chipsLabel: 'Er al vanaf het begin',
+      chips: ['Inloggen en accounts', 'Rechten', 'Auditlog', 'Privacytools', 'Geteste back-ups', 'Btw en factuurnummers'],
+      docs: 'Lees de docs',
+      devs: 'Voor ontwikkelaars',
+      core: { tag: 'shade', title: 'De kern', text: 'Overal hetzelfde image. Het wordt bijgewerkt in een eigen ritme, en de regels komen met elke update mee.' },
+      sdk: 'openbare SDK',
+      yours: { tag: 'van jou', title: 'Jouw module', text: 'Alleen wat bijzonder is aan het bedrijf, geschreven door jou of een AI.' },
+    },
+    data: {
+      title: 'Je gegevens, op een server die jij kiest.',
+      text: 'Je installatie stuurt niets naar een externe dienst tot je dat zelf aanzet. Stopt je ontwikkelaar, dan gaat de volgende verder waar die stopte. Wissel je van host, dan gaat alles mee: de database, je media, de precieze versie die je draait en de modules die je gebruikt.',
+      list: [
+        ['Geen licentiesleutels', 'Niets stopt als een abonnement afloopt.'],
+        ['Elke officiële module is gratis', 'Alle tien, onder Apache-2.0.'],
+        ['Iedereen mag het hosten', 'Een ontwikkelaar, een bureau, een host, of jij. Geen partnerschap of toestemming nodig.'],
+      ],
+    },
+    alternatives: {
+      title: 'Een eerlijke blik op de gangbare alternatieven.',
+      cards: [
+        { title: 'WordPress met een stapel plugins', text: 'In SHADE komen de winkel, afspraken en website uit één project, gebouwd om samen te werken, en allemaal gratis.', when: 'Blijf bij WordPress als', whenText: 'je iets heel specifieks nodig hebt. Het heeft duizenden plugins; SHADE heeft er tien officiële.' },
+        { title: 'Maatwerk dat maar één ontwikkelaar begrijpt', text: 'Net zo op maat, via modules en je eigen frontend, op een open, gedocumenteerde basis die elke goede ontwikkelaar kan oppakken.', when: 'Kies maatwerk als', whenText: 'je behoeften echt ongewoon zijn.' },
+        { title: 'Een stapel SaaS-abonnementen', text: 'Eén plek, je klanten in één lijst in plaats van drie, en geen maandbedrag per tool.', when: 'Houd SaaS als', whenText: 'je wilt dat niemand iets hoeft in te richten of te draaien.' },
+      ],
+      link: 'De hele vergelijking',
+    },
+    young: {
+      eyebrow: 'Waar het staat',
+      title: 'SHADE is <em>jong.</em>',
+      lead: 'Nog geen installatie heeft een lange staat van dienst in productie. Begin je nu, dan ben je er vroeg bij, en dat weet je liever vooraf. Het werk ligt even stil, dus deze stappen hebben nog geen datum.',
+      small: 'De meeste eigenaren installeren het nooit zelf: een ontwikkelaar, een bureau of een host richt het in.',
+      smallLink: 'Voor ontwikkelaars en hosts',
+      top: ['shade · 0.1.0', 'nog niet uitgebracht'],
+      steps: [
+        { cls: 'is-done', title: 'Tien officiële modules', text: 'Van de winkel tot Nederlandse diensten.', when: 'Gebouwd' },
+        { cls: 'is-next', title: 'Een eerste echte installatie', text: 'Op een echte server die blijft draaien, waar de beveiligingstests kunnen draaien.', when: 'Hierna' },
+        { cls: '', title: 'Externe pentest', text: 'Door een onafhankelijke tester, op die installatie.', when: 'Daarna' },
+        { cls: '', title: 'Versie 0.1.0', text: 'De eerste stabiele release. Tot dan pre-releases op npm onder de tag next.', when: 'Dan' },
+      ],
+    },
+    end: {
+      title: 'Eén plek, <em>die van jou blijft.</em>',
+      start: 'Aan de slag',
+      code: 'Bekijk de code',
+      sponsors: 'Gesteund door',
+      sponsorsLabel: 'Sponsors',
+    },
+  },
+};
+
+/** Names shown under "Supported by". Empty for now, so the block is hidden. */
+export const sponsors: string[] = [];

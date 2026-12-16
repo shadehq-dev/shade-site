@@ -1,0 +1,35 @@
+---
+// The list: four lanes, filtered by part.
+import { roadmap, items, statuses, type Area } from '../../../content/roadmap';
+import { links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = roadmap[locale].board;
+const areas = Object.keys(t.areas) as Area[];
+---
+<section class="r-wrap r-section" aria-labelledby="board-title" data-roadmap>
+  <h2 id="board-title" class="r-h2">{t.title}</h2>
+  <div class="rx-tabs r-mt-5" role="group" aria-label={t.groupLabel}>
+    <button type="button" class="rx-tab" aria-pressed="true" data-area-pick="all">{t.all}</button>
+    {areas.map((a) => <button type="button" class="rx-tab" aria-pressed="false" data-area-pick={a}>{t.areas[a]}</button>)}
+  </div>
+  <div class="rx-lanes" aria-live="polite">
+    {statuses.map((s) => {
+      const list = items.filter((i) => i.status === s);
+      return (
+        <section class={`rx-lane is-${s}`} aria-labelledby={`lane-${s}`} data-lane>
+          <h3 id={`lane-${s}`} class="rx-lane-head"><span>{t.lanes[s]}</span><em data-count>{list.length}</em></h3>
+          <ul class="rx-lane-list">
+            {list.map((i) => <li class="rx-item" data-area={i.area}><b>{i[locale][0]}</b><p>{i[locale][1]}</p><span class="rx-item-meta"><span>{t.areas[i.area]}</span><span>{t.releases[i.release]}</span></span></li>)}
+          </ul>
+          <p class="r-note" data-empty hidden={list.length > 0}>{t.empty}</p>
+        </section>
+      );
+    })}
+  </div>
+  <div class="r-actions r-mt-5"><a class="r-btn r-btn-ghost" href={`${links.github}/issues?q=label%3Aroadmap`}>{t.vote}</a></div>
+</section>
+<script>
+  import { initRoadmap } from '../../../scripts/roadmap';
+  initRoadmap();
+</script>

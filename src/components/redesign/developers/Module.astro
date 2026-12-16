@@ -1,0 +1,19 @@
+---
+// "A module is one file to start."
+import Stage from '../Stage.astro';
+import { developers } from '../../../content/developers';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = developers[Astro.props.locale].module;
+---
+<section class="r-wrap r-section" aria-labelledby="module-title">
+  <div class="r-split">
+    <div class="r-stack-y">
+      <h2 id="module-title" class="r-h2">{t.title}</h2>
+      <p class="r-lead">{t.lead}</p>
+      <p class="r-note">{t.note}</p>
+      <p class="r-note">{t.install} <code>npm i @shadestack/module-sdk@next</code></p>
+    </div>
+    <Stage top={t.top} label={t.label} code={t.code} />
+  </div>
+</section>

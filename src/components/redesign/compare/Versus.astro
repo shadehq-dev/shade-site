@@ -1,0 +1,32 @@
+---
+// SHADE against one alternative at a time, picked with pressed buttons.
+import { compare } from '../../../content/compare';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = compare[Astro.props.locale].vs;
+---
+<section class="r-wrap r-section" aria-labelledby="vs-title">
+  <h2 id="vs-title" class="r-sr">{t.heading}</h2>
+  <div class="rx-tabs" role="group" aria-label={t.groupLabel} data-picker="vs">
+    {t.list.map((v, i) => <button type="button" class="rx-tab" aria-pressed={i === 0 ? 'true' : 'false'} data-pick={v.key}>{v.label}</button>)}
+  </div>
+  <div aria-live="polite">
+    {t.list.map((v, i) => (
+      <div data-show={`vs:${v.key}`} hidden={i > 0}>
+        <div class="rx-vs-head">
+          <p class="rx-vs-title">SHADE <em>{t.or}</em> {v.title}</p>
+          <p class="r-lead">{v.sub}</p>
+        </div>
+        <div class="rx-vs">
+          <div class="rx-vs-card is-shade"><p class="rx-vs-label">{t.withShade}</p><p class="rx-vs-text">{v.shade}</p></div>
+          <div class="rx-vs-card"><p class="rx-vs-label">{v.otherLabel}</p><p class="rx-vs-text">{v.other}</p></div>
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="r-note r-mt-5">{t.written}</p>
+</section>
+<script>
+  import { initPickers } from '../../../scripts/picker';
+  initPickers();
+</script>

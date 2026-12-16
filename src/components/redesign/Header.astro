@@ -1,0 +1,92 @@
+---
+// The site header: logo, the main nav (folded into a drawer below 1100px), the language menu,
+// the light/dark switch, the "Get started" button and the menu button. Markup and classes from the design.
+import Logo from './Logo.astro';
+import { layout } from '../../content/layout.ts';
+import { href, links, type Locale, type PageKey } from '../../lib/i18n.ts';
+
+interface Props { locale: Locale; page: PageKey | null }
+const { locale, page } = Astro.props;
+const t = layout[locale];
+// Two groups: the Product menu (pages about the product) and the rest as plain links.
+const item = (k: PageKey & keyof typeof t.nav) => ({ key: k, label: t.nav[k], url: href(locale, k), current: page === k });
+const productKeys = ['product', 'compare', 'approach'] as const;
+const product = productKeys.map((k) => ({ ...item(k), label: k === 'product' ? t.productMenu.overview : t.nav[k], hint: t.productMenu.hints[k] }));
+const productCurrent = product.some((p) => p.current);
+const rest = (['developers', 'roadmap', 'help'] as const).map(item);
+const target: PageKey = page ?? 'home';
+const langs = [
+  { code: 'en' as const, name: 'English', short: 'EN', url: href('en', target) },
+  { code: 'nl' as const, name: 'Nederlands', short: 'NL', url: href('nl', target) },
+];
+const other = langs.find((l) => l.code !== locale);
+---
+<a class="r-skip" href="#main">{t.skip}</a>
+<header class="r-head">
+  <div class="r-wrap r-head-in">
+    <a href={href(locale, 'home')} class="r-logo" aria-label={t.home}><Logo id="r-logo-head" width={101} height={24} /></a>
+    <nav class="r-nav" aria-label={t.mainNav}>
+      <div class="r-nav-group" data-navgroup>
+        <button type="button" class:list={['r-nav-btn', { 'is-current': productCurrent }]} aria-expanded="false" aria-controls="r-nav-product" data-navgroup-btn>
+          {t.nav.product}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <ul id="r-nav-product" class="r-nav-panel" hidden data-navgroup-panel>
+          {product.map((p) => <li><a href={p.url} aria-current={p.current ? 'page' : undefined}><b>{p.label}</b><span>{p.hint}</span></a></li>)}
+        </ul>
+        {/* Without JavaScript the menu cannot open: its pages show as plain links. */}
+        {product.map((p) => <a class="r-nojs" href={p.url} aria-current={p.current ? 'page' : undefined}>{p.key === 'product' ? t.nav.product : p.label}</a>)}
+      </div>
+      {rest.map((n) => <a href={n.url} aria-current={n.current ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="r-tools">
+      <div class="r-lp" data-popup>
+        <button type="button" class="r-lp-btn" aria-expanded="false" aria-controls="r-lp-menu" data-popup-btn>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"></path></svg>
+          <span><span class="r-sr">{t.language}: </span>{t.languageCode}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <ul id="r-lp-menu" class="r-lp-menu" aria-label={t.language} hidden data-popup-panel>
+          {langs.map((l) => <li><a href={l.url} hreflang={l.code} lang={l.code} aria-current={l.code === locale ? 'true' : undefined}><span>{l.name}</span><em>{l.short}</em></a></li>)}
+        </ul>
+        {/* Without JavaScript the menu cannot open: a plain link to the other language instead. */}
+        {other && <a class="r-lp-btn r-nojs" href={other.url} hreflang={other.code} lang={other.code}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"></path></svg><span><span class="r-sr">{other.name}, </span>{other.short}</span></a>}
+      </div>
+      <button type="button" class="r-icon-btn" aria-label={t.light} aria-pressed="false" data-mode-btn>
+        <svg class="r-i-night" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="r-i-day" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+      </button>
+      <a class="r-btn r-btn-primary r-head-cta" href={links.docs}>{t.getStarted}</a>
+      <button type="button" class="r-icon-btn r-menu-btn" aria-label={t.menu} aria-expanded="false" aria-controls="r-drawer" data-drawer-btn>
+        <svg class="r-i-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 8h16M4 16h16"></path></svg>
+        <svg class="r-i-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="r-drawer" class="r-wrap r-drawer" aria-label={t.mainNav} hidden>
+    <div class="r-drawer-group">
+      <p class="r-eyebrow" id="r-drawer-product">{t.nav.product}</p>
+      <ul aria-labelledby="r-drawer-product">
+        {product.map((p) => <li><a href={p.url} aria-current={p.current ? 'page' : undefined}><b>{p.label}</b><span>{p.hint}</span></a></li>)}
+      </ul>
+    </div>
+    <div class="r-drawer-group">
+      <p class="r-eyebrow" id="r-drawer-more">{t.more}</p>
+      <ul aria-labelledby="r-drawer-more">
+        {rest.map((n) => <li><a href={n.url} aria-current={n.current ? 'page' : undefined}><b>{n.label}</b></a></li>)}
+      </ul>
+    </div>
+    <div class="r-drawer-foot">
+      <ul class="r-seg" aria-label={t.language}>
+        {langs.map((l) => <li><a href={l.url} hreflang={l.code} lang={l.code} aria-current={l.code === locale ? 'true' : undefined}><span class="r-sr">{l.name}, </span>{l.short}</a></li>)}
+      </ul>
+      <a class="r-btn r-btn-primary" href={links.docs}>{t.getStarted}</a>
+    </div>
+  </nav>
+</header>
+<script>
+  import { initHeader } from '../../scripts/header.ts';
+  import { initCarry } from '../../scripts/carry.ts';
+  initHeader();
+  initCarry();
+</script>

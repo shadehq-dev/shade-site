@@ -1,0 +1,28 @@
+---
+// "SHADE is young": where it stands, as steps to 0.1.0.
+import Arrow from '../Arrow.astro';
+import { home } from '../../../content/home';
+import { href, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = home[locale].young;
+---
+<section class="r-band" aria-labelledby="vh-young">
+  <div class="r-wrap r-section rx-build">
+    <div class="r-stack-y r-gap-5">
+      <p class="r-eyebrow">{t.eyebrow}</p>
+      <h2 id="vh-young" class="rx-status-title" set:html={t.title} />
+      <p class="r-lead">{t.lead}</p>
+      <p class="r-small">{t.small} <a class="r-link" href={href(locale, 'developers')}>{t.smallLink} <Arrow /></a></p>
+    </div>
+    <div class="rx-stage">
+      <div class="rx-stage-back" aria-hidden="true"></div>
+      <div class="rx-stage-front">
+        <div class="rx-stage-top"><span>{t.top[0]}</span><span>{t.top[1]}</span></div>
+        <ol class="rx-steps">
+          {t.steps.map((s) => <li class={s.cls || undefined}><span class="rx-dot" aria-hidden="true"></span><div><b>{s.title}</b><span>{s.text}</span></div><em>{s.when}</em></li>)}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

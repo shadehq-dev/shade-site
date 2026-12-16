@@ -1,0 +1,36 @@
+---
+// The site footer: brand line, four link columns and the legal line.
+import Logo from './Logo.astro';
+import { layout } from '../../content/layout.ts';
+import { href, links, type Locale, type PageKey } from '../../lib/i18n.ts';
+
+interface Props { locale: Locale; page: PageKey | null }
+const { locale, page } = Astro.props;
+const t = layout[locale];
+const f = t.footer;
+type Link = { label: string; url: string; key?: PageKey | undefined };
+const local = (key: PageKey, label: string, hash = ''): Link => ({ label, url: href(locale, key, hash), key: hash ? undefined : key });
+const columns: { title: string; links: Link[] }[] = [
+  { title: f.shade, links: [local('home', f.homeLink), local('product', t.nav.product), local('compare', t.nav.compare), local('approach', t.nav.approach), local('roadmap', t.nav.roadmap)] },
+  { title: f.build, links: [local('developers', t.nav.developers), { label: f.docs, url: links.docs }, { label: f.github, url: links.github }] },
+  { title: f.help, links: [local('help', f.help), { label: f.reportFlaw, url: links.security }, { label: f.issues, url: links.issues }] },
+  { title: f.legal, links: [local('licence', f.licence), local('privacy', f.privacy), local('security', f.security)] },
+];
+---
+<footer class="r-foot">
+  <div class="r-wrap">
+    <div class="r-foot-cols">
+      <div class="r-foot-brand">
+        <a href={href(locale, 'home')} class="r-logo" aria-label={t.home}><Logo id="r-logo-foot" width={93} height={22} /></a>
+        <p>{f.brand}</p>
+      </div>
+      {columns.map((c) => (
+        <nav aria-label={c.title}>
+          <h3>{c.title}</h3>
+          <ul>{c.links.map((l) => <li><a href={l.url} aria-current={l.key && l.key === page ? 'page' : undefined}>{l.label}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
+    <div class="r-foot-legal"><p class="r-legal">{f.legalLine}</p></div>
+  </div>
+</footer>

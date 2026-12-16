@@ -1,0 +1,18 @@
+---
+// Developers hero. The design's setup terminal is left out until the commands are verified.
+import { developers } from '../../../content/developers';
+import { links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = developers[Astro.props.locale].hero;
+---
+<section class="rx-hero r-dots" aria-labelledby="dev-title">
+  <div class="r-wrap rx-hero-in">
+    <div class="r-stack-y r-gap-5">
+      <p class="r-eyebrow">{t.eyebrow}</p>
+      <h1 id="dev-title" class="rx-title rx-title-page" set:html={t.title} />
+      <p class="r-lead">{t.lead}</p>
+      <div class="r-actions"><a class="r-btn r-btn-primary" href={links.docs}>{t.docs}</a><a class="r-btn r-btn-ghost" href={links.github}>{t.github}</a></div>
+      <p class="r-note">{t.note}</p>
+    </div>
+  </div>
+</section>

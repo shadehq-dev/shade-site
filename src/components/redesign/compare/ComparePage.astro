@@ -1,0 +1,19 @@
+---
+// Compare, in either language.
+import Site from '../../../layouts/Site.astro';
+import Hero from './Hero.astro';
+import Versus from './Versus.astro';
+import Speed from './Speed.astro';
+import Unsure from './Unsure.astro';
+import { meta } from '../../../content/meta';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = meta[locale].compare;
+---
+<Site locale={locale} page="compare" title={m.title} description={m.description}>
+  <Hero locale={locale} />
+  <Versus locale={locale} />
+  <Speed locale={locale} />
+  <Unsure locale={locale} />
+</Site>

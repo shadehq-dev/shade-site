@@ -1,0 +1,23 @@
+---
+// "On speed": what is served from a CDN and what runs on your setup.
+import { compare } from '../../../content/compare';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = compare[Astro.props.locale].speed;
+---
+<section class="r-band" aria-labelledby="speed-title">
+  <div class="r-wrap r-section r-split">
+    <div class="r-stack-y">
+      <h2 id="speed-title" class="r-h2">{t.title}</h2>
+      <p class="r-lead">{t.lead}</p>
+      <p class="r-note">{t.note}</p>
+    </div>
+    <div class="rx-stage">
+      <div class="rx-stage-back" aria-hidden="true"></div>
+      <div class="rx-stage-front" role="group" aria-label={t.label}>
+        <div class="rx-stage-top"><span>{t.top[0]}</span><span>{t.top[1]}</span></div>
+        <ul class="rx-perms">{t.rows.map((r) => <li class={r.cls || undefined}><b>{r.name}</b><em>{r.how}</em></li>)}</ul>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+---
+// Roadmap, in either language.
+import Site from '../../../layouts/Site.astro';
+import Hero from './Hero.astro';
+import Progress from './Progress.astro';
+import Board from './Board.astro';
+import Changes from './Changes.astro';
+import { meta } from '../../../content/meta';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const m = meta[locale].roadmap;
+---
+<Site locale={locale} page="roadmap" title={m.title} description={m.description}>
+  <Hero locale={locale} />
+  <Progress locale={locale} />
+  <Board locale={locale} />
+  <Changes locale={locale} />
+</Site>

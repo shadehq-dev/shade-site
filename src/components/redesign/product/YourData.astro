@@ -1,0 +1,15 @@
+---
+// 01 · your data: what every setup keeps, in three groups.
+import { product } from '../../../content/product';
+import type { Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = product[Astro.props.locale].data;
+---
+<section class="r-band" aria-labelledby="pr-data">
+  <div class="r-wrap r-section">
+    <div class="r-stack-y r-gap-3 r-mb-7"><p class="pr-mono">{t.eyebrow}</p><h2 id="pr-data" class="r-h2">{t.title}</h2><p class="r-lead r-measure">{t.lead}</p></div>
+    <div class="pr-groups">
+      {t.groups.map((g) => <div class="pr-group"><p class="pr-mono">{g.title}</p><ul class="pr-list">{g.items.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ul></div>)}
+    </div>
+  </div>
+</section>

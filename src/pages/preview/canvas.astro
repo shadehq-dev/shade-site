@@ -10,8 +10,8 @@ import { ShadeTree } from '@shadestack/astro/tree'
 import { canvasHeaders } from '@shadestack/client/canvas'
 import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../../layouts/Base.astro'
-import { renderPage } from '../../lib/page'
-import { shade } from '../../lib/shade'
+import { renderPage } from '../../lib/page.ts'
+import { shade } from '../../lib/shade.ts'
 
 export const prerender = false
 
@@ -39,7 +39,7 @@ const { site, result } = await renderPage(page, { edit: true, preview: true })
 </Base>
 
 <script>
-  import { startCanvas } from '../../scripts/canvas'
+  import { startCanvas } from '../../scripts/canvas.ts'
 
   const meta = document.querySelector<HTMLMetaElement>('meta[name="shade-canvas"]')
   if (meta?.dataset.adminOrigin) startCanvas(meta.dataset.adminOrigin)

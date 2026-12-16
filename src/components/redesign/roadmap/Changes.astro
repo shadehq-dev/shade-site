@@ -1,0 +1,16 @@
+---
+// Changes per release.
+import { roadmap } from '../../../content/roadmap';
+import { links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const t = roadmap[Astro.props.locale].changes;
+---
+<section class="r-band" aria-labelledby="changes-title">
+  <div class="r-wrap r-section r-split">
+    <h2 id="changes-title" class="r-h2">{t.title}</h2>
+    <div class="r-stack-y r-gap-5">
+      <p class="r-lead">{t.lead}</p>
+      <div class="r-actions"><a class="r-btn r-btn-ghost" href={links.changelog}>{t.follow}</a></div>
+    </div>
+  </div>
+</section>

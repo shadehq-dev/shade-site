@@ -1,0 +1,23 @@
+---
+// Six cards on how SHADE is built.
+import Arrow from '../Arrow.astro';
+import { approach } from '../../../content/approach';
+import { href, links, type Locale } from '../../../lib/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = approach[locale].how;
+---
+<section class="r-band" aria-label={t.label}>
+  <div class="r-wrap r-section">
+    <div class="r-grid-3">
+      {t.cards.map((c, i) => (
+        <article class="r-card">
+          <span class="rx-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h2 class="r-h3">{c.title}</h2>
+          <p>{c.text}{c.link && <Fragment> <a class="r-link" href={href(locale, 'help')}>{c.link} <Arrow /></a></Fragment>}</p>
+        </article>
+      ))}
+    </div>
+    <div class="r-actions r-mt-5"><a class="r-btn r-btn-primary" href={href(locale, 'product')}>{t.see}</a><a class="r-btn r-btn-ghost" href={links.github}>{t.follow}</a></div>
+  </div>
+</section>
