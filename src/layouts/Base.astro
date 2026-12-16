@@ -32,6 +32,8 @@ interface Props {
   htmlClass?: string
   /** The `main`'s id, which the skip link targets (the redesign's is `main`). */
   mainId?: string
+  /** Render Base's own skip link (the redesign brings its own). */
+  skipLink?: boolean
   /**
    * The page's interactions as published: written once with the header's and footer's, since a page has one
    * interactions script (the page's own tree is rendered without them).
@@ -39,7 +41,7 @@ interface Props {
   interactions?: unknown
 }
 
-const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own, htmlClass, mainId = 'content' } = Astro.props
+const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own, htmlClass, mainId = 'content', skipLink = true } = Astro.props
 const layout = given === undefined ? await defaultLayout(locale, alternates, { preview }) : given
 // A prerendered page leaves the header's and footer's per-visitor parts (server islands) to render per request.
 const accountApi = { SHADE_API_URL, ...(SHADE_ACCOUNT_URL ? { SHADE_ACCOUNT_URL } : {}) }
@@ -132,7 +134,7 @@ const stylesFile = fileCss ? stylesFilePath(fileCss) : null
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href={`#${mainId}`}>{site.words.skipLink}</a>
+    {skipLink && <a class="skip-link" href={`#${mainId}`}>{site.words.skipLink}</a>}
     {header && <ShadeTree result={header.result} accountApi={accountApi} />}
     <main id={mainId} tabindex="-1" data-pagefind-body={noindex ? undefined : true}>
       <slot />
