@@ -5,7 +5,6 @@
  */
 import { ConsentBanner, ConsentGate, ConsentSettingsLink } from '@shadestack/astro/site'
 import { ShadeTree } from '@shadestack/astro/tree'
-import '../styles/base.css'
 import { SHADE_API_URL, SHADE_ISLAND_URL, SHADE_ACCOUNT_URL } from 'astro:env/server'
 import { fontFacesCss, MODE_SCRIPT, mergeInteractions, startingMode, themeToCss, type PublishedSeo, type SiteData } from '@shadestack/client/render'
 import { defaultLayout, renderPart, siteStyles, stylesFileCss, type Layout } from '../lib/page'
@@ -35,13 +34,18 @@ interface Props {
   /** Render Base's own skip link (the redesign brings its own). */
   skipLink?: boolean
   /**
+   * Link the site's compiled styles file (`/styles/<hash>.css`, the instance theme and the website module's styles).
+   * The redesign pages bring their own styles instead and switch this off, like the static site they come from.
+   */
+  withStylesFile?: boolean
+  /**
    * The page's interactions as published: written once with the header's and footer's, since a page has one
    * interactions script (the page's own tree is rendered without them).
    */
   interactions?: unknown
 }
 
-const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own, htmlClass, mainId = 'content', skipLink = true } = Astro.props
+const { site, seo, preview = false, locale = site.locale, alternates = {}, layout: given, interactions: own, htmlClass, mainId = 'content', skipLink = true, withStylesFile = true } = Astro.props
 const layout = given === undefined ? await defaultLayout(locale, alternates, { preview }) : given
 // A prerendered page leaves the header's and footer's per-visitor parts (server islands) to render per request.
 const accountApi = { SHADE_API_URL, ...(SHADE_ACCOUNT_URL ? { SHADE_ACCOUNT_URL } : {}) }
@@ -74,9 +78,10 @@ const fontPreloads = [...new Set((site.fontFaces ?? []).map(face => face.url))].
 const theme = site.theme
 // The mode the page starts in when the theme names one (night, for SHADE's site); the visitor's choice replaces it.
 const mode = startingMode(theme)
-// One file every page shares and the browser keeps (`pages/styles/[hash].css.ts`): the theme's web fonts and
-// variables once, then the styles, which leave the theme's variables out; a preview keeps both in the page.
-const fileCss = preview ? '' : await stylesFileCss()
+// One file the page links and the browser keeps (`pages/styles/[hash].css.ts`): the theme's web fonts and
+// variables once, then the styles, which leave the theme's variables out; a preview keeps both in the page,
+// and a page with its own styles (the redesign) links none.
+const fileCss = preview || !withStylesFile ? '' : await stylesFileCss()
 const stylesFile = fileCss ? stylesFilePath(fileCss) : null
 ---
 

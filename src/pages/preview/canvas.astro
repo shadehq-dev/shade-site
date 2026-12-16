@@ -10,6 +10,7 @@ import { ShadeTree } from '@shadestack/astro/tree'
 import { canvasHeaders } from '@shadestack/client/canvas'
 import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../../layouts/Base.astro'
+import '../../styles/base.css' // Base no longer imports it; the pages that render SHADE content do
 import { renderPage } from '../../lib/page.ts'
 import { shade } from '../../lib/shade.ts'
 
