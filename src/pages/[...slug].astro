@@ -8,6 +8,7 @@ import { SHADE_API_URL, SHADE_ACCOUNT_URL } from 'astro:env/server'
 import { ShadeTree } from '@shadestack/astro/tree'
 import type { GetStaticPaths } from 'astro'
 import Base from '../layouts/Base.astro'
+import '../styles/base.css' // Base no longer imports it; the pages that render SHADE content do
 import { hasMainHeading } from '@shadestack/client/render'
 import { renderPage } from '../lib/page.ts'
 import { notFoundPages, shade } from '../lib/shade.ts'

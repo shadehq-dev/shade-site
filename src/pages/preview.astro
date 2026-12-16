@@ -8,6 +8,7 @@ import { SHADE_API_URL } from 'astro:env/server'
 import { ShadeTree } from '@shadestack/astro/tree'
 import { ShadeApiError } from '@shadestack/core/sdk'
 import Base from '../layouts/Base.astro'
+import '../styles/base.css' // Base no longer imports it; the pages that render SHADE content do
 import { PREVIEW_MESSAGES, previewTheme, readContentPreview } from '@shadestack/client/preview'
 import { hasMainHeading, type PublishedTheme } from '@shadestack/client/render'
 import { renderPage } from '../lib/page.ts'
