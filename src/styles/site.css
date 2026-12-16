@@ -88,3 +88,73 @@ body { margin: 0; }
 
 /* A command in a note, such as the SDK quick start. */
 .r-note code { display: block; font-family: var(--font-mono); color: var(--text-highlighted); overflow-x: auto; white-space: nowrap; }
+
+/* ---------- The consent banner in the redesign's language ----------
+   The shared banner CSS (@shadestack/client/consent.css) chains to the theme's variables, which the redesign
+   does not set; scoped to .r the banner takes the redesign's tokens instead, so it follows the light mode
+   (.is-day) with them. All three choices keep one shape — no choice is pushed — with "allow all" filled. */
+.r .shade-consent {
+  inset-inline: var(--s-4);
+  bottom: var(--s-4);
+  max-width: 34rem;
+  max-height: calc(100vh - 2 * var(--s-4));
+  padding: var(--s-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+  font: 400 var(--fs-prose)/var(--lh-prose) var(--font-sans);
+}
+.r .shade-consent__title { margin: 0 0 var(--s-2); font: 600 var(--fs-h3)/var(--lh-h3) var(--font-sans); color: var(--text-highlighted); }
+.r .shade-consent__intro { margin: 0 0 var(--s-4); color: var(--text-muted); }
+.r .shade-consent__list { gap: var(--s-3); margin: 0 0 var(--s-4); }
+.r .shade-consent__option { gap: var(--s-3); }
+.r .shade-consent__option input { margin-top: 0.25em; accent-color: var(--primary); }
+.r .shade-consent__option strong { color: var(--text-highlighted); font-weight: 600; }
+.r .shade-consent__description { font-size: var(--fs-small); color: var(--text-muted); }
+.r .shade-consent__details { margin: var(--s-1) 0 0 1.75em; font-size: var(--fs-small); color: var(--text-muted); }
+.r .shade-consent__details summary { cursor: pointer; color: var(--text); }
+.r .shade-consent__actions { gap: var(--s-2); }
+.r .shade-consent__button {
+  min-height: 48px;
+  padding: 0 var(--s-5);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-accented);
+  background: transparent;
+  color: var(--text-highlighted);
+  font: 500 var(--fs-ui)/var(--lh-ui) var(--font-sans);
+}
+.r .shade-consent__button:hover { background: var(--bg-muted); }
+.r .shade-consent__button[data-consent-action="all"] { background: var(--primary); border-color: transparent; color: var(--on-primary); }
+.r .shade-consent__button[data-consent-action="all"]:hover { opacity: 0.88; background: var(--primary); }
+.r .shade-consent__receipt { margin: 0 0 var(--s-3); font-size: var(--fs-small); color: var(--text-muted); }
+.r .shade-consent__receipt code { font-family: var(--font-mono); color: var(--text-highlighted); }
+.r .shade-consent__reopen {
+  inset-inline-start: var(--s-4);
+  bottom: var(--s-4);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: 500 var(--fs-small)/1 var(--font-sans);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+}
+.r .shade-consent__reopen:hover { color: var(--text-highlighted); }
+.r .shade-consent-settings { color: var(--text-muted); }
+.r .shade-consent-settings:hover { color: var(--text-highlighted); }
+
+/* An outside player or map behind consent: the notice card in the same language. */
+.r .shade-embed { border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-muted); color: var(--text); }
+.r .shade-embed__title { color: var(--text-highlighted); }
+.r .shade-embed__notice, .r .shade-embed__privacy { color: var(--text-muted); font-size: var(--fs-small); }
+.r .shade-embed__button {
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-accented);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: 500 var(--fs-ui)/var(--lh-ui) var(--font-sans);
+}
