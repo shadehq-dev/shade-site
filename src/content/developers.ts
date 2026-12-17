@@ -23,7 +23,7 @@ const en = {
     lead: "SHADE is one open-source base for a business: its customers, bookings, orders and content in one place, with sign-in, permissions and privacy built in. Build its website, app or tools on top, and write only what's particular to that business.",
     docs: 'Read the docs',
     github: 'GitHub',
-    note: 'Node 26, pnpm and Docker locally. Self-host in production with `shade install`: one container, Postgres and Valkey on one small server.',
+    note: 'Node 26, pnpm and Docker locally. Self-host in production with `shade install` on one small server: Caddy in front for HTTPS, with Postgres and Valkey beside it.',
   },
   pitch: {
     title: 'Yes, your client can take their setup elsewhere.',
@@ -88,7 +88,7 @@ export const developers: Copy<typeof en> = {
       lead: 'SHADE is één open-source basis voor een bedrijf: klanten, afspraken, bestellingen en content op één plek, met inloggen, rechten en privacy ingebouwd. Bouw de website, app of tools erbovenop, en schrijf alleen wat bijzonder is aan dat bedrijf.',
       docs: 'Lees de docs',
       github: 'GitHub',
-      note: 'Node 26, pnpm en Docker lokaal. Zelf hosten in productie met `shade install`: één container, Postgres en Valkey op één kleine server.',
+      note: 'Node 26, pnpm en Docker lokaal. Zelf hosten in productie met `shade install` op één kleine server: Caddy ervoor voor HTTPS, met Postgres en Valkey ernaast.',
     },
     pitch: {
       title: 'Ja, je klant kan zijn installatie gewoon meenemen.',

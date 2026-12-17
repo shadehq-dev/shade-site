@@ -6,7 +6,7 @@ const en = {
     ringOuter: 'what you build',
     ringMid: 'modules',
     chips: ['Bookings', 'Shop', 'Website', 'Payments', 'Forms', 'Analytics', 'Editorial', 'Your module'],
-    tiles: ['voorbeeld.nl', 'Shop front', 'Your app', 'AI-built tool', 'Internal tool', 'Booking page'],
+    tiles: ['voorbeeld.test', 'Shop front', 'Your app', 'AI-built tool', 'Internal tool', 'Booking page'],
     reads: ['reads pages', 'reads stock', 'reads accounts', 'with permission', 'reads orders', 'reads calendar'],
     core: 'your data',
     title: '<em>One base</em> for your business.',
@@ -23,10 +23,10 @@ const en = {
     ],
   },
   rules: {
-    eyebrow: 'A day at Voorbeeld Studio',
+    eyebrow: 'A day at Voorbeeld',
     title: 'The rules come with it.',
     lead: 'Everything that reads or changes the business goes through the same checks: who may do what, what gets logged, how long records are kept. That holds for your own code too, and for code an AI wrote.',
-    logName: 'voorbeeld studio',
+    logName: 'voorbeeld',
     logDay: 'today',
     log: [
       ['10:30', 'website', 'new page published'],
@@ -102,7 +102,7 @@ export const home: Copy<typeof en> = {
       ringOuter: 'wat je bouwt',
       ringMid: 'modules',
       chips: ['Afspraken', 'Winkel', 'Website', 'Betalingen', 'Formulieren', 'Statistieken', 'Redactie', 'Je eigen module'],
-      tiles: ['voorbeeld.nl', 'Winkelpagina', 'Je app', 'Tool gebouwd met AI', 'Interne tool', 'Afsprakenpagina'],
+      tiles: ['voorbeeld.test', 'Winkelpagina', 'Je app', 'Tool gebouwd met AI', 'Interne tool', 'Afsprakenpagina'],
       reads: ['leest pagina’s', 'leest voorraad', 'leest accounts', 'met toestemming', 'leest bestellingen', 'leest agenda'],
       core: 'je gegevens',
       title: '<em>Eén basis</em> voor je bedrijf.',
@@ -118,10 +118,10 @@ export const home: Copy<typeof en> = {
       ],
     },
     rules: {
-      eyebrow: 'Een dag bij Voorbeeld Studio',
+      eyebrow: 'Een dag bij Voorbeeld',
       title: 'De regels komen mee.',
       lead: 'Alles wat het bedrijf leest of wijzigt gaat door dezelfde controles: wie wat mag, wat er wordt vastgelegd, hoe lang gegevens bewaard blijven. Dat geldt ook voor je eigen code, en voor code die een AI schreef.',
-      logName: 'voorbeeld studio',
+      logName: 'voorbeeld',
       logDay: 'vandaag',
       log: [
         ['10:30', 'website', 'nieuwe pagina gepubliceerd'],
