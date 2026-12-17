@@ -1,6 +1,6 @@
 import type { Copy, Locale } from '../lib/i18n.ts';
 
-// Items checked against the repositories and decision records on 3 December 2026.
+// Items checked against the repositories and decision records on 17 December 2026 (after the restructure batches landed).
 export type Area = 'base' | 'shop' | 'bookings' | 'website' | 'modules' | 'release';
 export type Status = 'built' | 'building' | 'planned' | 'idea';
 export type Release = '0.1.0' | 'later' | 'needed';
@@ -23,7 +23,7 @@ export const items: Item[] = [
   { area: 'base', status: 'built', release: '0.1.0', en: ['Export your setup', 'Everything in your setup in one export, so your data is never stuck.'], nl: ['Je installatie exporteren', 'Alles uit je installatie in één export, zodat je gegevens nooit vastzitten.'] },
   { area: 'shop', status: 'built', release: '0.1.0', en: ['Discounts and promotions', 'Discount codes, automatic promotions and the lowest price of the past 30 days shown.'], nl: ['Kortingen en acties', 'Kortingscodes, automatische acties en de laagste prijs van de afgelopen 30 dagen getoond.'] },
   { area: 'release', status: 'building', release: '0.1.0', en: ['A first real setup', 'SHADE set up end to end on a real server and kept running. A temporary staging server served for testing and has been removed; this is not done yet.'], nl: ['Een eerste echte installatie', 'SHADE van begin tot eind ingericht op een echte server die blijft draaien. Een tijdelijke testserver is gebruikt om te testen en is weer verwijderd; dit is nog niet klaar.'] },
-  { area: 'base', status: 'building', release: '0.1.0', en: ['Programs beside SHADE', 'Separate services a module needs, run next to your setup. Rehearsed; their first release is next.'], nl: ['Programma’s naast SHADE', 'Losse diensten die een module nodig heeft, naast je installatie gedraaid. Al geoefend; hun eerste release volgt.'] },
+  { area: 'base', status: 'built', release: '0.1.0', en: ['Programs beside SHADE', 'Separate services a module needs, run next to your setup. Ported into shade/modules/ with every other module; their first release is next.'], nl: ['Programma’s naast SHADE', 'Losse diensten die een module nodig heeft, naast je installatie gedraaid. Net als elke andere module naar shade/modules/ verplaatst; hun eerste release volgt.'] },
   { area: 'release', status: 'built', release: '0.1.0', en: ['Code in the open', 'SHADE’s repositories public under the Apache License 2.0, scanned for secrets first, with checks on every change.'], nl: ['Code in het openbaar', 'De repositories van SHADE openbaar onder de Apache License 2.0, eerst gescand op geheimen, met controles bij elke wijziging.'] },
   { area: 'release', status: 'building', release: '0.1.0', en: ['Packages on npm', 'Pre-releases are on npm under the next tag. Still to come: 0.1.0, with packages and images built on GitHub with provenance.'], nl: ['Pakketten op npm', 'Pre-releases staan op npm onder de tag next. Nog te doen: 0.1.0, met pakketten en images gebouwd op GitHub met herkomstbewijs.'] },
   { area: 'website', status: 'building', release: '0.1.0', en: ['Sites on Cloudflare and Netlify', 'Your site built and served by either host, with the personal parts still coming from your setup. Built; not yet tried on a real deploy.'], nl: ['Sites op Cloudflare en Netlify', 'Je site gebouwd en geserveerd door een van beide hosts, met de persoonlijke delen nog steeds uit je installatie. Gebouwd; nog niet echt uitgerold.'] },
@@ -64,7 +64,7 @@ const en = {
   },
   progress: {
     title: 'On the way to 0.1.0.',
-    lead: "The first stable version. The code is public and pre-releases are out. What's built works today; what's left includes a real setup and an outside penetration test. Work is paused for now, so there's no date for it yet.",
+    lead: "The first stable version. The code is public and pre-releases are out on the next tag. What's built works today; what's left includes a real setup and an outside penetration test. The restructure batches have landed, and there's still no date for 0.1.0 yet.",
     label: 'Progress to 0.1.0',
     of: 'of',
     done: 'done',
@@ -96,7 +96,7 @@ export const roadmap: Copy<typeof en> = {
     },
     progress: {
       title: 'Op weg naar 0.1.0.',
-      lead: 'De eerste stabiele versie. De code is openbaar en er zijn pre-releases. Wat gebouwd is werkt vandaag; wat nog rest is onder meer een echte installatie en een externe pentest. Het werk ligt even stil, dus er is nog geen datum.',
+      lead: 'De eerste stabiele versie. De code is openbaar en er zijn pre-releases op de tag next. Wat gebouwd is werkt vandaag; wat nog rest is onder meer een echte installatie en een externe pentest. De herstructureringsbatches zijn geland, en er is nog steeds geen datum voor 0.1.0.',
       label: 'Voortgang naar 0.1.0',
       of: 'van',
       done: 'klaar',

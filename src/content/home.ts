@@ -75,7 +75,7 @@ const en = {
   young: {
     eyebrow: 'Where it stands',
     title: 'SHADE is <em>young.</em>',
-    lead: "No setup has a long track record in production yet. If you start now, you're early, and we'd rather you knew that up front. Work is paused for now, so these steps have no dates yet.",
+    lead: "No setup has a long track record in production yet. If you start now, you're early, and we'd rather you knew that up front. The restructure's module batches have landed, so the work is running again; these steps still have no dates yet.",
     small: 'Most owners never install it themselves: a developer, an agency or a host sets it up.',
     smallLink: 'For developers and hosts',
     top: ['shade · 0.1.0', 'not released yet'],
@@ -170,7 +170,7 @@ export const home: Copy<typeof en> = {
     young: {
       eyebrow: 'Waar het staat',
       title: 'SHADE is <em>jong.</em>',
-      lead: 'Nog geen installatie heeft een lange staat van dienst in productie. Begin je nu, dan ben je er vroeg bij, en dat weet je liever vooraf. Het werk ligt even stil, dus deze stappen hebben nog geen datum.',
+      lead: 'Nog geen installatie heeft een lange staat van dienst in productie. Begin je nu, dan ben je er vroeg bij, en dat weet je liever vooraf. De modulebatches van de herstructurering zijn geland, dus het werk loopt weer; deze stappen hebben nog steeds geen datum.',
       small: 'De meeste eigenaren installeren het nooit zelf: een ontwikkelaar, een bureau of een host richt het in.',
       smallLink: 'Voor ontwikkelaars en hosts',
       top: ['shade · 0.1.0', 'nog niet uitgebracht'],
