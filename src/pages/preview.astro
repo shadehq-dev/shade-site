@@ -30,7 +30,7 @@ for (const [name, value] of Object.entries(headers)) Astro.response.headers.set(
 const token = Astro.url.searchParams.get('token')
 if (!token) return new Response('Missing preview token', { status: 400, headers })
 
-// A page's draft comes with the website plugin's token. Any other link is core's (a release, or an entry's draft, on this
+// A page's draft comes with the website module's token. Any other link is core's (a release, or an entry's draft, on this
 // same route): when it holds the theme, the home page shows in that theme. Without one, the link is no use here.
 let page
 let theme: PublishedTheme | undefined

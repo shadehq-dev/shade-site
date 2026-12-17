@@ -6,7 +6,7 @@ const en = {
     ringOuter: 'what you build',
     ringMid: 'modules',
     chips: ['Bookings', 'Shop', 'Website', 'Payments', 'Forms', 'Analytics', 'Editorial', 'Your module'],
-    tiles: ['voorbeeld.nl', 'Shop front', 'Your app', 'AI-built tool', 'Internal tool', 'Booking page'],
+    tiles: ['voorbeeld.test', 'Shop front', 'Your app', 'AI-built tool', 'Internal tool', 'Booking page'],
     reads: ['reads pages', 'reads stock', 'reads accounts', 'with permission', 'reads orders', 'reads calendar'],
     core: 'your data',
     title: '<em>One base</em> for your business.',
@@ -23,10 +23,10 @@ const en = {
     ],
   },
   rules: {
-    eyebrow: 'A day at Voorbeeld Studio',
+    eyebrow: 'A day at Voorbeeld',
     title: 'The rules come with it.',
     lead: 'Everything that reads or changes the business goes through the same checks: who may do what, what gets logged, how long records are kept. That holds for your own code too, and for code an AI wrote.',
-    logName: 'voorbeeld studio',
+    logName: 'voorbeeld',
     logDay: 'today',
     log: [
       ['10:30', 'website', 'new page published'],
@@ -75,7 +75,7 @@ const en = {
   young: {
     eyebrow: 'Where it stands',
     title: 'SHADE is <em>young.</em>',
-    lead: "No setup has a long track record in production yet. If you start now, you're early, and we'd rather you knew that up front. Work is paused for now, so these steps have no dates yet.",
+    lead: "No setup has a long track record in production yet. If you start now, you're early, and we'd rather you knew that up front. The restructure's module batches have landed, so the work is running again; these steps still have no dates yet.",
     small: 'Most owners never install it themselves: a developer, an agency or a host sets it up.',
     smallLink: 'For developers and hosts',
     top: ['shade · 0.1.0', 'not released yet'],
@@ -102,7 +102,7 @@ export const home: Copy<typeof en> = {
       ringOuter: 'wat je bouwt',
       ringMid: 'modules',
       chips: ['Afspraken', 'Winkel', 'Website', 'Betalingen', 'Formulieren', 'Statistieken', 'Redactie', 'Je eigen module'],
-      tiles: ['voorbeeld.nl', 'Winkelpagina', 'Je app', 'Tool gebouwd met AI', 'Interne tool', 'Afsprakenpagina'],
+      tiles: ['voorbeeld.test', 'Winkelpagina', 'Je app', 'Tool gebouwd met AI', 'Interne tool', 'Afsprakenpagina'],
       reads: ['leest pagina’s', 'leest voorraad', 'leest accounts', 'met toestemming', 'leest bestellingen', 'leest agenda'],
       core: 'je gegevens',
       title: '<em>Eén basis</em> voor je bedrijf.',
@@ -118,10 +118,10 @@ export const home: Copy<typeof en> = {
       ],
     },
     rules: {
-      eyebrow: 'Een dag bij Voorbeeld Studio',
+      eyebrow: 'Een dag bij Voorbeeld',
       title: 'De regels komen mee.',
       lead: 'Alles wat het bedrijf leest of wijzigt gaat door dezelfde controles: wie wat mag, wat er wordt vastgelegd, hoe lang gegevens bewaard blijven. Dat geldt ook voor je eigen code, en voor code die een AI schreef.',
-      logName: 'voorbeeld studio',
+      logName: 'voorbeeld',
       logDay: 'vandaag',
       log: [
         ['10:30', 'website', 'nieuwe pagina gepubliceerd'],
@@ -170,7 +170,7 @@ export const home: Copy<typeof en> = {
     young: {
       eyebrow: 'Waar het staat',
       title: 'SHADE is <em>jong.</em>',
-      lead: 'Nog geen installatie heeft een lange staat van dienst in productie. Begin je nu, dan ben je er vroeg bij, en dat weet je liever vooraf. Het werk ligt even stil, dus deze stappen hebben nog geen datum.',
+      lead: 'Nog geen installatie heeft een lange staat van dienst in productie. Begin je nu, dan ben je er vroeg bij, en dat weet je liever vooraf. De modulebatches van de herstructurering zijn geland, dus het werk loopt weer; deze stappen hebben nog steeds geen datum.',
       small: 'De meeste eigenaren installeren het nooit zelf: een ontwikkelaar, een bureau of een host richt het in.',
       smallLink: 'Voor ontwikkelaars en hosts',
       top: ['shade · 0.1.0', 'nog niet uitgebracht'],

@@ -23,7 +23,7 @@ const en = {
     lead: "SHADE is one open-source base for a business: its customers, bookings, orders and content in one place, with sign-in, permissions and privacy built in. Build its website, app or tools on top, and write only what's particular to that business.",
     docs: 'Read the docs',
     github: 'GitHub',
-    note: 'Node 26, pnpm and Docker locally. In production: one container, Postgres and Valkey on one small server.',
+    note: 'Node 26, pnpm and Docker locally. Self-host in production with `shade install` on one small server: Caddy in front for HTTPS, with Postgres and Valkey beside it.',
   },
   pitch: {
     title: 'Yes, your client can take their setup elsewhere.',
@@ -41,8 +41,8 @@ const en = {
   },
   module: {
     title: 'A module is one file to start.',
-    lead: 'Name it, say what it may do, point at your routes. The owner sees its capabilities before switching it on. Official modules use the same public SDK.',
-    note: 'A trusted module runs inside the setup; any other runs in a sandbox.',
+    lead: 'Name it, say what it may do, point at your routes. The owner sees its capabilities before switching it on. Official modules use the same public SDK and live in shade/modules/ in the shade repository.',
+    note: 'A trusted module runs inside the setup; any other runs in a sandbox. Official modules reach an instance through the signed catalogue (catalogue.shadehq.dev), installed with the flavour chosen on the first run: website, shop, bookings or bare.',
     install: 'Get the SDK pre-release:',
     top: ['module.ts', 'one file to start'],
     label: 'A module file',
@@ -73,7 +73,7 @@ const en = {
   young: {
     eyebrow: 'The honest part',
     title: "You'd be <em>early.</em>",
-    lead: "SHADE is young. Version 0.1.0 isn't out yet, only pre-releases; the set of modules is small, and there's no production track record yet. Work is paused for now. Tell your clients that too; it's part of the deal.",
+    lead: "SHADE is young. Version 0.1.0 isn't out yet, only pre-releases on the next tag; the set of modules is small, and there's no production track record yet. The restructure batches have landed, so the work is running again. Tell your clients that too; it's part of the deal.",
     docs: 'Read the docs',
     community: 'Join the community',
   },
@@ -88,7 +88,7 @@ export const developers: Copy<typeof en> = {
       lead: 'SHADE is één open-source basis voor een bedrijf: klanten, afspraken, bestellingen en content op één plek, met inloggen, rechten en privacy ingebouwd. Bouw de website, app of tools erbovenop, en schrijf alleen wat bijzonder is aan dat bedrijf.',
       docs: 'Lees de docs',
       github: 'GitHub',
-      note: 'Node 26, pnpm en Docker lokaal. In productie: één container, Postgres en Valkey op één kleine server.',
+      note: 'Node 26, pnpm en Docker lokaal. Zelf hosten in productie met `shade install` op één kleine server: Caddy ervoor voor HTTPS, met Postgres en Valkey ernaast.',
     },
     pitch: {
       title: 'Ja, je klant kan zijn installatie gewoon meenemen.',
@@ -106,8 +106,8 @@ export const developers: Copy<typeof en> = {
     },
     module: {
       title: 'Een module begint als één bestand.',
-      lead: 'Geef hem een naam, zeg wat hij mag en verwijs naar je routes. De eigenaar ziet wat de module kan voordat hij hem aanzet. Officiële modules gebruiken dezelfde openbare SDK.',
-      note: 'Een vertrouwde module draait binnen de installatie; elke andere draait in een sandbox.',
+      lead: 'Geef hem een naam, zeg wat hij mag en verwijs naar je routes. De eigenaar ziet wat de module kan voordat hij hem aanzet. Officiële modules gebruiken dezelfde openbare SDK en staan in shade/modules/ in de shade-repository.',
+      note: 'Een vertrouwde module draait binnen de installatie; elke andere draait in een sandbox. Officiële modules bereiken een installatie via de gesigneerde catalogus (catalogue.shadehq.dev), geïnstalleerd met de flavour die bij de eerste run is gekozen: website, shop, bookings of bare.',
       install: 'Haal de pre-release van de SDK op:',
       top: ['module.ts', 'één bestand om te beginnen'],
       label: 'Een modulebestand',
@@ -138,7 +138,7 @@ export const developers: Copy<typeof en> = {
     young: {
       eyebrow: 'Het eerlijke deel',
       title: 'Je bent <em>er vroeg bij.</em>',
-      lead: 'SHADE is jong. Versie 0.1.0 is nog niet uit, alleen pre-releases; het aantal modules is klein, en er is nog geen ervaring in productie. Het werk ligt even stil. Vertel dat ook aan je klanten; eerlijk zijn hoort erbij.',
+      lead: 'SHADE is jong. Versie 0.1.0 is nog niet uit, alleen pre-releases op de tag next; het aantal modules is klein, en er is nog geen ervaring in productie. De herstructureringsbatches zijn geland, dus het werk loopt weer. Vertel dat ook aan je klanten; eerlijk zijn hoort erbij.',
       docs: 'Lees de docs',
       community: 'Praat mee',
     },

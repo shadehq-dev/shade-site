@@ -39,7 +39,7 @@ const en = {
   mods: {
     eyebrow: '02 · modules',
     title: 'Switch on what you need.',
-    lead: 'Each module works with the same customers, orders and records. Switching one on needs no new deploy, and all ten official ones are free.',
+    lead: 'Each module works with the same customers, orders and records. The official modules come from the signed catalogue (catalogue.shadehq.dev), installed with the flavour you choose on the first run; switching one on later needs no new deploy, and all ten are free.',
     next: 'next',
     big: [
       { key: 'shop', name: 'Shop', status: 'built', what: 'Sell online, with the EU rules handled for you.', items: ["Pay with iDEAL, a card or Mollie's other methods", 'VAT for every EU country, business customers and exports', "Stock held while someone pays, released if they don't", 'A PDF invoice for every order, credit invoices for refunds', 'Shipping by flat rate or weight, with a tracking email'], next: 'Stripe, discount codes, gift cards' },
@@ -116,7 +116,7 @@ export const product: Copy<typeof en> = {
     mods: {
       eyebrow: '02 · modules',
       title: 'Zet aan wat je nodig hebt.',
-      lead: 'Elke module werkt met dezelfde klanten, bestellingen en gegevens. Een module aanzetten vraagt geen nieuwe installatie, en alle tien officiële modules zijn gratis.',
+      lead: 'Elke module werkt met dezelfde klanten, bestellingen en gegevens. De officiële modules komen uit de gesigneerde catalogus (catalogue.shadehq.dev), geïnstalleerd met de flavour die je bij de eerste run kiest; een module later aanzetten vraagt geen nieuwe installatie, en alle tien zijn gratis.',
       next: 'hierna',
       big: [
         { key: 'shop', name: 'Winkel', status: 'gebouwd', what: 'Online verkopen, met de EU-regels voor je geregeld.', items: ['Betalen met iDEAL, een kaart of de andere methoden van Mollie', 'Btw voor elk EU-land, zakelijke klanten en export', 'Voorraad gereserveerd terwijl iemand betaalt, en vrijgegeven als de betaling uitblijft', 'Een pdf-factuur bij elke bestelling, creditfacturen bij terugbetalingen', 'Verzending per vast tarief of gewicht, met een track-and-trace-mail'], next: 'Stripe, kortingscodes, cadeaubonnen' },
