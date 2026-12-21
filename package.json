@@ -15,7 +15,7 @@
     "test:e2e:cloudflare": "node node_modules/@shadestack/e2e/run.ts test --config e2e/cloudflare.config.ts"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.10",
+    "@astrojs/node": "^11.2.0",
     "@shadestack/astro": "workspace:*",
     "@shadestack/client": "workspace:*",
     "@shadestack/cloudflare": "workspace:*",
@@ -24,17 +24,17 @@
     "@shadestack/module-sdk": "workspace:*",
     "@shadestack/render": "workspace:*",
     "@shadestack/tree": "workspace:*",
-    "astro": "^7.4.6",
+    "astro": "^7.5.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.0",
     "@shadestack/e2e": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0",
-    "wrangler": "^4.160.0"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   },
   "description": "SHADE's own website: an Astro frontend of SHADE, with its build runner and Docker images (decision 0016)."
 }
