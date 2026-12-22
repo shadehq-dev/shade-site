@@ -67,7 +67,7 @@ const en = {
       { title: 'Not everything is TypeScript', text: 'A price model in Python or a converter in Go runs beside the setup as a program, in its own container, approved by an admin.' },
       { title: 'Shade Desk', text: 'A local app in Rust that runs every client site side by side on your own machine, each with its own address, database and logs.' },
       { title: 'Decisions, written down', text: "Why it's built this way lives next to the code, so the next developer doesn't have to guess." },
-      { title: 'Open to contributions', text: 'Apache-2.0, pull requests signed off under the DCO. Much of the code is written with AI, and a person reviews every change.' },
+      { title: 'Open to issues', text: 'Apache-2.0. Open an issue for a bug or an idea; the team does the work, and you are credited in the commit and the release notes. Much of the code is written with AI, and a person reviews every change.' },
     ],
   },
   young: {
@@ -132,7 +132,7 @@ export const developers: Copy<typeof en> = {
         { title: 'Niet alles is TypeScript', text: 'Een prijsmodel in Python of een converter in Go draait naast de installatie als apart programma, in een eigen container, goedgekeurd door een beheerder.' },
         { title: 'Shade Desk', text: 'Een lokale app in Rust die al je klantsites naast elkaar draait op je eigen computer, elk met een eigen adres, database en logs.' },
         { title: 'Beslissingen, opgeschreven', text: 'Waarom het zo gebouwd is staat naast de code, zodat de volgende ontwikkelaar niet hoeft te raden.' },
-        { title: 'Open voor bijdragen', text: 'Apache-2.0, pull requests ondertekend volgens de DCO. Veel van de code is geschreven met AI, en een mens bekijkt elke wijziging.' },
+        { title: 'Open voor issues', text: 'Apache-2.0. Open een issue voor een bug of een idee; het team doet het werk, en je wordt genoemd in de commit en de release notes. Veel van de code is geschreven met AI, en een mens bekijkt elke wijziging.' },
       ],
     },
     young: {
